@@ -2190,6 +2190,7 @@ VOID aisFsmRunEventScanDone(IN P_ADAPTER_T prAdapter, IN P_MSG_HDR_T prMsgHdr)
 	P_CONNECTION_SETTINGS_T prConnSettings;
 	struct RADIO_MEASUREMENT_REQ_PARAMS *prRmReq = &prAdapter->rWifiVar.rRmReqParams;
 	struct BCN_RM_PARAMS *prBcnRmParam = &prRmReq->rBcnRmParam;
+	struct cfg80211_scan_request *prScanRequest;
 	WLAN_STATUS rStatus = WLAN_STATUS_SUCCESS;
 #if CFG_SUPPORT_ABORT_SCAN
 	ENUM_SCAN_STATUS eScanStatus = SCAN_STATUS_DONE;
@@ -2204,7 +2205,7 @@ VOID aisFsmRunEventScanDone(IN P_ADAPTER_T prAdapter, IN P_MSG_HDR_T prMsgHdr)
 
 	prAisFsmInfo = &(prAdapter->rWifiVar.rAisFsmInfo);
 	prConnSettings = &(prAdapter->rWifiVar.rConnSettings);
-
+	prScanRequest = prAdapter->prGlueInfo->prScanRequest;
 	prScanDoneMsg = (P_MSG_SCN_SCAN_DONE) prMsgHdr;
 	ASSERT(prScanDoneMsg->ucBssIndex == prAdapter->prAisBssInfo->ucBssIndex);
 
@@ -2214,13 +2215,14 @@ VOID aisFsmRunEventScanDone(IN P_ADAPTER_T prAdapter, IN P_MSG_HDR_T prMsgHdr)
 #endif
 	cnmMemFree(prAdapter, prMsgHdr);
 
+	DBGLOG(AIS, INFO, "AIS[%u] ScanDone[SN:%u status:%d] ScanReq[SN:%u Req:%u]\n",
+	       prAisFsmInfo->eCurrentState,
+	       ucSeqNumOfCompMsg, eScanStatus,
+	       prAisFsmInfo->ucSeqNumOfScanReq,
+	       prScanRequest ? TRUE : FALSE);
+
 	eNextState = prAisFsmInfo->eCurrentState;
 
-#if CFG_SUPPORT_ABORT_SCAN
-	DBGLOG(AIS, INFO, "Current AIS State is %d and Seq num is %d.\n",
-		prAisFsmInfo->eCurrentState,
-		prAisFsmInfo->ucSeqNumOfScanReq);
-#endif
 	if (ucSeqNumOfCompMsg != prAisFsmInfo->ucSeqNumOfScanReq) {
 		DBGLOG(AIS, WARN, "SEQ NO of AIS SCN DONE MSG is not matched(%d:%d).\n",
 			ucSeqNumOfCompMsg, prAisFsmInfo->ucSeqNumOfScanReq);
@@ -2230,13 +2232,13 @@ VOID aisFsmRunEventScanDone(IN P_ADAPTER_T prAdapter, IN P_MSG_HDR_T prMsgHdr)
 			rStatus = WLAN_STATUS_ABORT_SCAN;
 		AisFsmSetScanState(prAdapter, FALSE);
 #endif
+		/*Need to clear driver scanning state*/
+		prConnSettings->fgIsScanReqIssued = FALSE;
+		prAisFsmInfo->u4ScanIELength = 0;
+
 		cnmTimerStopTimer(prAdapter, &prAisFsmInfo->rScanDoneTimer);
 		switch (prAisFsmInfo->eCurrentState) {
 		case AIS_STATE_SCAN:
-			prConnSettings->fgIsScanReqIssued = FALSE;
-
-			/* reset scan IE buffer */
-			prAisFsmInfo->u4ScanIELength = 0;
 			aisPostScan(prAdapter);
 			kalScanDone(prAdapter->prGlueInfo, KAL_NETWORK_TYPE_AIS_INDEX, rStatus);
 			eNextState = AIS_STATE_IDLE;
@@ -2246,10 +2248,6 @@ VOID aisFsmRunEventScanDone(IN P_ADAPTER_T prAdapter, IN P_MSG_HDR_T prMsgHdr)
 			break;
 
 		case AIS_STATE_ONLINE_SCAN:
-			prConnSettings->fgIsScanReqIssued = FALSE;
-
-			/* reset scan IE buffer */
-			prAisFsmInfo->u4ScanIELength = 0;
 			aisPostScan(prAdapter);
 			kalScanDone(prAdapter->prGlueInfo, KAL_NETWORK_TYPE_AIS_INDEX, rStatus);
 #if CFG_SUPPORT_ROAMING
@@ -2264,13 +2262,8 @@ VOID aisFsmRunEventScanDone(IN P_ADAPTER_T prAdapter, IN P_MSG_HDR_T prMsgHdr)
 			break;
 
 		case AIS_STATE_LOOKING_FOR:
-			if (prAdapter->prGlueInfo->prScanRequest) {
-				prConnSettings->fgIsScanReqIssued = FALSE;
-
-				/* reset scan IE buffer */
-				prAisFsmInfo->u4ScanIELength = 0;
+			if (prScanRequest)
 				kalScanDone(prAdapter->prGlueInfo, KAL_NETWORK_TYPE_AIS_INDEX, rStatus);
-			}
 #if CFG_SUPPORT_ROAMING
 			if (prAdapter->rWifiVar.rRoamingInfo.eCurrentState == ROAMING_STATE_DISCOVERY)
 				glNotifyDrvStatus(ROAMING_SCAN_DONE, NULL);
@@ -2284,16 +2277,12 @@ VOID aisFsmRunEventScanDone(IN P_ADAPTER_T prAdapter, IN P_MSG_HDR_T prMsgHdr)
 
 		default:
 #if CFG_SUPPORT_ABORT_SCAN
-			if (rStatus == WLAN_STATUS_ABORT_SCAN || prAdapter->prGlueInfo->prScanRequest) {
+			if (rStatus == WLAN_STATUS_ABORT_SCAN || prScanRequest) {
 				DBGLOG(AIS, INFO,
 					"AIS default state[%d] previous state [%d] rStatus [%d]\n",
 					prAisFsmInfo->eCurrentState,
 					prAisFsmInfo->ePreviousState,
 					rStatus);
-				prConnSettings->fgIsScanReqIssued = FALSE;
-
-				/* reset scan IE buffer */
-				prAisFsmInfo->u4ScanIELength = 0;
 				aisPostScan(prAdapter);
 				kalScanDone(prAdapter->prGlueInfo, KAL_NETWORK_TYPE_AIS_INDEX, rStatus);
 #if CFG_SUPPORT_ROAMING
