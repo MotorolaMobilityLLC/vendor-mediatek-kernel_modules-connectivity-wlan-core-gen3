@@ -1388,9 +1388,9 @@ VOID nicRxProcessDataPacket(IN P_ADAPTER_T prAdapter, IN OUT P_SW_RFB_T prSwRfb)
 		if ((prSwRfb->u2PacketLen > ETHER_HEADER_LEN) && pucData) {
 			u2EtherType = (pucData[ETH_TYPE_LEN_OFFSET] << 8)
 					| (pucData[ETH_TYPE_LEN_OFFSET + 1]);
-			if ((u2EtherType == NTOHS(ETH_P_1X))
+			if ((u2EtherType == ETH_P_1X)
 #if CFG_SUPPORT_WAPI
-				|| (u2EtherType == NTOHS(ETH_WPI_1X))
+				|| (u2EtherType == ETH_WPI_1X)
 #endif
 			) {
 				fgDrop = FALSE;
