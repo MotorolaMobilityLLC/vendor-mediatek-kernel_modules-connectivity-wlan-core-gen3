@@ -2080,7 +2080,7 @@ UINT_8 nicChannelNum2Index(IN UINT_8 ucChannelNum)
 WLAN_STATUS scanProcessBeaconAndProbeResp(IN P_ADAPTER_T prAdapter, IN P_SW_RFB_T prSwRfb)
 {
 	struct RADIO_MEASUREMENT_REQ_PARAMS *prRmReq = &prAdapter->rWifiVar.rRmReqParams;
-	PUINT_8 cp;
+	PUCHAR cp;
 	/* if beacon request measurement is on-going,  collect Beacon Report */
 	if (prRmReq->rBcnRmParam.eState == RM_ON_GOING) {
 		struct RM_BEACON_REPORT_PARAMS rRepParams;
@@ -2098,7 +2098,7 @@ WLAN_STATUS scanProcessBeaconAndProbeResp(IN P_ADAPTER_T prAdapter, IN P_SW_RFB_
 		rRepParams.ucRSNI = 255; /* 255 means RSNI not available. see 7.3.2.41 */
 		rRepParams.ucFrameInfo = 0;
 		DBGLOG_MEM8(SW4, INFO, (PUINT_8) prWlanBeacon, OFFSET_OF(WLAN_BEACON_FRAME_T, aucInfoElem));
-		cp = prWlanBeacon + OFFSET_OF(WLAN_BEACON_FRAME_T, au4Timestamp[0]);
+		cp = (PUCHAR)prWlanBeacon + OFFSET_OF(WLAN_BEACON_FRAME_T, au4Timestamp[0]);
 		kalMemCopy(&rRepParams.aucBcnFixedField, cp,
 			sizeof(rRepParams.aucBcnFixedField)); /*all 12 bytes fixedfield are copied*/
 		scanCollectBeaconReport(prAdapter, prWlanBeacon->aucInfoElem, u2IELen,
