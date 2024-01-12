@@ -1294,6 +1294,7 @@ VOID rsnGenerateRSNIE(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInfo)
 	PUINT_8 pucBuffer;
 	UINT_8 ucBssIndex;
 	P_STA_RECORD_T prStaRec;
+	UINT_8 i = 0;
 
 	DEBUGFUNC("rsnGenerateRSNIE");
 
@@ -1357,7 +1358,6 @@ VOID rsnGenerateRSNIE(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInfo)
 			P_P2P_SPECIFIC_BSS_INFO_T prP2pSpecificBssInfo = (P_P2P_SPECIFIC_BSS_INFO_T) NULL;
 
 			prP2pSpecificBssInfo = prAdapter->rWifiVar.prP2pSpecificBssInfo;
-			UINT_8 i = 0;
 
 			/* AKM suite count */
 			WLAN_SET_FIELD_16(cp, prP2pSpecificBssInfo->u4KeyMgtSuiteCount);

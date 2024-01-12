@@ -2166,11 +2166,10 @@ int mtk_cfg80211_vendor_acs(struct wiphy *wiphy,
 		goto exit;
 	}
 
-if (wdev->iftype == NL80211_IFTYPE_AP)
-	prGlueInfo = *((P_GLUE_INFO_T *) wiphy_priv(wiphy));
-else
-	prGlueInfo = (P_GLUE_INFO_T) wiphy_priv(wiphy);
-
+	if (wdev->iftype == NL80211_IFTYPE_AP)
+		prGlueInfo = *((P_GLUE_INFO_T *) wiphy_priv(wiphy));
+	else
+		prGlueInfo = (P_GLUE_INFO_T) wiphy_priv(wiphy);
 
 	if (!prGlueInfo) {
 		DBGLOG(REQ, ERROR, "get glue structure fail.\n");

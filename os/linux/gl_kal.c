@@ -4455,7 +4455,7 @@ kalReadyOnChannel(IN P_GLUE_INFO_T prGlueInfo,
 
 		if (prChannel == NULL)
 			DBGLOG(AIS, WARN,
-			       "prChannel == NULL.\N");
+			       "prChannel == NULL.\n");
 		else
 			cfg80211_ready_on_channel(
 			 prGlueInfo->prDevHandler->ieee80211_ptr,
@@ -4518,7 +4518,7 @@ kalRemainOnChannelExpired(IN P_GLUE_INFO_T prGlueInfo,
 
 		if (prChannel == NULL)
 			DBGLOG(AIS, WARN,
-			       "prChannel == NULL.\N");
+			       "prChannel == NULL.\n");
 		else
 			cfg80211_remain_on_channel_expired(
 			  prGlueInfo->prDevHandler->ieee80211_ptr,
