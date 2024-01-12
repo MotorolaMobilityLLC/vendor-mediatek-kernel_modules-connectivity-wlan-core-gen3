@@ -2578,8 +2578,7 @@ VOID aisFsmStateAbort(IN P_ADAPTER_T prAdapter, UINT_8 ucReasonOfDisconnect, BOO
 	case AIS_STATE_ONLINE_SCAN:
 		/* Do abort SCAN */
 #if CFG_SUPPORT_ABORT_SCAN
-		if (ucReasonOfDisconnect != DISCONNECT_REASON_CODE_NEW_CONNECTION &&
-		    prAdapter->prGlueInfo->ucAbortScanCnt < ABORT_SCAN_COUNT &&
+		if (prAdapter->prGlueInfo->ucAbortScanCnt < ABORT_SCAN_COUNT &&
 		    prAdapter->prGlueInfo->u4LastNormalScanTime != 0 &&
 		    !(CHECK_FOR_TIMEOUT(kalGetTimeTick(),
 					prAdapter->prGlueInfo->u4LastNormalScanTime,
