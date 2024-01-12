@@ -674,6 +674,8 @@ UINT_8 secIsRobustActionFrame(IN P_ADAPTER_T prAdapter, IN void *prPacket)
 /*----------------------------------------------------------------------------*/
 BOOLEAN secIsProtectedFrame(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsdu, IN P_STA_RECORD_T prStaRec)
 {
+	if (prMsdu->ucBssIndex > HW_BSSID_NUM)
+		return FALSE;
 
 #if CFG_SUPPORT_802_11W
 	if (rsnCheckBipKeyInstalled(prAdapter, prStaRec) &&

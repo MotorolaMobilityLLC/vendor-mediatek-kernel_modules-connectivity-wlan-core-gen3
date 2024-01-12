@@ -726,6 +726,10 @@ batchConvertResult(IN P_EVENT_BATCH_RESULT_T prEventBatchResult,
 
 			nsize1 = kalSnprintf(text1, TMP_TEXT_LEN_S, "bssid=" MACSTR "\n",
 					     MAC2STR(prEntry->aucBssid));
+			if (nsize1 < 0) {
+				DBGLOG(SCN, ERROR, "kalSnprintf fail\n");
+				return WLAN_STATUS_FAILURE;
+			}
 
 			kalMemCopy(ssid,
 				   prEntry->aucSSID,
@@ -734,11 +738,21 @@ batchConvertResult(IN P_EVENT_BATCH_RESULT_T prEventBatchResult,
 			      (ELEM_MAX_LEN_SSID - 1) ? prEntry->ucSSIDLen : (ELEM_MAX_LEN_SSID - 1))] = '\0';
 			nsize2 = kalSnprintf(text2, TMP_TEXT_LEN_L, "ssid=%s\n", ssid);
 
+			if (nsize2 < 0) {
+				DBGLOG(SCN, ERROR, "kalSnprintf fail\n");
+				return WLAN_STATUS_FAILURE;
+			}
+
 			freq = batchChannelNum2Freq(prEntry->ucFreq);
 			nsize3 =
 			    kalSnprintf(text3, TMP_TEXT_LEN_L,
 					"freq=%u\nlevel=%d\ndist=%u\ndistSd=%u\n====\n",
 					freq, prEntry->cRssi, prEntry->u4Dist, prEntry->u4Distsd);
+
+			if (nsize3 < 0) {
+				DBGLOG(SCN, ERROR, "kalSnprintf fail\n");
+				return WLAN_STATUS_FAILURE;
+			}
 
 			nsize = nsize1 + nsize2 + nsize3;
 			if (nsize < nleft) {
@@ -1307,13 +1321,13 @@ priv_set_ints(IN struct net_device *prNetDev,
 				if (setting[1] == 0) {
 					for (i = 0; i < 14; i++)
 						prTxpwr->acTxPwrLimit2G[i] = setting[2];
-				} else if (setting[1] <= 14)
+				} else if ((setting[1] <= 14) && (setting[1] >= 1))
 					prTxpwr->acTxPwrLimit2G[setting[1] - 1] = setting[2];
 			} else if (setting[0] == 3 && prIwReqData->data.length == 3) {
 				if (setting[1] == 0) {
 					for (i = 0; i < 4; i++)
 						prTxpwr->acTxPwrLimit5G[i] = setting[2];
-				} else if (setting[1] <= 4)
+				} else if ((setting[1] <= 4) && (setting[1] >= 1))
 					prTxpwr->acTxPwrLimit5G[setting[1] - 1] = setting[2];
 			} else if (setting[0] == 4 && prIwReqData->data.length == 2) {
 				if (setting[1] == 0)
@@ -2511,6 +2525,9 @@ static int priv_driver_get_sw_ctrl(IN struct net_device *prNetDev, IN char *pcCo
 
 		i4BytesWritten = snprintf(pcCommand, i4TotalLen, "0x%08x", (unsigned int)rSwCtrlInfo.u4Data);
 		DBGLOG(REQ, INFO, "%s: command result is %s\n", __func__, pcCommand);
+
+		if (i4BytesWritten < 0)
+			return -1;
 	}
 
 	return i4BytesWritten;
@@ -2632,6 +2649,9 @@ static int priv_driver_set_efuse_buffer_mode(IN struct net_device *prNetDev, IN 
 	i4BytesWritten =
 	    snprintf(pcCommand, i4TotalLen, "set buffer mode %s",
 		     (rStatus == WLAN_STATUS_SUCCESS) ? "success" : "fail");
+
+	if (i4BytesWritten < 0)
+		return -1;
 
 	return i4BytesWritten;
 }
@@ -2972,6 +2992,10 @@ int priv_driver_get_linkspeed(IN struct net_device *prNetDev, IN char *pcCommand
 	u4LinkSpeed = u4Rate * 100;
 	i4BytesWritten = snprintf(pcCommand, i4TotalLen, "LinkSpeed %u", (unsigned int)u4LinkSpeed);
 	DBGLOG(REQ, INFO, "%s: command result is %s\n", __func__, pcCommand);
+
+	if (i4BytesWritten < 0)
+		return -1;
+
 	return i4BytesWritten;
 
 }				/* priv_driver_get_linkspeed */
@@ -3099,7 +3123,7 @@ int priv_driver_set_txpower(IN struct net_device *prNetDev, IN char *pcCommand, 
 		if (ai4Setting[1] == 0) {
 			for (i = 0; i < 14; i++)
 				prTxpwr->acTxPwrLimit2G[i] = ai4Setting[2];
-		} else if (ai4Setting[1] <= 14)
+		} else if ((ai4Setting[1] <= 14) && (ai4Setting[1] >= 1))
 			prTxpwr->acTxPwrLimit2G[ai4Setting[1] - 1] = ai4Setting[2];
 	} else if (ai4Setting[0] == 3 && (i4Argc - 1) == 3) {
 		/*
@@ -3113,7 +3137,7 @@ int priv_driver_set_txpower(IN struct net_device *prNetDev, IN char *pcCommand, 
 		if (ai4Setting[1] == 0) {
 			for (i = 0; i < 4; i++)
 				prTxpwr->acTxPwrLimit5G[i] = ai4Setting[2];
-		} else if (ai4Setting[1] <= 4)
+		} else if ((ai4Setting[1] <= 4) && (ai4Setting[1] >= 1))
 			prTxpwr->acTxPwrLimit5G[ai4Setting[1] - 1] = ai4Setting[2];
 	} else if (ai4Setting[0] == 4 && (i4Argc - 1) == 2) {
 		/* ai4Setting[1] : 1 (enable), 0 (reset and disable) */
@@ -3467,10 +3491,15 @@ int priv_driver_set_monitor(IN struct net_device *prNetDev, IN char *pcCommand, 
 		    snprintf(pcCommand, i4TotalLen, "set monitor config %s",
 			     (rStatus == WLAN_STATUS_SUCCESS) ? "success" : "fail");
 
+		if (i4BytesWritten < 0)
+			return -1;
+
 		return i4BytesWritten;
 	}
 
 	i4BytesWritten = snprintf(pcCommand, i4TotalLen, "monitor [Enable][PriChannel][ChannelWidth][Sco]");
+	if (i4BytesWritten < 0)
+		return -1;
 
 	return i4BytesWritten;
 }
@@ -3498,6 +3527,9 @@ int priv_driver_get_rssiDisconnect(IN struct net_device *prNetDev, IN char *pcCo
 
 	DBGLOG(REQ, INFO, "i4Rssi = %d\n", i4Rssi);
 	i4BytesWritten = snprintf(pcCommand, i4TotalLen, "DISCONRSSI %d", i4Rssi);
+	if (i4BytesWritten < 0)
+		return -EPERM;
+
 	DBGLOG(REQ, INFO, "%s: Command result is %s\n", __func__, pcCommand);
 	return i4BytesWritten;
 }

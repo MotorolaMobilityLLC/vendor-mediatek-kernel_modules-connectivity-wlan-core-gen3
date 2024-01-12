@@ -4450,10 +4450,14 @@ kalReadyOnChannel(IN P_GLUE_INFO_T prGlueInfo,
 			break;
 		}
 
-		cfg80211_ready_on_channel(
-						 prGlueInfo->prDevHandler->ieee80211_ptr,
-						 u8Cookie, prChannel,
-						 u4DurationMs, GFP_KERNEL);
+		if (prChannel == NULL)
+			DBGLOG(AIS, WARN,
+			       "prChannel == NULL.\N");
+		else
+			cfg80211_ready_on_channel(
+			 prGlueInfo->prDevHandler->ieee80211_ptr,
+			 u8Cookie, prChannel,
+			 u4DurationMs, GFP_KERNEL);
 	}
 
 }
@@ -4509,10 +4513,14 @@ kalRemainOnChannelExpired(IN P_GLUE_INFO_T prGlueInfo,
 			break;
 		}
 
-		cfg80211_remain_on_channel_expired(
-							  prGlueInfo->prDevHandler->ieee80211_ptr,
-							  u8Cookie, prChannel,
-							  GFP_KERNEL);
+		if (prChannel == NULL)
+			DBGLOG(AIS, WARN,
+			       "prChannel == NULL.\N");
+		else
+			cfg80211_remain_on_channel_expired(
+			  prGlueInfo->prDevHandler->ieee80211_ptr,
+			  u8Cookie, prChannel,
+			  GFP_KERNEL);
 	}
 
 }

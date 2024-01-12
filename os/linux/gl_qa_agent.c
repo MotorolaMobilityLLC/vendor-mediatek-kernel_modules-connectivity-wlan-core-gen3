@@ -5221,8 +5221,14 @@ static INT_32 HQA_StaRecCmmUpdate(struct net_device *prNetDev,
 	memcpy(mac, HqaCmdFrame->Data + 4 * 3, 6);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
+	i4Ret = kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
 		   wlan_idx, bss_idx, aid, mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+
+	if (i4Ret < 0) {
+		DBGLOG(RFTEST, ERROR, "sprintf failed\n");
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5840,7 +5846,7 @@ static INT_32 HQA_MUGetLQ(struct net_device *prNetDev, IN union iwreq_data *prIw
 {
 	INT_32 i4Ret = 0;
 	UINT_32 i;
-	UINT_8 u4LqReport[NUM_OF_USER * NUM_OF_MODUL];
+	UINT_8 u4LqReport[NUM_OF_USER * NUM_OF_MODUL] = {0};
 	UINT_8 *prInBuf;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);

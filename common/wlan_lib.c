@@ -5089,8 +5089,13 @@ WLAN_STATUS wlanCheckSystemConfiguration(IN P_ADAPTER_T prAdapter)
 			u4ErrCode |= NVRAM_POWER_LIMIT_TABLE_INVALID;
 #endif
 		if ((u4ErrCode != 0) && (prSsid)) {
-			sprintf(aucErrMsg, VER_ERR_MSG, (unsigned int)u4ErrCode);
-			COPY_SSID(prSsid->aucSSID, prSsid->ucLength, aucErrMsg, (UINT_8) (strlen(aucErrMsg)));
+			if (0 < sprintf(aucErrMsg, VER_ERR_MSG, (unsigned int)u4ErrCode))
+				COPY_SSID(prSsid->aucSSID, prSsid->ucLength, aucErrMsg, (UINT_8) (strlen(aucErrMsg)));
+			else {
+				prSsid->aucSSID[0] = ' ';
+				prSsid->aucSSID[1] = '\0';
+				prSsid->ucLength = 1;
+			}
 
 			kalIndicateBssInfo(prAdapter->prGlueInfo,
 					   (PUINT_8) prBeacon,
@@ -5947,7 +5952,7 @@ VOID wlanCfgSetSwCtrl(IN P_ADAPTER_T prAdapter)
 	CHAR aucValue[WLAN_CFG_VALUE_LEN_MAX];
 	CHAR *pcPtr = NULL;
 	CHAR *pcDupValue = NULL;
-	UINT_32 au4Values[2];
+	UINT_32 au4Values[2] = {0};
 	UINT_32 u4TokenCount = 0;
 	UINT_32 u4BufLen = 0;
 	WLAN_STATUS rStatus = WLAN_STATUS_SUCCESS;
@@ -5959,7 +5964,8 @@ VOID wlanCfgSetSwCtrl(IN P_ADAPTER_T prAdapter)
 	for (i = 0; i < WLAN_CFG_SET_SW_CTRL_LEN_MAX; i++) {
 		kalMemZero(aucValue, WLAN_CFG_VALUE_LEN_MAX);
 		kalMemZero(aucKey, WLAN_CFG_VALUE_LEN_MAX);
-		kalSprintf(aucKey, "SwCtrl%d", i);
+		if (0 > kalSprintf(aucKey, "SwCtrl%d", i)
+			continue;
 
 		/* get nothing */
 		if (wlanCfgGet(prAdapter, aucKey, aucValue, "", 0) != WLAN_STATUS_SUCCESS)
@@ -6013,7 +6019,8 @@ VOID wlanCfgSetChip(IN P_ADAPTER_T prAdapter)
 	for (i = 0; i < WLAN_CFG_SET_CHIP_LEN_MAX; i++) {
 		kalMemZero(aucValue, WLAN_CFG_VALUE_LEN_MAX);
 		kalMemZero(aucKey, WLAN_CFG_VALUE_LEN_MAX);
-		kalSprintf(aucKey, "SetChip%d", i);
+		if (0 > kalSprintf(aucKey, "SetChip%d", i))
+			continue;
 
 		/* get nothing */
 		if (wlanCfgGet(prAdapter, aucKey, aucValue, "", 0) != WLAN_STATUS_SUCCESS)
@@ -6065,7 +6072,8 @@ VOID wlanCfgSetDebugLevel(IN P_ADAPTER_T prAdapter)
 	for (i = 0; i < WLAN_CFG_SET_DEBUG_LEVEL_LEN_MAX; i++) {
 		kalMemZero(aucValue, WLAN_CFG_VALUE_LEN_MAX);
 		kalMemZero(aucKey, WLAN_CFG_VALUE_LEN_MAX);
-		kalSprintf(aucKey, "DbgLevel%d", i);
+		if (0 > kalSprintf(aucKey, "DbgLevel%d", i)
+			continue;
 
 		/* get nothing */
 		if (wlanCfgGet(prAdapter, aucKey, aucValue, "", 0) != WLAN_STATUS_SUCCESS)
@@ -6349,6 +6357,7 @@ WLAN_STATUS wlanCfgSetUint32(IN P_ADAPTER_T prAdapter, const PCHAR pucKey, UINT_
 {
 
 	P_WLAN_CFG_T prWlanCfg;
+	INT_32	ret = 0;
 	UINT_8 aucBuf[WLAN_CFG_VALUE_LEN_MAX];
 
 	prWlanCfg = prAdapter->prWlanCfg;
@@ -6357,7 +6366,9 @@ WLAN_STATUS wlanCfgSetUint32(IN P_ADAPTER_T prAdapter, const PCHAR pucKey, UINT_
 
 	kalMemZero(aucBuf, sizeof(aucBuf));
 
-	kalSnprintf(aucBuf, WLAN_CFG_VALUE_LEN_MAX, "0x%x", (unsigned int)u4Value);
+	ret = kalSnprintf(aucBuf, WLAN_CFG_VALUE_LEN_MAX, "0x%x", (unsigned int)u4Value);
+	if (ret < 0)
+		return WLAN_STATUS_FAILURE;
 
 	return wlanCfgSet(prAdapter, pucKey, aucBuf, 0);
 }
@@ -7223,7 +7234,7 @@ VOID wlanReleasePendingCmdById(P_ADAPTER_T prAdapter, UINT_8 ucCid)
 */
 UINT_32 wlanDecimalStr2Hexadecimals(PUINT_8 pucDecimalStr, PUINT_16 pu2Out)
 {
-	UINT_8 aucDecimalStr[32] = {0,};
+	UINT_8 aucDecimalStr[32] = {0};
 	PUINT_8 pucDecimalPart = NULL;
 	PUINT_8 tmp = NULL;
 	UINT_32 u4Result = 0;
@@ -7239,6 +7250,7 @@ UINT_32 wlanDecimalStr2Hexadecimals(PUINT_8 pucDecimalStr, PUINT_16 pu2Out)
 	while (*pucDecimalStr == '0')
 		pucDecimalStr++;
 	kalStrnCpy(aucDecimalStr, pucDecimalStr, sizeof(aucDecimalStr) - 1);
+	aucDecimalStr[31] = 0;
 	pucDecimalPart = strchr(aucDecimalStr, '.');
 	if (!pucDecimalPart) {
 		DBGLOG(INIT, INFO, "No decimal part, ori str %s\n", pucDecimalStr);

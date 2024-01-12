@@ -11969,6 +11969,7 @@ WLAN_STATUS wlanoidTspecOperation(P_ADAPTER_T prAdapter, PVOID pvBuffer, UINT_32
 	PUINT_8 pucCmd = (PUINT_8)pvBuffer;
 	PUINT_8 pucSavedPtr = NULL;
 	PUINT_8 pucItem = NULL;
+	INT_32 i4Ret = 0;
 	UINT_32 u4Ret = 1;
 	UINT_8 ucApsdSetting = 2; /* 0: legacy; 1: u-apsd; 2: not set yet */
 	enum TSPEC_OP_CODE eTsOp;
@@ -11978,7 +11979,13 @@ WLAN_STATUS wlanoidTspecOperation(P_ADAPTER_T prAdapter, PVOID pvBuffer, UINT_32
 	return WLAN_STATUS_FAILURE;
 #endif
 	if (kalStrniCmp(pucCmd, "dumpts", 6) == 0) {
-		*pu4InfoLen = kalSnprintf(pucCmd, u4BufferLen, "%s", "\nAll Active Tspecs:\n");
+		i4Ret = kalSnprintf(pucCmd, u4BufferLen, "%s", "\nAll Active Tspecs:\n");
+
+		if (i4Ret < 0)
+			return WLAN_STATUS_FAILURE;
+
+		*pu4InfoLen = (UINT_32)i4Ret;
+
 		u4BufferLen -= *pu4InfoLen;
 		pucCmd += *pu4InfoLen;
 		*pu4InfoLen += wmmDumpActiveTspecs(prAdapter, pucCmd, u4BufferLen);
@@ -12297,6 +12304,10 @@ wlanoidDumpUapsdSetting(P_ADAPTER_T prAdapter, PVOID pvBuffer, UINT_32 u4BufferL
 	ucFinalSetting = wmmCalculateUapsdSetting(prAdapter);
 	*pu4InfoLen = kalSnprintf(pucCmd, u4BufferLen,
 		"\nStatic Uapsd Setting:0x%02x\nFinal Uapsd Setting:0x%02x", ucStaticSetting, ucFinalSetting);
+
+	if (*pu4InfoLen < 0)
+		return WLAN_STATUS_FAILURE;
+
 	return WLAN_STATUS_SUCCESS;
 }
 

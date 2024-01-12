@@ -1908,10 +1908,12 @@ int mtk_cfg80211_vendor_get_version(struct wiphy *wiphy, struct wireless_dev *wd
 		prGlueInfo = (P_GLUE_INFO_T) wiphy_priv(wiphy);
 		ASSERT(prGlueInfo);
 		prVerInfo = &(prGlueInfo->prAdapter->rVerInfo);
-		sprintf(verInfoBuf, "%x.%x.%x",
+		if (0 > sprintf(verInfoBuf, "%x.%x.%x",
 			(prVerInfo->u2FwOwnVersion >> 8),
 			(prVerInfo->u2FwOwnVersion & 0xff),
-			prVerInfo->u4FwOwnVersionExtend);
+			prVerInfo->u4FwOwnVersionExtend)) {
+			return -EFAULT;
+		}
 		u4CopySize = strlen(verInfoBuf);
 	}
 	if (u4CopySize <= 0)
