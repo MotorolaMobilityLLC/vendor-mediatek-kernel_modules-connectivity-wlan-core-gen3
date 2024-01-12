@@ -698,7 +698,10 @@ batchConvertResult(IN P_EVENT_BATCH_RESULT_T prEventBatchResult,
 
 	nsize1 = kalSnprintf(text1, TMP_TEXT_LEN_S, "scancount=%d\nnextcount=%d\n", scancount, scancount);
 	if (nsize1 < nleft) {
-		p += nsize1 = kalSnprintf(p, nleft, "%s", text1);
+		nsize1 = kalSnprintf(p, nleft, "%s", text1);
+		if (nsize1 < 0)
+			return WLAN_STATUS_FAILURE;
+		p += nsize1;
 		nleft -= nsize1;
 	} else
 		goto short_buf;
@@ -717,7 +720,10 @@ batchConvertResult(IN P_EVENT_BATCH_RESULT_T prEventBatchResult,
 		/* We only support one round scan result now. */
 		nsize1 = kalSnprintf(text1, TMP_TEXT_LEN_S, "apcount=%d\n", pBr->ucScanCount);
 		if (nsize1 < nleft) {
-			p += nsize1 = kalSnprintf(p, nleft, "%s", text1);
+			nsize1 = kalSnprintf(p, nleft, "%s", text1);
+			if (nsize1 < 0)
+				return WLAN_STATUS_FAILURE;
+			p += nsize1;
 			nleft -= nsize1;
 		} else
 			goto short_buf;
@@ -776,12 +782,24 @@ batchConvertResult(IN P_EVENT_BATCH_RESULT_T prEventBatchResult,
 		}
 
 		nsize1 = kalSnprintf(text1, TMP_TEXT_LEN_S, "%s", "####\n");
+
+		if (nsize1 < 0) {
+			DBGLOG(SCN, ERROR, "kalSnprintf fail\n");
+			return WLAN_STATUS_FAILURE;
+		}
+
 		p += kalSnprintf(p, nleft, "%s", text1);
+
 		nleft -= nsize1;
 		pBr++;
 	}
 
 	nsize1 = kalSnprintf(text1, TMP_TEXT_LEN_S, "%s", "----\n");
+	if (nsize1 < 0) {
+		DBGLOG(SCN, ERROR, "kalSnprintf fail\n");
+		return WLAN_STATUS_FAILURE;
+	}
+
 	nleft -= kalSnprintf(p, nleft, "%s", text1);
 
 	*pu4RetLen = u4MaxBufferLen - nleft;
@@ -1267,6 +1285,7 @@ priv_set_ints(IN struct net_device *prNetDev,
 	P_GLUE_INFO_T prGlueInfo;
 	INT_32  setting[4] = {0};
 	int status = 0;
+	UINT_8 idx = 0;
 	WLAN_STATUS rStatus = WLAN_STATUS_SUCCESS;
 	P_SET_TXPWR_CTRL_T prTxpwr;
 
@@ -1323,14 +1342,18 @@ priv_set_ints(IN struct net_device *prNetDev,
 				if (setting[1] == 0) {
 					for (i = 0; i < 14; i++)
 						prTxpwr->acTxPwrLimit2G[i] = setting[2];
-				} else if ((setting[1] <= 14) && (setting[1] >= 1))
-					prTxpwr->acTxPwrLimit2G[setting[1] - 1] = setting[2];
+				} else if ((setting[1] <= 14) && (setting[1] >= 1)) {
+					idx = setting[1] - 1;
+					prTxpwr->acTxPwrLimit2G[idx] = setting[2];
+				}
 			} else if (setting[0] == 3 && prIwReqData->data.length == 3) {
 				if (setting[1] == 0) {
 					for (i = 0; i < 4; i++)
 						prTxpwr->acTxPwrLimit5G[i] = setting[2];
-				} else if ((setting[1] <= 4) && (setting[1] >= 1))
-					prTxpwr->acTxPwrLimit5G[setting[1] - 1] = setting[2];
+				} else if ((setting[1] <= 4) && (setting[1] >= 1)) {
+					idx = setting[1] - 1;
+					prTxpwr->acTxPwrLimit5G[idx] = setting[2];
+				}
 			} else if (setting[0] == 4 && prIwReqData->data.length == 2) {
 				if (setting[1] == 0)
 					wlanDefTxPowerCfg(prGlueInfo->prAdapter);
@@ -2062,7 +2085,7 @@ priv_ate_set(IN struct net_device *prNetDev,
 /*----------------------------------------------------------------------------*/
 static BOOLEAN reqSearchSupportedOidEntry(IN UINT_32 rOid, OUT P_WLAN_REQ_ENTRY *ppWlanReqEntry)
 {
-	INT_32 i, j, k;
+	UINT32 i = 0, j = 0, k = 0;
 
 	i = 0;
 	j = NUM_SUPPORTED_OIDS - 1;
@@ -3056,6 +3079,7 @@ int priv_driver_set_txpower(IN struct net_device *prNetDev, IN char *pcCommand, 
 	UINT_16 i;
 	INT_32 u4Ret = 0;
 	INT_32 ai4Setting[4] = {0};
+	UINT_8 idx = 0;
 
 	ASSERT(prNetDev);
 	if (GLUE_CHK_PR2(prNetDev, pcCommand) == FALSE)
@@ -3125,8 +3149,10 @@ int priv_driver_set_txpower(IN struct net_device *prNetDev, IN char *pcCommand, 
 		if (ai4Setting[1] == 0) {
 			for (i = 0; i < 14; i++)
 				prTxpwr->acTxPwrLimit2G[i] = ai4Setting[2];
-		} else if ((ai4Setting[1] <= 14) && (ai4Setting[1] >= 1))
-			prTxpwr->acTxPwrLimit2G[ai4Setting[1] - 1] = ai4Setting[2];
+		} else if ((ai4Setting[1] <= 14) && (ai4Setting[1] >= 1)) {
+			idx = ai4Setting[1] - 1;
+			prTxpwr->acTxPwrLimit2G[idx] = ai4Setting[2];
+		}
 	} else if (ai4Setting[0] == 3 && (i4Argc - 1) == 3) {
 		/*
 		 * ai4Setting[1] : 0 (all sub-bands in 5G),
@@ -3139,8 +3165,10 @@ int priv_driver_set_txpower(IN struct net_device *prNetDev, IN char *pcCommand, 
 		if (ai4Setting[1] == 0) {
 			for (i = 0; i < 4; i++)
 				prTxpwr->acTxPwrLimit5G[i] = ai4Setting[2];
-		} else if ((ai4Setting[1] <= 4) && (ai4Setting[1] >= 1))
-			prTxpwr->acTxPwrLimit5G[ai4Setting[1] - 1] = ai4Setting[2];
+		} else if ((ai4Setting[1] <= 4) && (ai4Setting[1] >= 1)) {
+			idx = ai4Setting[1] - 1;
+			prTxpwr->acTxPwrLimit5G[idx] = ai4Setting[2];
+		}
 	} else if (ai4Setting[0] == 4 && (i4Argc - 1) == 2) {
 		/* ai4Setting[1] : 1 (enable), 0 (reset and disable) */
 		if (ai4Setting[1] == 0)
@@ -3415,6 +3443,8 @@ int priv_driver_set_monitor(IN struct net_device *prNetDev, IN char *pcCommand, 
 
 		if (fgIsLegalChannel == FALSE) {
 			i4BytesWritten = snprintf(pcCommand, i4TotalLen, "Illegal primary channel %d", ucPriChannel);
+			if (i4BytesWritten < 0)
+				return -1;
 			return i4BytesWritten;
 		}
 
@@ -3470,6 +3500,10 @@ int priv_driver_set_monitor(IN struct net_device *prNetDev, IN char *pcCommand, 
 			i4BytesWritten =
 			    snprintf(pcCommand, i4TotalLen, "Invalid primary channel %d with bandwidth %d",
 				     ucPriChannel, ucChannelWidth);
+
+			if (i4BytesWritten < 0)
+				return -1;
+
 			return i4BytesWritten;
 		}
 
