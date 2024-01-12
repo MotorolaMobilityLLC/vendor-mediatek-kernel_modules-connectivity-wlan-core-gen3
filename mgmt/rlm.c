@@ -1702,6 +1702,14 @@ static BOOLEAN
 rlmRecBcnInfoForClient(P_ADAPTER_T prAdapter,
 		       P_BSS_INFO_T prBssInfo, P_SW_RFB_T prSwRfb, PUINT_8 pucIE, UINT_16 u2IELength)
 {
+
+	/* For checking if syncing params are different from
+	 * last syncing and need to sync again
+	 */
+	struct _CMD_SET_BSS_RLM_PARAM_T rBssRlmParam;
+	u_int8_t fgNewParameter = FALSE;
+
+
 	ASSERT(prAdapter);
 	ASSERT(pucIE);
 	if ((prBssInfo == NULL) || (prSwRfb == NULL))
@@ -1721,6 +1729,28 @@ rlmRecBcnInfoForClient(P_ADAPTER_T prAdapter,
 	}
 #endif
 
+	/* Check if syncing params are different from last syncing and need to sync again
+	 * If yes, return TRUE and sync with FW; Otherwise, return FALSE.
+	 */
+	rBssRlmParam.ucRfBand = (u_int8_t) prBssInfo->eBand;
+	rBssRlmParam.ucPrimaryChannel = prBssInfo->ucPrimaryChannel;
+	rBssRlmParam.ucRfSco = (u_int8_t) prBssInfo->eBssSCO;
+	rBssRlmParam.ucErpProtectMode = (u_int8_t) prBssInfo->fgErpProtectMode;
+	rBssRlmParam.ucHtProtectMode = (u_int8_t) prBssInfo->eHtProtectMode;
+	rBssRlmParam.ucGfOperationMode = (u_int8_t) prBssInfo->eGfOperationMode;
+	rBssRlmParam.ucTxRifsMode = (u_int8_t) prBssInfo->eRifsOperationMode;
+	rBssRlmParam.u2HtOpInfo3 = prBssInfo->u2HtOpInfo3;
+	rBssRlmParam.u2HtOpInfo2 = prBssInfo->u2HtOpInfo2;
+	rBssRlmParam.ucHtOpInfo1 = prBssInfo->ucHtOpInfo1;
+	rBssRlmParam.ucUseShortPreamble = prBssInfo->fgUseShortPreamble;
+	rBssRlmParam.ucUseShortSlotTime = prBssInfo->fgUseShortSlotTime;
+	rBssRlmParam.ucVhtChannelWidth = prBssInfo->ucVhtChannelWidth;
+	rBssRlmParam.ucVhtChannelFrequencyS1 = prBssInfo->ucVhtChannelFrequencyS1;
+	rBssRlmParam.ucVhtChannelFrequencyS2 = prBssInfo->ucVhtChannelFrequencyS2;
+	rBssRlmParam.u2VhtBasicMcsSet = prBssInfo->u2VhtBasicMcsSet;
+
+	rlmRecIeInfoForClient(prAdapter, prBssInfo, pucIE, u2IELength);
+
 	/* Handle change of slot time */
 	prBssInfo->u2CapInfo = ((P_WLAN_BEACON_FRAME_T) (prSwRfb->pvHeader))->u2CapInfo;
 	/*
@@ -1730,9 +1760,30 @@ rlmRecBcnInfoForClient(P_ADAPTER_T prAdapter,
 	 */
 	prBssInfo->fgUseShortSlotTime = (prBssInfo->u2CapInfo & CAP_INFO_SHORT_SLOT_TIME) ? TRUE : FALSE;
 
-	rlmRecIeInfoForClient(prAdapter, prBssInfo, pucIE, u2IELength);
+	if (rBssRlmParam.ucRfBand != prBssInfo->eBand
+		|| rBssRlmParam.ucPrimaryChannel != prBssInfo->ucPrimaryChannel
+		|| rBssRlmParam.ucRfSco != prBssInfo->eBssSCO
+		|| rBssRlmParam.ucErpProtectMode != prBssInfo->fgErpProtectMode
+		|| rBssRlmParam.ucHtProtectMode != prBssInfo->eHtProtectMode
+		|| rBssRlmParam.ucGfOperationMode != prBssInfo->eGfOperationMode
+		|| rBssRlmParam.ucTxRifsMode != prBssInfo->eRifsOperationMode
+		|| rBssRlmParam.u2HtOpInfo3 != prBssInfo->u2HtOpInfo3
+		|| rBssRlmParam.u2HtOpInfo2 != prBssInfo->u2HtOpInfo2
+		|| rBssRlmParam.ucHtOpInfo1 != prBssInfo->ucHtOpInfo1
+		|| rBssRlmParam.ucUseShortPreamble != prBssInfo->fgUseShortPreamble
+		|| rBssRlmParam.ucUseShortSlotTime != prBssInfo->fgUseShortSlotTime
+		|| rBssRlmParam.ucVhtChannelWidth != prBssInfo->ucVhtChannelWidth
+		|| rBssRlmParam.ucVhtChannelFrequencyS1 != prBssInfo->ucVhtChannelFrequencyS1
+		|| rBssRlmParam.ucVhtChannelFrequencyS2 != prBssInfo->ucVhtChannelFrequencyS2
+		|| rBssRlmParam.u2VhtBasicMcsSet != prBssInfo->u2VhtBasicMcsSet)
+		fgNewParameter = TRUE;
+	else {
+		DBGLOG(RLM, TRACE, "prBssInfo's params are all the same! not to sync!\n");
+		fgNewParameter = FALSE;
+	}
 
-	return TRUE;
+	return fgNewParameter;
+
 }
 
 /*----------------------------------------------------------------------------*/
