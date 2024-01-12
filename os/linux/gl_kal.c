@@ -244,8 +244,10 @@ WLAN_STATUS kalFirmwareOpen(IN P_GLUE_INFO_T prGlueInfo)
 	for (ucPathIdx = 0; apucFwPath[ucPathIdx]; ucPathIdx++) {
 		for (ucNameIdx = 0; apucNameTable[ucNameIdx]; ucNameIdx++) {
 
-			kalSnprintf(aucFwName, sizeof(aucFwName), "%s%s",
-				    apucFwPath[ucPathIdx], apucNameTable[ucNameIdx]);
+			if (kalSnprintf(aucFwName, sizeof(aucFwName), "%s%s",
+					apucFwPath[ucPathIdx], apucNameTable[ucNameIdx]) < 0)
+				continue;
+
 #if defined(MT6631)
 			switch (u2ChipID) {
 			case 0x6758:
@@ -258,8 +260,9 @@ WLAN_STATUS kalFirmwareOpen(IN P_GLUE_INFO_T prGlueInfo)
 			default:
 				break;
 			}
-			kalSnprintf(aucFwName + strlen(aucFwName), sizeof(aucFwName) - strlen(aucFwName),
-				    "%x", u2ChipID);
+			if (kalSnprintf(aucFwName + strlen(aucFwName), sizeof(aucFwName) - strlen(aucFwName),
+				    "%x", u2ChipID) < 0)
+				continue;
 #endif
 
 			filp = filp_open(aucFwName, O_RDONLY, 0);
