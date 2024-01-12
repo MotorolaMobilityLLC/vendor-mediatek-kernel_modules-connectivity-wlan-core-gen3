@@ -1459,8 +1459,7 @@ static UINT_8 rlmRecIeInfoForClient(P_ADAPTER_T prAdapter, P_BSS_INFO_T prBssInf
 
 		/* Reset the CSA params for next Channel Switch */
 		kalMemZero(prCsaParam, sizeof(*prCsaParam));
-
-		if (prChannelSwitchIE->ucChannelSwitchMode == 1) {
+		if ((prChannelSwitchIE != NULL) && (prChannelSwitchIE->ucChannelSwitchMode == 1)) {
 			/* STA recovers to transmit frame */
 			qmSetStaRecTxAllowed(prAdapter, prStaRec, TRUE);
 			DBGLOG(RLM, INFO, "After switching, TxAllowed=%d\n", prStaRec->fgIsTxAllowed);
