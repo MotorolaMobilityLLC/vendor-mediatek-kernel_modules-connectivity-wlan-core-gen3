@@ -34,6 +34,7 @@
  *                              C O N S T A N T S
  ********************************************************************************
  */
+
 /* 6.1.1.2 Interpretation of priority parameter in MAC service primitives */
 /* Static convert the Priority Parameter/TID(User Priority/TS Identifier) to Traffic Class */
 const UINT_8 aucPriorityParam2TC[] = {
@@ -5936,6 +5937,7 @@ VOID wlanInitFeatureOption(IN P_ADAPTER_T prAdapter)
 #ifdef CFG_SUPPORT_COEX_IOT_AP
 	prWifiVar->ucEnCoexIotAP = (UINT_8) wlanCfgGetUint32(prAdapter, "EnCoexIotAP", 1);
 #endif
+
 }
 
 VOID wlanCfgSetSwCtrl(IN P_ADAPTER_T prAdapter)

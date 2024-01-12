@@ -754,8 +754,18 @@ typedef struct _CMD_RESET_BA_SCOREBOARD_T {
 } CMD_RESET_BA_SCOREBOARD_T, *P_CMD_RESET_BA_SCOREBOARD_T;
 #endif
 
-struct CMD_SET_SAR_MODE {
-	UINT_8 ucSarMode;
+
+struct TXPWR_LIMIT_SAR_T {
+	UINT_8    acTxPwrLimit2G;        /* Channel 1~14, Unit: 0.5dBm*/
+	UINT_8    acTxPwrLimit5G[4];     /* UNII 1~4 */
+};
+
+struct CMD_SAR_ENABLE_T {
+	UINT_8    u1SAREnable; /*0 : disable , 1 : enable */
+	UINT_8    u1CmdVersion;
+	UINT_8    reserved[2];
+	struct TXPWR_LIMIT_SAR_T rTxPwrLmtSar[2];/*0 : main ant , 1 : auxiliary ant */
+	/* need 2 group sar parameter for ant0 and ant1 if support antenna swap.*/
 };
 
 /* EVENT_CONNECTION_STATUS */

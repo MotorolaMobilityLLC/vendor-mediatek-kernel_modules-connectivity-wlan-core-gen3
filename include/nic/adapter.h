@@ -794,6 +794,7 @@ typedef struct _WIFI_VAR_T {
 	struct RADIO_MEASUREMENT_REPORT_PARAMS rRmRepParams;
 
 	struct WMM_INFO rWmmInfo;
+
 } WIFI_VAR_T, *P_WIFI_VAR_T;	/* end of _WIFI_VAR_T */
 
 /* cnm_timer module */

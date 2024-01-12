@@ -54,12 +54,77 @@
 *                            P U B L I C   D A T A
 *******************************************************************************
 */
-
 /******************************************************************************
 *                           P R I V A T E   D A T A
 *******************************************************************************
 */
+const struct TXPWR_LIMIT_SAR_T g_aucSarTableMainAnt[CFG_MAX_SAR_TABLE_SIZE] = {
+/*
+*	iwpriv wlan0 driver "O-SAR-ENABLE 0"
+*	function off
+*
+*	iwpriv wlan0 driver "O-SAR-ENABLE 1"
+*	function on
+*	use g_aucSarTableMainAnt[0] parameter.
+*
+*	iwpriv wlan0 driver "O-SAR-ENABLE 16"
+*	function on
+*	use g_aucSarTableMainAnt[15] parameter.
+*/
+	{0x01,	{0x01, 0x01, 0x01, 0x01}	},/*should reserve for old version*/
+	{0x02,	{0x02, 0x03, 0x04, 0x05}	},/*should reserve for old version*/
+	{0x26,	{0x15, 0x15, 0x15, 0x15}	},/*already used*/
+	{0x20,	{0x13, 0x13, 0x13, 0x13}	},/*already used*/
 
+	{0x00,	{0x00, 0x00, 0x00, 0x00}	},/*already used*/
+	{0x26,	{0x1F, 0x1F, 0x1F, 0x1F}	},/*already used*/
+	{0x07,	{0x02, 0x03, 0x04, 0x05}	},
+	{0x08,	{0x02, 0x03, 0x04, 0x05}	},
+
+	{0x09,	{0x03, 0x03, 0x03, 0x03}	},
+	{0x0a,	{0x02, 0x03, 0x04, 0x05}	},
+	{0x0b,	{0x02, 0x03, 0x04, 0x05}	},
+	{0x0c,	{0x02, 0x03, 0x04, 0x05}	},
+
+	{0x0d,	{0x02, 0x03, 0x04, 0x05}	},
+	{0x0e,	{0x02, 0x03, 0x04, 0x05}	},
+	{0x0f,	{0x02, 0x03, 0x04, 0x05}	},
+	{0x00,	{0x06, 0x06, 0x06, 0x06}	}
+};
+
+const struct TXPWR_LIMIT_SAR_T g_aucSarTableAuxiliaryAnt[CFG_MAX_SAR_TABLE_SIZE] = {
+/*
+*	iwpriv wlan0 driver "O-SAR-ENABLE 0"
+*	function off
+*
+*	iwpriv wlan0 driver "O-SAR-ENABLE 1"
+*	function on
+*	use g_aucSarTableAuxiliaryAnt[0] parameter.
+*
+*	iwpriv wlan0 driver "O-SAR-ENABLE 16"
+*	function on
+*	use g_aucSarTableAuxiliaryAnt[15] parameter.
+*/
+	{0x01,	{0x01, 0x04, 0x01, 0x01}	},/*should reserve for old version*/
+	{0x02,	{0x02, 0x07, 0x04, 0x05}	},/*should reserve for old version*/
+	{0x26,	{0x19, 0x19, 0x19, 0x19}	},/*already used*/
+	{0x20,	{0x15, 0x15, 0x15, 0x15}	},/*already used*/
+
+	{0x00,	{0x00, 0x00, 0x00, 0x00}	},/*already used*/
+	{0x26,	{0x1F, 0x1F, 0x1F, 0x1F}	},/*already used*/
+	{0x07,	{0x02, 0x07, 0x04, 0x05}	},
+	{0x08,	{0x02, 0x07, 0x04, 0x05}	},
+
+	{0x09,	{0x03, 0x07, 0x03, 0x03}	},
+	{0x0a,	{0x02, 0x07, 0x04, 0x05}	},
+	{0x0b,	{0x02, 0x07, 0x04, 0x05}	},
+	{0x0c,	{0x02, 0x07, 0x04, 0x05}	},
+
+	{0x0d,	{0x02, 0x07, 0x04, 0x05}	},
+	{0x0e,	{0x02, 0x07, 0x04, 0x05}	},
+	{0x0f,	{0x02, 0x07, 0x04, 0x05}	},
+	{0x00,	{0x06, 0x07, 0x06, 0x06}	}
+};
 /******************************************************************************
 *                                 M A C R O S
 *******************************************************************************
@@ -11769,10 +11834,75 @@ WLAN_STATUS
 wlanoidSendSarEnable(P_ADAPTER_T prAdapter, PVOID pvSetBuffer, UINT_32 u4SetBufferLen,
 		     PUINT_32 pu4SetInfoLen)
 {
-	struct CMD_SET_SAR_MODE rCmdSarMode;
+	struct CMD_SAR_ENABLE_T rCmdSarMode;
+	UINT_32 u4Para = 0;
 
-	kalMemZero(&rCmdSarMode, sizeof(rCmdSarMode));
-	rCmdSarMode.ucSarMode = *(PUINT_8)pvSetBuffer;
+	u4Para = *((PUINT_32)pvSetBuffer);
+
+	DBGLOG(OID, INFO, "wlanoidSendSarEnable %u\n", u4Para);
+
+	if (u4Para > CFG_MAX_SAR_TABLE_SIZE) {
+		DBGLOG(OID, ERROR,
+			"u4Para > CFG_MAX_SAR_TABLE_SIZE(%u).\n",
+			CFG_MAX_SAR_TABLE_SIZE);
+		return WLAN_STATUS_FAILURE;
+	}
+
+	if (prAdapter == NULL) {
+		DBGLOG(OID, ERROR, "prAdapter == NULL.\n");
+		return WLAN_STATUS_FAILURE;
+	}
+
+	kalMemZero(&rCmdSarMode, sizeof(struct CMD_SAR_ENABLE_T));
+
+	rCmdSarMode.u1SAREnable = (u4Para == 0) ? 0 : 1;
+
+	if (u4Para <= 2) {
+		/*old flow firmware get data from nvram.*/
+		rCmdSarMode.u1CmdVersion = 2;
+		rCmdSarMode.u1SAREnable = u4Para;
+	} else {
+		/*new flow firmware get data from driver.*/
+		rCmdSarMode.u1CmdVersion = 3;
+
+		rCmdSarMode.rTxPwrLmtSar[0].acTxPwrLimit2G =
+			g_aucSarTableMainAnt[u4Para-1].acTxPwrLimit2G;
+		rCmdSarMode.rTxPwrLmtSar[0].acTxPwrLimit5G[0] =
+			g_aucSarTableMainAnt[u4Para-1].acTxPwrLimit5G[0];
+		rCmdSarMode.rTxPwrLmtSar[0].acTxPwrLimit5G[1] =
+			g_aucSarTableMainAnt[u4Para-1].acTxPwrLimit5G[1];
+		rCmdSarMode.rTxPwrLmtSar[0].acTxPwrLimit5G[2] =
+			g_aucSarTableMainAnt[u4Para-1].acTxPwrLimit5G[2];
+		rCmdSarMode.rTxPwrLmtSar[0].acTxPwrLimit5G[3] =
+			g_aucSarTableMainAnt[u4Para-1].acTxPwrLimit5G[3];
+
+		rCmdSarMode.rTxPwrLmtSar[1].acTxPwrLimit2G =
+			g_aucSarTableAuxiliaryAnt[u4Para-1].acTxPwrLimit2G;
+		rCmdSarMode.rTxPwrLmtSar[1].acTxPwrLimit5G[0] =
+			g_aucSarTableAuxiliaryAnt[u4Para-1].acTxPwrLimit5G[0];
+		rCmdSarMode.rTxPwrLmtSar[1].acTxPwrLimit5G[1] =
+			g_aucSarTableAuxiliaryAnt[u4Para-1].acTxPwrLimit5G[1];
+		rCmdSarMode.rTxPwrLmtSar[1].acTxPwrLimit5G[2] =
+			g_aucSarTableAuxiliaryAnt[u4Para-1].acTxPwrLimit5G[2];
+		rCmdSarMode.rTxPwrLmtSar[1].acTxPwrLimit5G[3] =
+			g_aucSarTableAuxiliaryAnt[u4Para-1].acTxPwrLimit5G[3];
+	}
+
+	DBGLOG(OID, INFO,
+		"SAR-E(%u)-V(%u)-M-2G( %u)-5G(%u,%u,%u,%u) A-2G( %u)-5G(%u,%u,%u,%u)\n",
+		rCmdSarMode.u1SAREnable,
+		rCmdSarMode.u1CmdVersion,
+		rCmdSarMode.rTxPwrLmtSar[0].acTxPwrLimit2G,
+		rCmdSarMode.rTxPwrLmtSar[0].acTxPwrLimit5G[0],
+		rCmdSarMode.rTxPwrLmtSar[0].acTxPwrLimit5G[1],
+		rCmdSarMode.rTxPwrLmtSar[0].acTxPwrLimit5G[2],
+		rCmdSarMode.rTxPwrLmtSar[0].acTxPwrLimit5G[3],
+		rCmdSarMode.rTxPwrLmtSar[1].acTxPwrLimit2G,
+		rCmdSarMode.rTxPwrLmtSar[1].acTxPwrLimit5G[0],
+		rCmdSarMode.rTxPwrLmtSar[1].acTxPwrLimit5G[1],
+		rCmdSarMode.rTxPwrLmtSar[1].acTxPwrLimit5G[2],
+		rCmdSarMode.rTxPwrLmtSar[1].acTxPwrLimit5G[3]);
+
 	return wlanSendSetQueryCmd(prAdapter,
 				   CMD_ID_SET_SAR_ENABLE,
 				   TRUE,
@@ -11780,8 +11910,9 @@ wlanoidSendSarEnable(P_ADAPTER_T prAdapter, PVOID pvSetBuffer, UINT_32 u4SetBuff
 				   TRUE,
 				   nicCmdEventSetCommon,
 				   nicOidCmdTimeoutCommon,
-				   sizeof(struct CMD_SET_SAR_MODE),
+				   sizeof(struct CMD_SAR_ENABLE_T),
 				   (PUINT_8)&rCmdSarMode, pvSetBuffer, u4SetBufferLen);
+
 }
 
 /*

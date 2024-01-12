@@ -3210,19 +3210,35 @@ INT_32 mtk_cfg80211_process_str_cmd(P_GLUE_INFO_T prGlueInfo, PUINT_8 cmd, INT_3
 				   wlanoidSendBTMQuery,
 				   (PVOID)pucReason, 1, FALSE, FALSE, TRUE, &u4SetInfoLen);
 	} else if (strncasecmp(cmd, "O-SAR-ENABLE", 12) == 0) {
-		UINT_8 u2SarMode = 0;
+		UINT_32 u2SarMode = 0;
+		INT_8 ret = -1;
 
 		DBGLOG(REQ, INFO, "cmd=%s\n", cmd);
-		if (len > 13) {
-			if (strncasecmp(cmd+13, "1", 1) == 0)
-				u2SarMode = 0x01;
-			else if (strncasecmp(cmd+13, "2", 1) == 0)
-				u2SarMode = 0x02;
-		}
+		do {
+			if (len <= 13) {
+				DBGLOG(REQ, ERROR, "len <= 13 (%d).\n", len);
+				break;
+			}
 
-		rStatus = kalIoctl(prGlueInfo,
-				   wlanoidSendSarEnable,
-				   (PVOID)&u2SarMode, 1, FALSE, FALSE, TRUE, &u4SetInfoLen);
+			ret = kstrtouint(cmd+13, 0, &u2SarMode);
+			if (ret) {
+				DBGLOG(REQ, ERROR, "string to int fail %d.\n", ret);
+				break;
+			}
+
+			DBGLOG(REQ, INFO, "u2SarMode=%d\n", u2SarMode);
+
+			rStatus = kalIoctl(prGlueInfo,
+					   wlanoidSendSarEnable,
+					   (PVOID)&u2SarMode,
+					   sizeof(u2SarMode),
+					   FALSE,
+					   FALSE,
+					   TRUE,
+					   &u4SetInfoLen);
+
+		} while (FALSE);
+
 	} else if (kalStrniCmp(cmd, "OSHAREMOD ", 10) == 0) {
 #if CFG_SUPPORT_OSHARE
 		struct OSHARE_MODE_T cmdBuf;

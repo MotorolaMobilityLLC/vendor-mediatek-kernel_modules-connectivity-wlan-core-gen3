@@ -2450,7 +2450,7 @@ reqExtSetAcpiDevicePowerState(IN P_GLUE_INFO_T prGlueInfo,
 #define CMD_RM_IT		"RM-IT"
 #define CMD_DUMP_UAPSD		"dumpuapsd"
 #define CMD_FW_EVENT		"FW-EVENT "
-#define CMD_O_SAR		"O-SAR-EANBLE"
+#define CMD_O_SAR		"O-SAR-ENABLE"
 #define CMD_FW_PARAM            "set_fw_param "
 #define CMD_RSSI_DISCONNECT	"DISCONRSSI"
 #define PRIV_CMD_SIZE 512
@@ -3673,18 +3673,35 @@ INT_32 priv_driver_cmds(IN struct net_device *prNetDev, IN PCHAR pcCommand, IN I
 			kalIoctl(prGlueInfo, wlanoidDumpUapsdSetting, (PVOID)pcCommand,
 				 i4TotalLen, FALSE, FALSE, FALSE, &i4BytesWritten);
 		else if (!strncasecmp(pcCommand, CMD_O_SAR, strlen(CMD_O_SAR))) {
-			UINT_8 u2SarMode = 0;
+			UINT_32 u2SarMode = 0;
+			INT_8 ret = -1;
 
 			DBGLOG(REQ, INFO, "cmd=%s\n", pcCommand);
-			if (strlen(pcCommand) > strlen(CMD_O_SAR)) {
-				if (strncasecmp(pcCommand + strlen(CMD_O_SAR) + 1, "1", 1) == 0)
-					u2SarMode = 0x01;
-				else if (strncasecmp(pcCommand + strlen(CMD_O_SAR) + 1, "2", 1) == 0)
-					u2SarMode = 0x02;
-			}
-			kalIoctl(prGlueInfo,
-				 wlanoidSendSarEnable,
-				 (PVOID)&u2SarMode, 1, FALSE, FALSE, TRUE, &i4BytesWritten);
+			do {
+				if (strlen(pcCommand) <= strlen(CMD_O_SAR)) {
+					DBGLOG(REQ, ERROR,
+						"strlen(pcCommand) <= strlen(CMD_O_SAR).\n", ret);
+					break;
+				}
+
+				ret = kstrtouint(pcCommand+13, 0, &u2SarMode);
+				if (ret) {
+					DBGLOG(REQ, ERROR, "string to int fail %d.\n", ret);
+					break;
+				}
+
+				DBGLOG(REQ, INFO, "u2SarMode=%d\n", u2SarMode);
+
+				kalIoctl(prGlueInfo,
+					 wlanoidSendSarEnable,
+					 (PVOID)&u2SarMode,
+					 sizeof(u2SarMode),
+					 FALSE,
+					 FALSE,
+					 TRUE,
+					 &i4BytesWritten);
+			} while (FALSE);
+
 		} else if (!strncasecmp(pcCommand, CMD_FW_PARAM, strlen(CMD_FW_PARAM))) {
 			kalIoctl(prGlueInfo, wlanoidSetFwParam, (PVOID)(pcCommand + 13),
 				 i4TotalLen - 13, FALSE, FALSE, FALSE, &i4BytesWritten);

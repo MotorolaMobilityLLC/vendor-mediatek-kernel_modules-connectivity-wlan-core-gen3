@@ -2478,6 +2478,11 @@ UINT_32 wlanoidGetLinkQualityInfo(IN P_ADAPTER_T prAdapter,
 				   IN UINT_32 u4SetBufferLen,
 				   OUT UINT_32 *pu4SetInfoLen);
 #endif
+
+WLAN_STATUS
+wlanoidSendSarEnable(P_ADAPTER_T prAdapter, PVOID pvSetBuffer, UINT_32 u4SetBufferLen,
+		     PUINT_32 pu4SetInfoLen);
+
 /*******************************************************************************
 *                              F U N C T I O N S
 ********************************************************************************
