@@ -1377,6 +1377,10 @@ static VOID HifAhbLoopbkAuto(IN unsigned long arg)
 /*----------------------------------------------------------------------------*/
 void kalDumpAhbDebugInfo(P_GLUE_INFO_T prGlueInfo, UINT_16 u2ChipID)
 {
+	/* Only call this in hif_thread.
+	 * Multi-thread operate HIF CR may cause HIF abnormal.
+	 */
+
 	UINT_32 val;
 	UINT_32 u4InfraPseOffset = 0x0394;
 

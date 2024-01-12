@@ -2866,6 +2866,16 @@ int hif_thread(void *data)
 			complete(&prGlueInfo->rHalWRMCRComp);
 		}
 
+		/* Read chip status when chip no response */
+		if (test_and_clear_bit(GLUE_FLAG_HIF_PRT_HIF_DBG_INFO_BIT,
+				       &prGlueInfo->ulFlag)) {
+#if defined(MT6631)
+			if (prGlueInfo->prAdapter != NULL)
+				HAL_DUMP_AHB_INFO(prGlueInfo->prAdapter,
+					prGlueInfo->prAdapter->u2ChipID);
+#endif
+		}
+
 		/* Release to FW own */
 		wlanReleasePowerControl(prGlueInfo->prAdapter);
 #if defined(MT6631)

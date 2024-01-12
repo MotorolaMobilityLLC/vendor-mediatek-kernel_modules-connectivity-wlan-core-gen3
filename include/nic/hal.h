@@ -297,6 +297,7 @@ do { \
 	} \
 } while (0)
 
+/*Only call this in hif_thread. Multi-thread operate HIF CR may cause HIF abnormal.*/
 #define HAL_DUMP_AHB_INFO(prAdapter, u2ChipID) \
 	kalDumpAhbDebugInfo(prAdapter->prGlueInfo, u2ChipID)
 

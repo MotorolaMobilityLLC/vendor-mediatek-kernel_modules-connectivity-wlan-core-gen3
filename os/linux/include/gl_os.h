@@ -233,6 +233,10 @@ extern UINT_8 g_aucNvram[];
 #define GLUE_FLAG_REPORT_MISC_BIT  (19)
 #endif
 
+#if CFG_SUPPORT_MULTITHREAD
+#define GLUE_FLAG_HIF_PRT_HIF_DBG_INFO_BIT	(20)
+#endif
+
 #define GLUE_BOW_KFIFO_DEPTH        (1024)
 /* #define GLUE_BOW_DEVICE_NAME        "MT6620 802.11 AMP" */
 #define GLUE_BOW_DEVICE_NAME        "ampc0"

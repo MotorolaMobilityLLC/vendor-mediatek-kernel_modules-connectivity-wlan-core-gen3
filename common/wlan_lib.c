@@ -2107,7 +2107,7 @@ VOID wlanReleasePendingOid(IN P_ADAPTER_T prAdapter, IN ULONG ulParamPtr)
 					wlanDumpTcResAndTxedCmd(NULL, 0);
 #endif
 					#if defined(MT6631)
-					HAL_DUMP_AHB_INFO(prAdapter, prAdapter->u2ChipID);
+					kalDumpHifCR(prAdapter->prGlueInfo);
 					#endif
 					GL_RESET_TRIGGER(prAdapter, RST_FLAG_DO_CORE_DUMP);
 				}
@@ -7581,3 +7581,12 @@ UINT_32 wlanExtSrcReportMisc(P_GLUE_INFO_T prGlueInfo)
 }
 #endif
 
+void kalDumpHifCR(P_GLUE_INFO_T prGlueInfo)
+{
+	if (prGlueInfo != NULL) {
+#if CFG_SUPPORT_MULTITHREAD
+		set_bit(GLUE_FLAG_HIF_PRT_HIF_DBG_INFO_BIT, &(prGlueInfo->ulFlag));
+		wake_up_interruptible(&prGlueInfo->waitq_hif);
+#endif
+	}
+}

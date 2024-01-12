@@ -2537,7 +2537,7 @@ VOID nicRxProcessMgmtPacket(IN P_ADAPTER_T prAdapter, IN OUT P_SW_RFB_T prSwRfb)
 		nicRxReturnRFB(prAdapter, prSwRfb);
 		RX_INC_CNT(&prAdapter->rRxCtrl, RX_DROP_TOTAL_COUNT);
 #if defined(MT6631)
-		HAL_DUMP_AHB_INFO(prAdapter, prAdapter->u2ChipID);
+		kalDumpHifCR(prAdapter->prGlueInfo);
 		GL_RESET_TRIGGER(prAdapter, RST_FLAG_DO_CORE_DUMP);
 #endif
 		return;
@@ -2843,7 +2843,7 @@ VOID nicRxProcessRFBs(IN P_ADAPTER_T prAdapter)
 						DBGLOG_MEM32(RX, ERROR,
 							     (PUINT_32)prSwRfb->prRxStatus, 200);
 					#if defined(MT6631)
-						HAL_DUMP_AHB_INFO(prAdapter, prAdapter->u2ChipID);
+						kalDumpHifCR(prAdapter->prGlueInfo);
 					#endif
 						GL_RESET_TRIGGER(prAdapter, RST_FLAG_DO_CORE_DUMP);
 					} else
@@ -3378,10 +3378,14 @@ VOID nicRxSDIOAggReceiveRFBs(IN P_ADAPTER_T prAdapter)
 					 * when packet length exception or
 					 * the exception occurs continuously.
 					 */
+#if 0
+					/* HIF DE think no need to do chip reset, just read out and drop,
+					 * and hardware can return idle state and it can works well.
+					 */
 					if (u2PktLenExceptionCount >= 2 ||
 					    u4PktTotalLen > CFG_RX_COALESCING_BUFFER_SIZE)
 						GL_RESET_TRIGGER(prAdapter, RST_FLAG_DO_CORE_DUMP);
-
+#endif
 					return;
 				}
 

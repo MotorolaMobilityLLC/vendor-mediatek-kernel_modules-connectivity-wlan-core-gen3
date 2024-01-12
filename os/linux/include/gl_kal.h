@@ -1184,4 +1184,5 @@ VOID kalMayChangeVcore(VOID);
 
 int kalExternalAuthRequest(IN struct _ADAPTER_T *prAdapter, IN uint8_t uBssIndex);
 
+void kalDumpHifCR(P_GLUE_INFO_T prGlueInfo);
 #endif /* _GL_KAL_H */

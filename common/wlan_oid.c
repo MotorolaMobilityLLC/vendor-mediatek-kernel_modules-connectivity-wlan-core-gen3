@@ -7245,6 +7245,7 @@ wlanoidSetDisassociate(IN P_ADAPTER_T prAdapter,
 	/* indicate for disconnection */
 	if (kalGetMediaStateIndicated(prAdapter->prGlueInfo) == PARAM_MEDIA_STATE_CONNECTED)
 		kalIndicateStatusAndComplete(prAdapter->prGlueInfo, WLAN_STATUS_MEDIA_DISCONNECT_LOCALLY, NULL, 0);
+
 #if !defined(LINUX)
 	prAdapter->fgIsRadioOff = TRUE;
 #endif
