@@ -5921,6 +5921,11 @@ VOID wlanInitFeatureOption(IN P_ADAPTER_T prAdapter)
 	prWifiVar->ePowerMode = (PARAM_POWER_MODE) wlanCfgGetUint32(prAdapter, "PowerSave", Param_PowerModeMax);
 	prWifiVar->rScanInfo.rScanParam.u2DefaultDwellTime =
 	    (UINT_16)wlanCfgGetUint32(prAdapter, "DefaultDwellTime", 0);
+
+	/* add cfg from RegInfo */
+	prWifiVar->fgDisRoaming =
+		(uint32_t) wlanCfgGetUint32(prAdapter, "DisRoaming", 0);
+
 #ifdef CFG_SUPPORT_DATA_STALL
 	prWifiVar->u4PerHighThreshold = (uint32_t) wlanCfgGetUint32(
 			prAdapter, "PerHighThreshold",

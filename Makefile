@@ -118,10 +118,10 @@ OS_DIR      := os/linux/
 NIC_DIR     := nic/
 MGMT_DIR    := mgmt/
 FWCFG_DIR   := $(src)/$(MTK_PROJECT)/
+PLAT_DIR    := os/linux/plat/$(MTK_PLATFORM)/
 
 ifeq ($(WLAN_CHIP_ID), MT6631)
 HIF_DIR     := os/linux/hif/ahb_sdioLike/
-PLAT_DIR    := os/linux/plat/$(MTK_PLATFORM)/
 else
 HIF_DIR	    := os/linux/hif/sdio/
 endif
@@ -231,13 +231,13 @@ HIF_OBJS += $(HIF_DIR)ahb_pdma.o
 else
 HIF_OBJS += $(HIF_DIR)ahb_cqdma.o
 endif
-ifneq ($(wildcard $(src)/$(PLAT_DIR)plat_priv.c),)
-PLAT_OBJS := $(PLAT_DIR)plat_priv.o
-endif
-$(MODULE_NAME)-objs  += $(PLAT_OBJS)
 
 else
 HIF_OBJS += $(HIF_DIR)sdio.o
+endif
+
+ifneq ($(wildcard $(src)/$(PLAT_DIR)plat_priv.c),)
+PLAT_OBJS := $(PLAT_DIR)plat_priv.o
 endif
 
 # ---------------------------------------------------
@@ -259,4 +259,5 @@ $(MODULE_NAME)-objs  += $(NIC_OBJS)
 $(MODULE_NAME)-objs  += $(OS_OBJS)
 $(MODULE_NAME)-objs  += $(HIF_OBJS)
 $(MODULE_NAME)-objs  += $(MGMT_OBJS)
+$(MODULE_NAME)-objs  += $(PLAT_OBJS)
 

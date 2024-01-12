@@ -208,6 +208,11 @@ VOID aisInitializeConnectionSettings(IN P_ADAPTER_T prAdapter, IN P_REG_INFO_T p
 #if CFG_SUPPORT_ROAMING
 	if (prRegInfo)
 		prConnSettings->fgIsEnableRoaming = ((prRegInfo->fgDisRoaming > 0) ? (FALSE) : (TRUE));
+	/*override disable/enable roaming settings by cfg*/
+	if (prAdapter->rWifiVar.fgDisRoaming)
+		prConnSettings->fgIsEnableRoaming = FALSE;
+	else
+		prConnSettings->fgIsEnableRoaming = TRUE;
 #endif /* CFG_SUPPORT_ROAMING */
 
 	prConnSettings->fgIsAdHocQoSEnable = FALSE;
