@@ -62,6 +62,8 @@
 #define P2P_MAXIMUM_CLIENT_COUNT                    10
 #define P2P_MAXIMUM_NOA_COUNT                       8
 
+#define P2P_MAX_AKM_SUITES                          2
+
 #define P2P_MAX_SUPPORTED_CHANNEL_LIST_SIZE            51	/* Contains 6 sub-band. */
 
 /* Memory Size Definition. */
@@ -306,6 +308,9 @@ struct _P2P_SPECIFIC_BSS_INFO_T {
 
 	PARAM_CUSTOM_NOA_PARAM_STRUCT_T rNoaParam;
 	PARAM_CUSTOM_OPPPS_PARAM_STRUCT_T rOppPsParam;
+
+	UINT_32 u4KeyMgtSuiteCount;
+	UINT_32 au4KeyMgtSuite[P2P_MAX_AKM_SUITES];
 
 	UINT_16 u2WpaIeLen;
 	UINT_8 aucWpaIeBuffer[ELEM_HDR_LEN + ELEM_MAX_LEN_WPA];

@@ -188,6 +188,7 @@ struct STA_PMF_CFG {
 	BOOLEAN fgMfpc;
 	BOOLEAN fgMfpr;
 	BOOLEAN fgSha256;
+	BOOLEAN fgSaeRequireMfp;
 	BOOLEAN fgApplyPmf;
 	BOOLEAN fgBipKeyInstalled;
 

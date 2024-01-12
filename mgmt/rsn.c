@@ -1352,11 +1352,34 @@ VOID rsnGenerateRSNIE(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInfo)
 		WLAN_SET_FIELD_16(&RSN_IE(pucBuffer)->u2PairwiseKeyCipherSuiteCount, 1);
 		WLAN_SET_FIELD_32(cp, GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->u4RsnSelectedPairwiseCipher);
 		cp += 4;
-		WLAN_SET_FIELD_16(cp, 1);	/* AKM suite count */
-		cp += 2;
-		/* AKM suite */
-		WLAN_SET_FIELD_32(cp, GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->u4RsnSelectedAKMSuite);
-		cp += 4;
+
+		if ((GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->eNetworkType != NETWORK_TYPE_P2P) &&
+			GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->u4RsnSelectedAKMSuite == RSN_AKM_SUITE_SAE) {
+			P_P2P_SPECIFIC_BSS_INFO_T prP2pSpecificBssInfo = (P_P2P_SPECIFIC_BSS_INFO_T) NULL;
+
+			prP2pSpecificBssInfo = prAdapter->rWifiVar.prP2pSpecificBssInfo;
+			UINT_8 i = 0;
+
+			/* AKM suite count */
+			WLAN_SET_FIELD_16(cp, prP2pSpecificBssInfo->u4KeyMgtSuiteCount);
+			cp += 2;
+
+			/* AKM suite*/
+			for (i = 0; i < prP2pSpecificBssInfo->u4KeyMgtSuiteCount; i++) {
+				DBGLOG(RSN, TRACE, "KeyMgtSuite 0x%04x\n", prP2pSpecificBssInfo->au4KeyMgtSuite[i]);
+				WLAN_SET_FIELD_32(cp, prP2pSpecificBssInfo->au4KeyMgtSuite[i]);
+			    cp += 4;
+			}
+
+			RSN_IE(pucBuffer)->ucLength += (prP2pSpecificBssInfo->u4KeyMgtSuiteCount - 1)*4;
+		} else {
+		    WLAN_SET_FIELD_16(cp, 1);	/* AKM suite count */
+		    cp += 2;
+		    /* AKM suite */
+		    WLAN_SET_FIELD_32(cp, GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->u4RsnSelectedAKMSuite);
+		    cp += 4;
+		}
+
 
 		/* Capabilities */
 		WLAN_SET_FIELD_16(cp, GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->u2RsnSelectedCapInfo);
@@ -1542,6 +1565,8 @@ void rsnParserCheckForRSNCCMPPSK(P_ADAPTER_T prAdapter, P_RSN_INFO_ELEM_T prIe,
 		prStaRec->rPmfCfg.fgMfpr = (rRsnIe.u2RsnCap &
 						ELEM_WPA_CAP_MFPR) ? 1 : 0;
 
+		prStaRec->rPmfCfg.fgSaeRequireMfp = FALSE;
+
 		for (i = 0; i < rRsnIe.u4AuthKeyMgtSuiteCount; i++) {
 			if ((rRsnIe.au4AuthKeyMgtSuite[i] ==
 				 RSN_AKM_SUITE_802_1X_SHA256) ||
@@ -1549,6 +1574,11 @@ void rsnParserCheckForRSNCCMPPSK(P_ADAPTER_T prAdapter, P_RSN_INFO_ELEM_T prIe,
 				 RSN_AKM_SUITE_PSK_SHA256)) {
 				DBGLOG(RSN, INFO, "STA SHA256 support\n");
 				prStaRec->rPmfCfg.fgSha256 = TRUE;
+				break;
+			} else if (rRsnIe.au4AuthKeyMgtSuite[i] ==
+				RSN_AKM_SUITE_SAE) {
+				DBGLOG(RSN, INFO, "STA SAE support\n");
+				prStaRec->rPmfCfg.fgSaeRequireMfp = TRUE;
 				break;
 			}
 		}
@@ -2046,15 +2076,19 @@ VOID rsnGeneratePmkidIndication(IN P_ADAPTER_T prAdapter)
 /*----------------------------------------------------------------------------*/
 UINT_32 rsnCheckBipKeyInstalled(IN P_ADAPTER_T prAdapter, IN P_STA_RECORD_T prStaRec)
 {
-	if (prStaRec
-	&& GET_BSS_INFO_BY_INDEX(prAdapter, prStaRec->ucBssIndex)->eNetworkType == (UINT_8) NETWORK_TYPE_AIS)
-		return prAdapter->rWifiVar.rAisSpecificBssInfo.fgBipKeyInstalled;
-	else if ((prStaRec != NULL)
-	&& GET_BSS_INFO_BY_INDEX(prAdapter, prStaRec->ucBssIndex)->eNetworkType == (UINT_8) NETWORK_TYPE_P2P
-	&& GET_BSS_INFO_BY_INDEX(prAdapter, prStaRec->ucBssIndex)->eCurrentOPMode == OP_MODE_ACCESS_POINT) {
-		if (prStaRec->rPmfCfg.fgApplyPmf)
-			DBGLOG(RSN, INFO, "AP-STA PMF capable\n");
-		return prStaRec->rPmfCfg.fgApplyPmf;
+	/* caution: prStaRec might be null !*/
+	if (prStaRec != NULL) {
+		if (prStaRec
+		&& GET_BSS_INFO_BY_INDEX(prAdapter, prStaRec->ucBssIndex)->eNetworkType == (UINT_8) NETWORK_TYPE_AIS)
+			return prAdapter->rWifiVar.rAisSpecificBssInfo.fgBipKeyInstalled;
+		else if ((prStaRec != NULL)
+		&& GET_BSS_INFO_BY_INDEX(prAdapter, prStaRec->ucBssIndex)->eNetworkType == (UINT_8) NETWORK_TYPE_P2P
+		&& GET_BSS_INFO_BY_INDEX(prAdapter, prStaRec->ucBssIndex)->eCurrentOPMode == OP_MODE_ACCESS_POINT) {
+			if (prStaRec->rPmfCfg.fgApplyPmf)
+				DBGLOG(RSN, INFO, "AP-STA PMF capable\n");
+			return prStaRec->rPmfCfg.fgApplyPmf;
+		} else
+			return FALSE;
 	} else
 		return FALSE;
 }
@@ -2635,6 +2669,14 @@ UINT_16 rsnPmfCapableValidation(IN P_ADAPTER_T prAdapter,
 		if (peerMfpr == TRUE) {
 			DBGLOG(RSN, ERROR,
 				"PMF policy violation for case 7\n");
+			return STATUS_CODE_ROBUST_MGMT_FRAME_POLICY_VIOLATION;
+		}
+
+		if ((prBssInfo->u4RsnSelectedAKMSuite ==
+			RSN_AKM_SUITE_SAE) &&
+			prStaRec->rPmfCfg.fgSaeRequireMfp) {
+			DBGLOG(RSN, ERROR,
+				"PMF policy violation for case sae_require_mfp\n");
 			return STATUS_CODE_ROBUST_MGMT_FRAME_POLICY_VIOLATION;
 		}
 	}
