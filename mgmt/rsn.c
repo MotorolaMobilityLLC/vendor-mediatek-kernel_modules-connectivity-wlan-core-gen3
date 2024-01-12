@@ -1431,8 +1431,14 @@ VOID rsnGenerateRSNIE(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInfo)
 		} else
 			u4Entry = 0;
 #if CFG_SUPPORT_802_11W
+		DBGLOG(RSN, TRACE, "networkType(%u) - mgmtProtection(%u)\n",
+			GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->eNetworkType,
+			prAdapter->rWifiVar.rAisSpecificBssInfo.fgMgmtProtection);
+
 		/* PMF cipher suite field */
-		if (prAdapter->rWifiVar.rAisSpecificBssInfo.fgMgmtProtection) {
+		if (prAdapter->rWifiVar.rAisSpecificBssInfo.fgMgmtProtection
+			&& GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->eNetworkType
+			== NETWORK_TYPE_AIS) {
 		    /* the case No Pmkid should add pmkid length */
 			if (!u4Entry) {
 				WLAN_SET_FIELD_16(cp, 0);
