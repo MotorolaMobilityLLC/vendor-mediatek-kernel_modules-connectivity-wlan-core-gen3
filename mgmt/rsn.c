@@ -2640,7 +2640,7 @@ UINT_16 rsnPmfCapableValidation(IN P_ADAPTER_T prAdapter,
 	}
 
 	if ((selfMfpc == TRUE) && (peerMfpc == TRUE)) {
-		DBGLOG(RSN, ERROR, "PMF Connection\n");
+		DBGLOG(RSN, INFO, "PMF Connection\n");
 		prStaRec->rPmfCfg.fgApplyPmf = TRUE;
 	}
 

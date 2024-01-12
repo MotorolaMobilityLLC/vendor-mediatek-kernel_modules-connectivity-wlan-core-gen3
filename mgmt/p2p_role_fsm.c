@@ -645,7 +645,8 @@ VOID p2pRoleFsmRunEventRxDisassociation(IN P_ADAPTER_T prAdapter, IN P_STA_RECOR
 #endif
 				if (bssRemoveClient(prAdapter, prP2pBssInfo, prStaRec))
 					/* Indicate disconnect to Host. */
-					p2pFuncDisconnect(prAdapter, prP2pBssInfo, prStaRec, FALSE, u2ReasonCode);
+					p2pFuncDisconnect(prAdapter, prP2pBssInfo, prStaRec,
+						fgSendDeauth, u2ReasonCode);
 			}
 			break;
 		case OP_MODE_P2P_DEVICE:
