@@ -405,14 +405,15 @@ wlanoidSetAddP2PKey(IN P_ADAPTER_T prAdapter,
 				}
 			}
 		}
-	}
-	/* Update Group Key Id after Seek Bc entry */
-	if (!rCmdKey.ucKeyType) {
-		if (prStaRec)
-			prStaRec->ucCurrentGtkId = rCmdKey.ucKeyId;
-		else {
-			/* GC WEP? */
-			prBssInfo->ucCurrentGtkId = rCmdKey.ucKeyId;
+
+		/* Update Group Key Id after Seek Bc entry */
+		if (!rCmdKey.ucKeyType) {
+			if (prStaRec)
+				prStaRec->ucCurrentGtkId = rCmdKey.ucKeyId;
+			else {
+				/* GC WEP? */
+				prBssInfo->ucCurrentGtkId = rCmdKey.ucKeyId;
+			}
 		}
 	}
 
