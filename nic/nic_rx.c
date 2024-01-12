@@ -1374,6 +1374,36 @@ VOID nicRxProcessDataPacket(IN P_ADAPTER_T prAdapter, IN OUT P_SW_RFB_T prSwRfb)
 		}
 	}
 
+	/* Drop plain text during security connection */
+	if (!fgDrop && HAL_RX_STATUS_IS_CIPHER_MISMATCH(prRxStatus)
+		&& (prSwRfb->fgDataFrame == TRUE)) {
+		PUINT_8 pucData = NULL;
+		UINT_16 u2EtherType = 0;
+
+		DBGLOG(RSN, INFO,
+			"HAL_RX_STATUS_IS_CIPHER_MISMATCH\n");
+
+		nicRxFillRFB(prAdapter, prSwRfb);
+		pucData = (PUINT_8)prSwRfb->pvHeader;
+		if ((prSwRfb->u2PacketLen > ETHER_HEADER_LEN) && pucData) {
+			u2EtherType = (pucData[ETH_TYPE_LEN_OFFSET] << 8)
+					| (pucData[ETH_TYPE_LEN_OFFSET + 1]);
+			if ((u2EtherType == NTOHS(ETH_P_1X))
+#if CFG_SUPPORT_WAPI
+				|| (u2EtherType == NTOHS(ETH_WPI_1X))
+#endif
+			) {
+				fgDrop = FALSE;
+				DBGLOG(RSN, INFO,
+					"Don't drop eapol or wpi packet\n");
+			} else {
+				fgDrop = TRUE;
+				DBGLOG(RSN, INFO,
+					"Drop plain text during security connection\n");
+			}
+		}
+	}
+
 #if CFG_TCP_IP_CHKSUM_OFFLOAD || CFG_TCP_IP_CHKSUM_OFFLOAD_NDIS_60
 	if (fgDrop == FALSE) {
 		UINT_32 u4TcpUdpIpCksStatus;
