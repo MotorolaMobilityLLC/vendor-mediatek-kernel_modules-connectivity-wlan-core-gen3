@@ -105,6 +105,7 @@ typedef struct _P2P_PARAM_KEY_T {
 	PARAM_KEY_RSC rKeyRSC;
 	UINT_8 aucKeyMaterial[32];	/*!< Key content by above setting */
 	UINT_8 ucBssIdx;	/* for specific P2P BSS interface. */
+	UINT_8 ucCipher;
 } P2P_PARAM_KEY_T, *P_P2P_PARAM_KEY_T;
 
 /*******************************************************************************

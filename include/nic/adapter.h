@@ -430,6 +430,11 @@ struct _BSS_INFO_T {
 	UINT_8 ucKeyCmdAction; /* 0: will queue add key command, 1: send add key command, 2: drop command */
 	BOOLEAN fgUnencryptedEapol;
 	UINT_32 u4CoexPhyRateLimit;
+
+#if CFG_SUPPORT_802_11W
+	/* AP PMF */
+	struct AP_PMF_CFG rApPmfCfg;
+#endif
 };
 
 struct ESS_CHNL_INFO {

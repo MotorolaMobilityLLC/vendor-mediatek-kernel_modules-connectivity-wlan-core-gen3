@@ -75,6 +75,12 @@
 #define RSN_AKM_SUITE_PSK_SHA256        0x06AC0F00
 #endif
 
+#define RSN_AKM_SUITE_SAE               0x08AC0F00
+#define RSN_AKM_SUITE_8021X_SUITE_B     0x0BAC0F00
+#define RSN_AKM_SUITE_8021X_SUITE_B_192 0x0CAC0F00
+#define RSN_AKM_SUITE_OWE               0x12AC0F00
+
+
 #define WPA_AKM_SUITE_NONE              0x00F25000
 #define WPA_AKM_SUITE_802_1X            0x01F25000
 #define WPA_AKM_SUITE_PSK               0x02F25000
@@ -135,6 +141,7 @@
 #define WPA_IE(fp)              ((P_WPA_INFO_ELEM_T) fp)
 
 #define ELEM_MAX_LEN_ASSOC_RSP_WSC_IE          (32 - ELEM_HDR_LEN)
+#define ELEM_MAX_LEN_TIMEOUT_IE          (5)
 
 /*******************************************************************************
 *                  F U N C T I O N   D E C L A R A T I O N S
@@ -163,7 +170,8 @@ rsnParseCheckForWFAInfoElem(IN P_ADAPTER_T prAdapter,
 			    IN PUINT_8 pucBuf, OUT PUINT_8 pucOuiType, OUT PUINT_16 pu2SubTypeVersion);
 
 #if CFG_SUPPORT_AAA
-void rsnParserCheckForRSNCCMPPSK(P_ADAPTER_T prAdapter, P_RSN_INFO_ELEM_T prIe, PUINT_16 pu2StatusCode);
+void rsnParserCheckForRSNCCMPPSK(P_ADAPTER_T prAdapter, P_RSN_INFO_ELEM_T prIe,
+				P_STA_RECORD_T prStaRec, PUINT_16 pu2StatusCode);
 #endif
 
 VOID rsnTkipHandleMICFailure(IN P_ADAPTER_T prAdapter, IN P_STA_RECORD_T prSta, IN BOOLEAN fgErrorKeyType);
@@ -199,6 +207,20 @@ void rsnStopSaQuery(IN P_ADAPTER_T prAdapter);
 void rsnSaQueryRequest(IN P_ADAPTER_T prAdapter, IN P_SW_RFB_T prSwRfb);
 
 void rsnSaQueryAction(IN P_ADAPTER_T prAdapter, IN P_SW_RFB_T prSwRfb);
+
+uint16_t rsnPmfCapableValidation(IN P_ADAPTER_T
+				 prAdapter, IN P_BSS_INFO_T prBssInfo,
+				 IN P_STA_RECORD_T prStaRec);
+
+void rsnPmfGenerateTimeoutIE(P_ADAPTER_T prAdapter,
+			     P_MSDU_INFO_T prMsduInfo);
+
+void rsnApStartSaQuery(IN P_ADAPTER_T prAdapter,
+		       IN P_STA_RECORD_T prStaRec);
+
+void rsnApSaQueryAction(IN P_ADAPTER_T prAdapter,
+			IN P_SW_RFB_T prSwRfb);
+
 #endif
 
 #if CFG_SUPPORT_AAA

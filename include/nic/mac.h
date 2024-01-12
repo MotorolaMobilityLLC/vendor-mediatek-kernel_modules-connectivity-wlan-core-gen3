@@ -757,21 +757,45 @@
 
 /* 7.3.1.11 Category of Action field */
 #define CATEGORY_SPEC_MGT                           0
-#define CATEGORY_QOS_ACTION                         1	/* QoS action */
-#define CATEGORY_DLS_ACTION                         2	/* Direct Link Protocol (DLP) action */
-#define CATEGORY_BLOCK_ACK_ACTION                   3	/* Block ack action */
-#define CATEGORY_PUBLIC_ACTION                      4	/* Public action */
-#define CATEGORY_RM_ACTION                          5	/* Radio measurement action */
+#define CATEGORY_QOS_ACTION                         1
+/* QoS action */
+#define CATEGORY_DLS_ACTION                         2
+/* Direct Link Protocol (DLP) action */
+#define CATEGORY_BLOCK_ACK_ACTION                   3
+/* Block ack action */
+#define CATEGORY_PUBLIC_ACTION                      4
+/* Public action */
+#define CATEGORY_RM_ACTION                          5
+/* Radio measurement action */
+#define CATEGORY_FT_ACTION                          6
+/* Fast BSS Transition */
 #define CATEGORY_HT_ACTION                          7
 #if CFG_SUPPORT_802_11W
 #define CATEGORY_SA_QUERY_ACTION                    8
 #define CATEGORY_PROTECTED_DUAL_OF_PUBLIC_ACTION    9
 #endif
-#define CATEGORY_WNM_ACTION                         10	/* 802.11v Wireless Network Management */
-#define CATEGORY_UNPROTECTED_WNM_ACTION             11	/* 802.11v Wireless Network Management */
-#define CATEGORY_WME_MGT_NOTIFICATION               17	/* WME management notification */
-
-#define CATEGORY_VHT_ACTION                         21	/* VHT action */
+#define CATEGORY_WNM_ACTION                         10
+/* 802.11v Wireless Network Management */
+#define CATEGORY_UNPROTECTED_WNM_ACTION             11
+/* 802.11v Wireless Network Management */
+#define CATEGORY_TDLS_ACTION                        12
+/* Mesh */
+#define CATEGORY_MESH_ACTION                        13
+/* Multihop */
+#define CATEGORY_MULTIHOP_ACTION                    14
+/* Self-protected */
+#define CATEGORY_SELF_PROTECTED_ACTION              15
+#define CATEGORY_DMG_ACTION                         16
+/* WME management notification */
+#define CATEGORY_WME_MGT_NOTIFICATION               17
+/* WME management notification */
+#define CATEGORY_FST_ACTION                         18
+/* Robust AV Streaming */
+#define CATEGORY_ROBUST_AV_STREAMING_ACTION         19
+#define CATEGORY_UNPROTECTED_DMG_ACTION             20
+/* VHT action */
+#define CATEGORY_VHT_ACTION                         21
+/* VHT action */
 
 #if CFG_SUPPORT_802_11W
 #define CATEGORY_VENDOR_SPECIFIC_ACTION_PROTECTED   126

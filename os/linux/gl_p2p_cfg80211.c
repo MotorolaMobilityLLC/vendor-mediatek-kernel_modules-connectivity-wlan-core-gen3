@@ -260,7 +260,8 @@ int mtk_p2p_cfg80211_add_key(struct wiphy *wiphy,
 
 	if (mtk_Netdev_To_RoleIdx(prGlueInfo->prP2PInfo, ndev, &ucRoleIdx) != 0)
 		return -EINVAL;
-#if DBG
+#if 1
+	/* DBG */
 	DBGLOG(RSN, TRACE, "mtk_p2p_cfg80211_add_key\n");
 	if (mac_addr) {
 		DBGLOG(RSN, TRACE,
@@ -272,6 +273,12 @@ int mtk_p2p_cfg80211_add_key(struct wiphy *wiphy,
 	DBGLOG_MEM8(RSN, TRACE, params->key, params->key_len);
 #endif
 
+	if (params->key_len > 32) {
+		DBGLOG(RSN, WARN, "key_len [%d] is invalid!\n",
+			params->key_len);
+		return -EINVAL;
+	}
+
 	/* Todo:: By Cipher to set the key */
 
 	kalMemZero(&rKey, sizeof(P2P_PARAM_KEY_T));
@@ -280,6 +287,45 @@ int mtk_p2p_cfg80211_add_key(struct wiphy *wiphy,
 		return -EINVAL;
 
 	rKey.u4KeyIndex = key_index;
+
+	if (params->cipher) {
+	switch (params->cipher) {
+	case WLAN_CIPHER_SUITE_WEP40:
+		rKey.ucCipher = CIPHER_SUITE_WEP40;
+		break;
+	case WLAN_CIPHER_SUITE_WEP104:
+		rKey.ucCipher = CIPHER_SUITE_WEP104;
+		break;
+#if 0
+	case WLAN_CIPHER_SUITE_WEP128:
+		rKey.ucCipher = CIPHER_SUITE_WEP128;
+		break;
+#endif
+	case WLAN_CIPHER_SUITE_TKIP:
+		rKey.ucCipher = CIPHER_SUITE_TKIP;
+		break;
+	case WLAN_CIPHER_SUITE_CCMP:
+		rKey.ucCipher = CIPHER_SUITE_CCMP;
+		break;
+#if 0
+	case WLAN_CIPHER_SUITE_GCMP:
+		rKey.ucCipher = CIPHER_SUITE_GCMP;
+		break;
+	case WLAN_CIPHER_SUITE_CCMP_256:
+		rKey.ucCipher = CIPHER_SUITE_CCMP256;
+		break;
+#endif
+	case WLAN_CIPHER_SUITE_SMS4:
+		rKey.ucCipher = CIPHER_SUITE_WPI;
+		break;
+
+	case WLAN_CIPHER_SUITE_AES_CMAC:
+		rKey.ucCipher = CIPHER_SUITE_BIP;
+		break;
+	default:
+		ASSERT(FALSE);
+	}
+}
 
 	if (mac_addr) {
 		if (EQUAL_MAC_ADDR(mac_addr, aucZeroMacAddr))
@@ -298,8 +344,8 @@ int mtk_p2p_cfg80211_add_key(struct wiphy *wiphy,
 			 *    rKey.u4KeyIndex |= BIT(31);
 			 * }
 			 */
-			rKey.u4KeyIndex |= BIT(31);
-			rKey.u4KeyIndex |= BIT(30);
+			rKey.u4KeyIndex |= BIT(31); /* Tx */
+			rKey.u4KeyIndex |= BIT(30); /* Pairwise */
 		}
 	} else {
 		COPY_MAC_ADDR(rKey.arBSSID, aucBCAddr);
@@ -313,6 +359,8 @@ int mtk_p2p_cfg80211_add_key(struct wiphy *wiphy,
 	rStatus = kalIoctl(prGlueInfo, wlanoidSetAddP2PKey, &rKey, rKey.u4Length, FALSE, FALSE, TRUE, &u4BufLen);
 	if (rStatus == WLAN_STATUS_SUCCESS)
 		i4Rslt = 0;
+
+	DBGLOG(RSN, TRACE, "mtk_p2p_cfg80211_add_key i4Rslt=%d\n", i4Rslt);
 
 	return i4Rslt;
 }
@@ -350,7 +398,8 @@ int mtk_p2p_cfg80211_del_key(struct wiphy *wiphy,
 
 	if (mtk_Netdev_To_RoleIdx(prGlueInfo->prP2PInfo, ndev, &ucRoleIdx) < 0)
 		return -EINVAL;
-#if DBG
+#if 1
+	/* DBG */
 	DBGLOG(RSN, TRACE, "mtk_p2p_cfg80211_del_key\n");
 	if (mac_addr) {
 		DBGLOG(RSN, TRACE,
@@ -379,6 +428,24 @@ int mtk_p2p_cfg80211_del_key(struct wiphy *wiphy,
 	return i4Rslt;
 }
 
+/*----------------------------------------------------------------------------*/
+/*!
+ * @brief This routine is responsible for setting the default mgmt key index
+ *
+ * @param
+ *
+ * @retval 0:       successful
+ *         others:  failure
+ */
+/*----------------------------------------------------------------------------*/
+int mtk_p2p_cfg80211_set_mgmt_key(struct wiphy *wiphy, struct net_device *dev, u8 key_index)
+{
+	DBGLOG(RSN, INFO, "mtk_p2p_cfg80211_set_mgmt_key, kid:%d\n", key_index);
+
+	return 0;
+}
+
+
 int
 mtk_p2p_cfg80211_set_default_key(struct wiphy *wiphy,
 				 struct net_device *netdev, u8 key_index, bool unicast, bool multicast)
@@ -397,7 +464,8 @@ mtk_p2p_cfg80211_set_default_key(struct wiphy *wiphy,
 
 	if (mtk_Netdev_To_RoleIdx(prGlueInfo->prP2PInfo, netdev, &ucRoleIdx) != 0)
 		return -EINVAL;
-#if DBG
+#if 1
+	/* DBG */
 	DBGLOG(RSN, TRACE, "mtk_p2p_cfg80211_set_default_key\n");
 	DBGLOG(RSN, TRACE, "keyIdx = %d unicast = %d multicast = %d\n", key_index, unicast, multicast);
 #endif
@@ -1637,6 +1705,31 @@ void mtk_p2p_cfg80211_mgmt_frame_register(IN struct wiphy *wiphy,
 				DBGLOG(P2P, TRACE, "Close packet filer action frame.\n");
 			}
 			break;
+#if CFG_SUPPORT_SOFTAP_WPA3
+		case MAC_FRAME_AUTH:
+			if (reg) {
+				prGlueInfo->prP2PInfo->u4OsMgmtFrameFilter
+					|= PARAM_PACKET_FILTER_AUTH;
+				DBGLOG(P2P, TRACE, "Open packet filer auth request\n");
+			} else {
+				prGlueInfo->prP2PInfo->u4OsMgmtFrameFilter
+					&= ~PARAM_PACKET_FILTER_AUTH;
+				DBGLOG(P2P, TRACE, "Close packet filer auth request\n");
+			}
+			break;
+		case MAC_FRAME_ASSOC_REQ:
+			if (reg) {
+				prGlueInfo->prP2PInfo->u4OsMgmtFrameFilter
+					|= PARAM_PACKET_FILTER_ASSOC_REQ;
+				DBGLOG(P2P, TRACE, "Open packet filer assoc request\n");
+			} else {
+				prGlueInfo->prP2PInfo->u4OsMgmtFrameFilter
+					&= ~PARAM_PACKET_FILTER_ASSOC_REQ;
+				DBGLOG(P2P, TRACE, "Close packet filer assoc request\n");
+			}
+			break;
+#endif
+
 		default:
 			DBGLOG(P2P, ERROR, "Ask frog to add code for mgmt:%x\n", frame_type);
 			break;

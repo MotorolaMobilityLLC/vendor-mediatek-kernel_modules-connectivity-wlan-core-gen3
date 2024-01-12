@@ -255,19 +255,40 @@ wlanoidSetAddP2PKey(IN P_ADAPTER_T prAdapter,
 
 	COPY_MAC_ADDR(rCmdKey.aucPeerAddr, prNewKey->arBSSID);
 	rCmdKey.ucBssIdx = prNewKey->ucBssIdx;
-	if (prNewKey->u4KeyLength == CCMP_KEY_LEN)
-		rCmdKey.ucAlgorithmId = CIPHER_SUITE_CCMP;	/* AES */
-	else if (prNewKey->u4KeyLength == TKIP_KEY_LEN)
-		rCmdKey.ucAlgorithmId = CIPHER_SUITE_TKIP;	/* TKIP */
-	else if (prNewKey->u4KeyLength == WEP_40_LEN)
-		rCmdKey.ucAlgorithmId = CIPHER_SUITE_WEP40;	/* WEP 40 */
-	else if (prNewKey->u4KeyLength == WEP_104_LEN)
-		rCmdKey.ucAlgorithmId = CIPHER_SUITE_WEP104;	/* WEP 104 */
-	else
-		ASSERT(FALSE);
+
+	if (prNewKey->ucCipher) {
+		rCmdKey.ucAlgorithmId = prNewKey->ucCipher;
+	} else {
+		DBGLOG(REQ, WARN, "prNewKey->ucCipher == 0!\n");
+#if 0
+		if (prNewKey->u4KeyLength == CCMP_KEY_LEN)
+			rCmdKey.ucAlgorithmId = CIPHER_SUITE_CCMP;	/* AES */
+		else if (prNewKey->u4KeyLength == TKIP_KEY_LEN)
+			rCmdKey.ucAlgorithmId = CIPHER_SUITE_TKIP;	/* TKIP */
+		else if (prNewKey->u4KeyLength == WEP_40_LEN)
+			rCmdKey.ucAlgorithmId = CIPHER_SUITE_WEP40;	/* WEP 40 */
+		else if (prNewKey->u4KeyLength == WEP_104_LEN)
+			rCmdKey.ucAlgorithmId = CIPHER_SUITE_WEP104;	/* WEP 104 */
+		else
+			ASSERT(FALSE);
+#endif
+	}
+
 	rCmdKey.ucKeyId = (UINT_8) (prNewKey->u4KeyIndex & 0xff);
 	rCmdKey.ucKeyLen = (UINT_8) prNewKey->u4KeyLength;
 	kalMemCopy(rCmdKey.aucKeyMaterial, (PUINT_8) prNewKey->aucKeyMaterial, rCmdKey.ucKeyLen);
+
+#if CFG_SUPPORT_802_11W
+	if (IS_BSS_P2P(prBssInfo) &&
+		(rCmdKey.ucAlgorithmId == CIPHER_SUITE_BIP)) {
+		/* AP PMF */
+		if ((rCmdKey.ucKeyId >= 4 && rCmdKey.ucKeyId <= 5)
+			&& (rCmdKey.ucAlgorithmId == CIPHER_SUITE_BIP)) {
+			DBGLOG_LIMITED(RSN, INFO, "AP mode set BIP\n");
+			prBssInfo->rApPmfCfg.fgBipKeyInstalled = TRUE;
+		}
+	}
+#endif
 
 	if ((rCmdKey.aucPeerAddr[0] & rCmdKey.aucPeerAddr[1] & rCmdKey.aucPeerAddr[2] &
 	     rCmdKey.aucPeerAddr[3] & rCmdKey.aucPeerAddr[4] & rCmdKey.aucPeerAddr[5]) == 0xFF) {
@@ -281,66 +302,110 @@ wlanoidSetAddP2PKey(IN P_ADAPTER_T prAdapter,
 		prStaRec = cnmGetStaRecByAddress(prAdapter, rCmdKey.ucBssIdx, rCmdKey.aucPeerAddr);
 	}
 
-	if (rCmdKey.ucTxKey) {
-		if (prStaRec) {
-			if (rCmdKey.ucKeyType) {	/* RSN STA */
-				ASSERT(prStaRec->ucWlanIndex < WTBL_SIZE);
-				rCmdKey.ucWlanIndex = prStaRec->ucWlanIndex;
-				prStaRec->fgTransmitKeyExist = TRUE;	/* wait for CMD Done ? */
-			} else {
-				ASSERT(FALSE);
-				/* prCmdKey->ucWlanIndex = secPrivacySeekForBcEntry(prAdapter, prBssInfo->ucBssIndex, */
-				/* NETWORK_TYPE_AIS, prCmdKey->aucPeerAddr,*/
-				/* prCmdKey->ucAlgorithmId, prCmdKey->ucKeyId, */
-				/* prStaRec->ucCurrentGtkId, BIT(1)); */
-				/* Todo:: Check the prCmdKey->ucKeyType */
-				/* for some case, like wep, add bc wep key before sta create,*/
-				/* so use the rAisSpecificBssInfo to save key setting */
-				/* fgAddTxBcKey = TRUE; */
-			}
-		} else {	/* GO/AP Tx BC */
-			ASSERT(prBssInfo->ucBMCWlanIndex < WTBL_SIZE);
-			rCmdKey.ucWlanIndex = prBssInfo->ucBMCWlanIndex;
-			/* rCmdKey.ucWlanIndex =  secPrivacySeekForBcEntry(prAdapter, prBssInfo->ucBssIndex, */
-			/* prBssInfo->aucBSSID, 0xff, rCmdKey.ucAlgorithmId, rCmdKey.ucKeyId, */
-			/* prBssInfo->ucCurrentGtkId, BIT(1)); */
-			prBssInfo->fgTxBcKeyExist = TRUE;
-			prBssInfo->ucTxDefaultKeyID = rCmdKey.ucKeyId;
-		}
-	} else {
-		if (((rCmdKey.aucPeerAddr[0] & rCmdKey.aucPeerAddr[1] & rCmdKey.aucPeerAddr[2] &
-		      rCmdKey.aucPeerAddr[3] & rCmdKey.aucPeerAddr[4] & rCmdKey.aucPeerAddr[5]) == 0xFF)
-		    ||
-		    ((rCmdKey.aucPeerAddr[0] | rCmdKey.aucPeerAddr[1] | rCmdKey.
-		      aucPeerAddr[2] | rCmdKey.aucPeerAddr[3] | rCmdKey.aucPeerAddr[4] | rCmdKey.aucPeerAddr[5]) ==
-		     0x00)) {
-			rCmdKey.ucWlanIndex = 255;	/* GC WEP ? */
-			ASSERT(FALSE);
+#if CFG_SUPPORT_802_11W
+	/* AP PMF */
+	if (rCmdKey.ucAlgorithmId == CIPHER_SUITE_BIP) {
+		if (rCmdKey.ucIsAuthenticator) {
+			DBGLOG_LIMITED(RSN, INFO,
+			"Authenticator BIP bssid:%d\n",
+			prBssInfo->ucBssIndex);
+
+			rCmdKey.ucWlanIndex =
+				secPrivacySeekForBcEntry(prAdapter,
+					prBssInfo->ucBssIndex,
+					prBssInfo->aucOwnMacAddr,
+					STA_REC_INDEX_NOT_FOUND,
+					rCmdKey.ucAlgorithmId,
+					rCmdKey.ucKeyId,
+					0,
+					0);
 		} else {
-			if (prStaRec) {	/* GC Rx RSN Group key */
-				rCmdKey.ucWlanIndex =
-				    secPrivacySeekForBcEntry(prAdapter, prStaRec->ucBssIndex,
-							     prStaRec->aucMacAddr,
-							     prStaRec->ucIndex,
-							     rCmdKey.ucAlgorithmId, rCmdKey.ucKeyId,
-							     prStaRec->ucCurrentGtkId, BIT(0));
-				prStaRec->ucBMCWlanIndex = rCmdKey.ucWlanIndex;
-				ASSERT(prStaRec->ucBMCWlanIndex < WTBL_SIZE);
-			} else {	/* Exist this case ? */
+			rCmdKey.ucWlanIndex =
+				secPrivacySeekForBcEntry(prAdapter,
+					prBssInfo->ucBssIndex,
+					prBssInfo->prStaRecOfAP->aucMacAddr,
+					prBssInfo->prStaRecOfAP->ucIndex,
+					rCmdKey.ucAlgorithmId,
+					rCmdKey.ucKeyId,
+					0,
+					0);
+		}
+
+		DBGLOG_LIMITED(RSN, INFO, "BIP BC wtbl index:%d\n",
+			rCmdKey.ucWlanIndex);
+	} else
+#endif
+	if (1) {
+		if (rCmdKey.ucTxKey) {
+			if (prStaRec) {
+				if (rCmdKey.ucKeyType) {	/* RSN STA */
+					ASSERT(prStaRec->ucWlanIndex < WTBL_SIZE);
+					rCmdKey.ucWlanIndex = prStaRec->ucWlanIndex;
+					prStaRec->fgTransmitKeyExist = TRUE;	/* wait for CMD Done ? */
+#if CFG_SUPPORT_802_11W
+					/* AP PMF */
+					DBGLOG_LIMITED(RSN, TRACE,
+						"Assign client PMF flag = %d\n",
+						prStaRec->rPmfCfg.fgApplyPmf);
+					rCmdKey.ucMgmtProtection =
+						prStaRec->rPmfCfg.fgApplyPmf;
+#endif
+
+				} else {
+					ASSERT(FALSE);
+					/* prCmdKey->ucWlanIndex = secPrivacySeekForBcEntry(prAdapter,*/
+					/* prBssInfo->ucBssIndex, */
+					/* NETWORK_TYPE_AIS, prCmdKey->aucPeerAddr,*/
+					/* prCmdKey->ucAlgorithmId, prCmdKey->ucKeyId, */
+					/* prStaRec->ucCurrentGtkId, BIT(1)); */
+					/* Todo:: Check the prCmdKey->ucKeyType */
+					/* for some case, like wep, add bc wep key before sta create,*/
+					/* so use the rAisSpecificBssInfo to save key setting */
+					/* fgAddTxBcKey = TRUE; */
+				}
+			} else {	/* GO/AP Tx BC */
+				ASSERT(prBssInfo->ucBMCWlanIndex < WTBL_SIZE);
+				rCmdKey.ucWlanIndex = prBssInfo->ucBMCWlanIndex;
+				/* rCmdKey.ucWlanIndex =  secPrivacySeekForBcEntry(prAdapter, prBssInfo->ucBssIndex, */
+				/* prBssInfo->aucBSSID, 0xff, rCmdKey.ucAlgorithmId, rCmdKey.ucKeyId, */
+				/* prBssInfo->ucCurrentGtkId, BIT(1)); */
+				prBssInfo->fgTxBcKeyExist = TRUE;
+				prBssInfo->ucTxDefaultKeyID = rCmdKey.ucKeyId;
+			}
+		} else {
+			if (((rCmdKey.aucPeerAddr[0] & rCmdKey.aucPeerAddr[1] & rCmdKey.aucPeerAddr[2] &
+			      rCmdKey.aucPeerAddr[3] & rCmdKey.aucPeerAddr[4] & rCmdKey.aucPeerAddr[5]) == 0xFF)
+			    ||
+			    ((rCmdKey.aucPeerAddr[0] | rCmdKey.aucPeerAddr[1] | rCmdKey.
+				aucPeerAddr[2] | rCmdKey.aucPeerAddr[3] | rCmdKey.aucPeerAddr[4]
+				| rCmdKey.aucPeerAddr[5]) == 0x00)) {
+				rCmdKey.ucWlanIndex = 255;	/* GC WEP ? */
 				ASSERT(FALSE);
-				/* prCmdKey->ucWlanIndex = */
-				/*	secPrivacySeekForBcEntry(prAdapter, */
-				/*	prBssInfo->ucBssIndex, */
-				/*	NETWORK_TYPE_AIS, */
-				/*	prCmdKey->aucPeerAddr, */
-				/*	prCmdKey->ucAlgorithmId, */
-				/*	prCmdKey->ucKeyId, */
-				/*	prBssInfo->ucCurrentGtkId, */
-				/*	BIT(0)); */
+			} else {
+				if (prStaRec) {	/* GC Rx RSN Group key */
+					rCmdKey.ucWlanIndex =
+					    secPrivacySeekForBcEntry(prAdapter, prStaRec->ucBssIndex,
+								     prStaRec->aucMacAddr,
+								     prStaRec->ucIndex,
+								     rCmdKey.ucAlgorithmId, rCmdKey.ucKeyId,
+								     prStaRec->ucCurrentGtkId, BIT(0));
+					prStaRec->ucBMCWlanIndex = rCmdKey.ucWlanIndex;
+					ASSERT(prStaRec->ucBMCWlanIndex < WTBL_SIZE);
+				} else {	/* Exist this case ? */
+					ASSERT(FALSE);
+					/* prCmdKey->ucWlanIndex = */
+					/*	secPrivacySeekForBcEntry(prAdapter, */
+					/*	prBssInfo->ucBssIndex, */
+					/*	NETWORK_TYPE_AIS, */
+					/*	prCmdKey->aucPeerAddr, */
+					/*	prCmdKey->ucAlgorithmId, */
+					/*	prCmdKey->ucKeyId, */
+					/*	prBssInfo->ucCurrentGtkId, */
+					/*	BIT(0)); */
+				}
 			}
 		}
 	}
-
 	/* Update Group Key Id after Seek Bc entry */
 	if (!rCmdKey.ucKeyType) {
 		if (prStaRec)
@@ -388,6 +453,7 @@ wlanoidSetRemoveP2PKey(IN P_ADAPTER_T prAdapter,
 	P_PARAM_REMOVE_KEY_T prRemovedKey;
 	P_BSS_INFO_T prBssInfo = (P_BSS_INFO_T) NULL;
 	P_STA_RECORD_T prStaRec = (P_STA_RECORD_T) NULL;
+	UINT_32 u4KeyIndex = 0;
 
 	DEBUGFUNC("wlanoidSetRemoveP2PKey");
 	ASSERT(prAdapter);
@@ -410,6 +476,14 @@ wlanoidSetRemoveP2PKey(IN P_ADAPTER_T prAdapter,
 		/* Bit 31 should not be set */
 		DBGLOG(REQ, ERROR, "invalid key index: 0x%08x\n", prRemovedKey->u4KeyIndex);
 		return WLAN_STATUS_INVALID_DATA;
+	}
+
+	u4KeyIndex = prRemovedKey->u4KeyIndex & 0x000000FF;
+
+	if (u4KeyIndex >= 4) {
+		DBGLOG(RSN, INFO, "Remove bip key Index : 0x%08x\n",
+		       u4KeyIndex);
+		return WLAN_STATUS_SUCCESS;
 	}
 
 	prBssInfo = GET_BSS_INFO_BY_INDEX(prAdapter, prRemovedKey->ucBssIdx);

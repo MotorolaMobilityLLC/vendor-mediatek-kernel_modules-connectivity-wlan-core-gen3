@@ -605,6 +605,62 @@ BOOLEAN secIsProtected1xFrame(IN P_ADAPTER_T prAdapter, IN P_STA_RECORD_T prStaR
 	return FALSE;
 }
 
+#if CFG_SUPPORT_802_11W
+UINT_8 secIsRobustMgmtFrame(IN P_ADAPTER_T prAdapter, IN void *prPacket)
+{
+	P_WLAN_MAC_HEADER_T prWlanHeader = NULL;
+	UINT_16 u2TxFrameCtrl;
+
+	if (!prPacket)
+		return FALSE;
+
+	prWlanHeader = (P_WLAN_MAC_HEADER_T)
+		((unsigned long) prPacket + MAC_TX_RESERVED_FIELD);
+	u2TxFrameCtrl = prWlanHeader->u2FrameCtrl & MASK_FRAME_TYPE;
+	if (u2TxFrameCtrl == MAC_FRAME_DISASSOC
+	    || u2TxFrameCtrl == MAC_FRAME_DEAUTH)
+		return TRUE;
+	return FALSE;
+}
+
+UINT_8 secIsRobustActionFrame(IN P_ADAPTER_T prAdapter, IN void *prPacket)
+{
+	P_WLAN_MAC_HEADER_T prWlanHeader = NULL;
+	P_WLAN_ACTION_FRAME prActFrame = NULL;
+	UINT_8 ucCategory;
+	UINT_16 u2TxFrameCtrl;
+
+	if (!prPacket)
+		return FALSE;
+
+	prWlanHeader = (P_WLAN_MAC_HEADER_T)
+		((unsigned long) prPacket + MAC_TX_RESERVED_FIELD);
+	u2TxFrameCtrl = prWlanHeader->u2FrameCtrl & MASK_FRAME_TYPE;
+	if (u2TxFrameCtrl != MAC_FRAME_ACTION)
+		return FALSE;
+
+	prActFrame = (P_WLAN_ACTION_FRAME)prWlanHeader;
+	ucCategory = prActFrame->ucCategory;
+	return ucCategory == CATEGORY_SPEC_MGT ||
+	       ucCategory == CATEGORY_QOS_ACTION ||
+	       ucCategory == CATEGORY_DLS_ACTION ||
+	       ucCategory == CATEGORY_BLOCK_ACK_ACTION ||
+	       ucCategory == CATEGORY_RM_ACTION ||
+	       ucCategory == CATEGORY_FT_ACTION ||
+	       ucCategory == CATEGORY_SA_QUERY_ACTION ||
+	       ucCategory == CATEGORY_PROTECTED_DUAL_OF_PUBLIC_ACTION ||
+	       ucCategory == CATEGORY_WNM_ACTION ||
+	       ucCategory == CATEGORY_TDLS_ACTION ||
+	       ucCategory == CATEGORY_MESH_ACTION ||
+	       ucCategory == CATEGORY_MULTIHOP_ACTION ||
+	       ucCategory == CATEGORY_DMG_ACTION ||
+	       ucCategory == CATEGORY_FST_ACTION ||
+	       ucCategory == CATEGORY_ROBUST_AV_STREAMING_ACTION ||
+	       ucCategory == CATEGORY_VENDOR_SPECIFIC_ACTION_PROTECTED
+	       ? TRUE : FALSE;
+}
+#endif
+
 /*----------------------------------------------------------------------------*/
 /*!
 * \brief This routine is called to set the privacy bit at mac header for TxM
@@ -618,33 +674,16 @@ BOOLEAN secIsProtected1xFrame(IN P_ADAPTER_T prAdapter, IN P_STA_RECORD_T prStaR
 /*----------------------------------------------------------------------------*/
 BOOLEAN secIsProtectedFrame(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsdu, IN P_STA_RECORD_T prStaRec)
 {
-	/* P_BSS_INFO_T prBssInfo; */
 
-	ASSERT(prAdapter);
-	ASSERT(prMsdu);
-	/* ASSERT(prStaRec); */
-
-	if (prMsdu->ucPacketType == TX_PACKET_TYPE_MGMT) {
-#if CFG_SUPPORT_802_11W && 0
-		BOOL fgRobustActionWithProtect = FALSE;
-		P_BSS_INFO_T prBssInfo;
-
-		if (prStaRec) {
-			prBssInfo = GET_BSS_INFO_BY_INDEX(prAdapter, prStaRec->ucBssIndex);
-			ASSERT(prBssInfo);
-			if ((prBssInfo->eNetworkType == NETWORK_TYPE_AIS) &&
-			    prAdapter->rWifiVar.rAisSpecificBssInfo.fgMgmtProtection /* Use MFP */) {
-
-				fgRobustActionWithProtect = TRUE;
-			}
-		}
-
-		if (prStaRec && fgRobustActionWithProtect /* AIS & Robust action frame */)
-			return TRUE;
-		else
+#if CFG_SUPPORT_802_11W
+	if (rsnCheckBipKeyInstalled(prAdapter, prStaRec) &&
+		(secIsRobustActionFrame(prAdapter, prMsdu->prPacket)
+		|| (IS_BSS_INDEX_AIS(prAdapter, prMsdu->ucBssIndex) &&
+		secIsRobustMgmtFrame(prAdapter, prMsdu->prPacket))))
+		return TRUE;
 #endif
+	if (prMsdu->ucPacketType == TX_PACKET_TYPE_MGMT)
 		return FALSE;
-	}
 
 	return secIsProtectedBss(prAdapter, GET_BSS_INFO_BY_INDEX(prAdapter, prMsdu->ucBssIndex));
 }

@@ -131,6 +131,7 @@ mtk_cfg80211_change_iface(struct wiphy *wiphy,
 	prGlueInfo->rWpaInfo.u4AuthAlg = IW_AUTH_ALG_OPEN_SYSTEM;
 #if CFG_SUPPORT_802_11W
 	prGlueInfo->rWpaInfo.u4Mfp = IW_AUTH_MFP_DISABLED;
+	prGlueInfo->rWpaInfo.ucRSNMfpCap = RSN_AUTH_MFP_DISABLED;
 #endif
 
 	return 0;
@@ -927,19 +928,7 @@ int mtk_cfg80211_connect(struct wiphy *wiphy, struct net_device *ndev, struct cf
 
 #if CFG_SUPPORT_802_11W
 	prGlueInfo->rWpaInfo.u4Mfp = IW_AUTH_MFP_DISABLED;
-	switch (sme->mfp) {
-	case NL80211_MFP_NO:
-		prGlueInfo->rWpaInfo.u4Mfp = IW_AUTH_MFP_DISABLED;
-		break;
-	/* There's no OPTIONAL defination in both kernel and wpa_supplicant cfg80211 driver */
-	case NL80211_MFP_REQUIRED:
-		prGlueInfo->rWpaInfo.u4Mfp = IW_AUTH_MFP_OPTIONAL;
-		break;
-	default:
-		prGlueInfo->rWpaInfo.u4Mfp = IW_AUTH_MFP_DISABLED;
-		break;
-	}
-	/* DBGLOG(SCN, INFO, ("MFP=%d\n", prGlueInfo->rWpaInfo.u4Mfp)); */
+	prGlueInfo->rWpaInfo.ucRSNMfpCap = RSN_AUTH_MFP_DISABLED;
 #endif
 
 	DBGLOG(REQ, INFO,
@@ -1164,6 +1153,29 @@ int mtk_cfg80211_connect(struct wiphy *wiphy, struct net_device *ndev, struct cf
 #endif
 		}
 #endif /* CFG_SUPPORT_PASSPOINT */
+
+#if CFG_SUPPORT_802_11W
+		if (wextSrchDesiredWPAIE(pucIEStart, sme->ie_len, 0x30,
+					 (PUINT_8 *) &prDesiredIE)) {
+			RSN_INFO_T rRsnInfo;
+
+			if (rsnParseRsnIE(prGlueInfo->prAdapter,
+			    (P_RSN_INFO_ELEM_T)prDesiredIE, &rRsnInfo)) {
+
+				if (rRsnInfo.u2RsnCap & ELEM_WPA_CAP_MFPC) {
+					prGlueInfo->rWpaInfo.ucRSNMfpCap =
+							RSN_AUTH_MFP_OPTIONAL;
+					if (rRsnInfo.u2RsnCap &
+					    ELEM_WPA_CAP_MFPR)
+						prGlueInfo->rWpaInfo.ucRSNMfpCap =
+							RSN_AUTH_MFP_REQUIRED;
+				} else
+					prGlueInfo->rWpaInfo.ucRSNMfpCap =
+							RSN_AUTH_MFP_DISABLED;
+			}
+		}
+#endif
+
 #if CFG_SUPPORT_OKC
 		i = 0;
 		wextSrchOkcAndPMKID(pucIEStart, sme->ie_len, (PUINT_8 *) &prDesiredIE, (PUINT_8)&i);
@@ -1212,6 +1224,33 @@ int mtk_cfg80211_connect(struct wiphy *wiphy, struct net_device *ndev, struct cf
 			return -ENOMEM;
 		}
 	}
+
+#if CFG_SUPPORT_802_11W
+		switch (sme->mfp) {
+		case NL80211_MFP_NO:
+			prGlueInfo->rWpaInfo.u4Mfp = IW_AUTH_MFP_DISABLED;
+			/* Change Mfp parameter from DISABLED to OPTIONAL
+			* if upper layer set MFPC = 1 in RSNE
+			* since upper layer can't bring MFP OPTIONAL information
+			* to driver by sme->mfp
+			*/
+			if (prGlueInfo->rWpaInfo.ucRSNMfpCap == RSN_AUTH_MFP_OPTIONAL)
+				prGlueInfo->rWpaInfo.u4Mfp = IW_AUTH_MFP_OPTIONAL;
+			else if (prGlueInfo->rWpaInfo.ucRSNMfpCap ==
+						RSN_AUTH_MFP_REQUIRED)
+				DBGLOG(REQ, WARN,
+					"mfp parameter(DISABLED) conflict with mfp cap(REQUIRED)\n");
+			break;
+		/* There's no OPTIONAL defination in both kernel and wpa_supplicant cfg80211 driver */
+		case NL80211_MFP_REQUIRED:
+			prGlueInfo->rWpaInfo.u4Mfp = IW_AUTH_MFP_REQUIRED;
+			break;
+		default:
+			prGlueInfo->rWpaInfo.u4Mfp = IW_AUTH_MFP_DISABLED;
+			break;
+		}
+		/* DBGLOG(SCN, INFO, ("MFP=%d\n", prGlueInfo->rWpaInfo.u4Mfp)); */
+#endif
 
 	rStatus = kalIoctl(prGlueInfo,
 			   wlanoidSetAuthMode, &eAuthMode, sizeof(eAuthMode), FALSE, FALSE, FALSE, &u4BufLen);

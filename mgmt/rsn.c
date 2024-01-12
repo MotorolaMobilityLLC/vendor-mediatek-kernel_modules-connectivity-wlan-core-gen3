@@ -1357,24 +1357,27 @@ VOID rsnGenerateRSNIE(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInfo)
 		/* AKM suite */
 		WLAN_SET_FIELD_32(cp, GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->u4RsnSelectedAKMSuite);
 		cp += 4;
-#if CFG_SUPPORT_802_11W
+
 		/* Capabilities */
 		WLAN_SET_FIELD_16(cp, GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->u2RsnSelectedCapInfo);
 		DBGLOG(RSN, TRACE,
 		       "Gen RSN IE = %x\n", GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->u2RsnSelectedCapInfo);
+#if CFG_SUPPORT_802_11W
 		if (GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->eNetworkType == NETWORK_TYPE_AIS
 		    && prAdapter->rWifiVar.rAisSpecificBssInfo.fgMgmtProtection) {
 			if (kalGetMfpSetting(prAdapter->prGlueInfo) == RSN_AUTH_MFP_REQUIRED) {
 				WLAN_SET_FIELD_16(cp, ELEM_WPA_CAP_MFPC | ELEM_WPA_CAP_MFPR);
-				DBGLOG(RSN, TRACE, "RSN_AUTH_MFP_NO - MFPC & MFPR\n");
+				DBGLOG(RSN, TRACE, "RSN_AUTH_MFP - MFPC & MFPR\n");
+			} else if (kalGetMfpSetting(prAdapter->prGlueInfo) == RSN_AUTH_MFP_OPTIONAL) {
+				WLAN_SET_FIELD_16(cp, ELEM_WPA_CAP_MFPC);
+				DBGLOG(RSN, TRACE, "RSN_AUTH_MFP - MFPC\n");
 			} else {
 				WLAN_SET_FIELD_16(cp, ELEM_WPA_CAP_MFPC);
 				DBGLOG(RSN, TRACE, "RSN_AUTH_MFP_NO - MFPC\n");
 			}
 		}
-#else
-		/* Capabilities */
-		WLAN_SET_FIELD_16(cp, GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->u2RsnSelectedCapInfo);
+		/* AP PMF */
+		/* for AP mode, keep origin RSN IE content w/o update */
 #endif
 		cp += 2;
 
@@ -1407,10 +1410,7 @@ VOID rsnGenerateRSNIE(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInfo)
 			u4Entry = 0;
 #if CFG_SUPPORT_802_11W
 		/* PMF cipher suite field */
-		if ((GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->eNetworkType == NETWORK_TYPE_AIS)
-		    && prAdapter->rWifiVar.rAisSpecificBssInfo.fgMgmtProtection &&
-		    (kalGetMfpSetting(prAdapter->prGlueInfo) != RSN_AUTH_MFP_DISABLED)
-		    /* (mgmt_group_cipher == WPA_CIPHER_AES_128_CMAC) */) {
+		if (prAdapter->rWifiVar.rAisSpecificBssInfo.fgMgmtProtection) {
 		    /* the case No Pmkid should add pmkid length */
 			if (!u4Entry) {
 				WLAN_SET_FIELD_16(cp, 0);
@@ -1483,10 +1483,14 @@ rsnParseCheckForWFAInfoElem(IN P_ADAPTER_T prAdapter,
 * \retval none
 */
 /*----------------------------------------------------------------------------*/
-void rsnParserCheckForRSNCCMPPSK(P_ADAPTER_T prAdapter, P_RSN_INFO_ELEM_T prIe, PUINT_16 pu2StatusCode)
+void rsnParserCheckForRSNCCMPPSK(P_ADAPTER_T prAdapter, P_RSN_INFO_ELEM_T prIe,
+				P_STA_RECORD_T prStaRec, PUINT_16 pu2StatusCode)
 {
 
 	RSN_INFO_T rRsnIe;
+	P_BSS_INFO_T prBssInfo = NULL;
+	UINT_8 i = 0;
+	UINT_16 statusCode = 0;
 
 	ASSERT(prAdapter);
 	ASSERT(prIe);
@@ -1505,13 +1509,66 @@ void rsnParserCheckForRSNCCMPPSK(P_ADAPTER_T prAdapter, P_RSN_INFO_ELEM_T prIe, 
 			return;
 		}
 		if ((rRsnIe.u4AuthKeyMgtSuiteCount != 1)
-		    || (rRsnIe.au4AuthKeyMgtSuite[0] != RSN_AKM_SUITE_PSK)) {
+			|| ((rRsnIe.au4AuthKeyMgtSuite[0] != RSN_AKM_SUITE_PSK)
+#if CFG_SUPPORT_SOFTAP_WPA3
+			&& (rRsnIe.au4AuthKeyMgtSuite[0] != RSN_AKM_SUITE_SAE)
+#endif
+			)) {
+
 			*pu2StatusCode = STATUS_CODE_INVALID_AKMP;
 			return;
 		}
 
 		DBGLOG(RSN, TRACE, "RSN with CCMP-PSK\n");
 		*pu2StatusCode = WLAN_STATUS_SUCCESS;
+#if CFG_SUPPORT_802_11W
+		/* AP PMF */
+		/* 1st check: if already PMF connection, reject assoc req:
+		 * error 30 ASSOC_REJECTED_TEMPORARILY
+		 */
+		if (rsnCheckBipKeyInstalled(prAdapter, prStaRec)) {
+			*pu2StatusCode = STATUS_CODE_ASSOC_REJECTED_TEMPORARILY;
+			return;
+		}
+
+		/* if RSN capability not exist, just return */
+		if (!rRsnIe.fgRsnCapPresent) {
+			*pu2StatusCode = WLAN_STATUS_SUCCESS;
+			return;
+		}
+
+		prStaRec->rPmfCfg.fgMfpc = (rRsnIe.u2RsnCap &
+						ELEM_WPA_CAP_MFPC) ? 1 : 0;
+		prStaRec->rPmfCfg.fgMfpr = (rRsnIe.u2RsnCap &
+						ELEM_WPA_CAP_MFPR) ? 1 : 0;
+
+		for (i = 0; i < rRsnIe.u4AuthKeyMgtSuiteCount; i++) {
+			if ((rRsnIe.au4AuthKeyMgtSuite[i] ==
+				 RSN_AKM_SUITE_802_1X_SHA256) ||
+				(rRsnIe.au4AuthKeyMgtSuite[i] ==
+				 RSN_AKM_SUITE_PSK_SHA256)) {
+				DBGLOG(RSN, INFO, "STA SHA256 support\n");
+				prStaRec->rPmfCfg.fgSha256 = TRUE;
+				break;
+			}
+		}
+
+		DBGLOG(RSN, INFO,
+			   "STA Assoc req mfpc:%d, mfpr:%d, sha256:%d, bssIndex:%d, applyPmf:%d\n",
+			   prStaRec->rPmfCfg.fgMfpc, prStaRec->rPmfCfg.fgMfpr,
+			   prStaRec->rPmfCfg.fgSha256, prStaRec->ucBssIndex,
+			   prStaRec->rPmfCfg.fgApplyPmf);
+
+		prBssInfo = GET_BSS_INFO_BY_INDEX(prAdapter,
+						  prStaRec->ucBssIndex);
+
+		/* if PMF validation fail, return success as legacy association
+		 */
+		statusCode = rsnPmfCapableValidation(prAdapter, prBssInfo,
+							 prStaRec);
+		*pu2StatusCode = statusCode;
+#endif
+
 	}
 
 }
@@ -1990,9 +2047,15 @@ VOID rsnGeneratePmkidIndication(IN P_ADAPTER_T prAdapter)
 UINT_32 rsnCheckBipKeyInstalled(IN P_ADAPTER_T prAdapter, IN P_STA_RECORD_T prStaRec)
 {
 	if (prStaRec
-	    && GET_BSS_INFO_BY_INDEX(prAdapter, prStaRec->ucBssIndex)->eNetworkType == (UINT_8) NETWORK_TYPE_AIS)
+	&& GET_BSS_INFO_BY_INDEX(prAdapter, prStaRec->ucBssIndex)->eNetworkType == (UINT_8) NETWORK_TYPE_AIS)
 		return prAdapter->rWifiVar.rAisSpecificBssInfo.fgBipKeyInstalled;
-	else
+	else if ((prStaRec != NULL)
+	&& GET_BSS_INFO_BY_INDEX(prAdapter, prStaRec->ucBssIndex)->eNetworkType == (UINT_8) NETWORK_TYPE_P2P
+	&& GET_BSS_INFO_BY_INDEX(prAdapter, prStaRec->ucBssIndex)->eCurrentOPMode == OP_MODE_ACCESS_POINT) {
+		if (prStaRec->rPmfCfg.fgApplyPmf)
+			DBGLOG(RSN, INFO, "AP-STA PMF capable\n");
+		return prStaRec->rPmfCfg.fgApplyPmf;
+	} else
 		return FALSE;
 }
 
@@ -2026,7 +2089,9 @@ UINT_8 rsnCheckSaQueryTimeout(IN P_ADAPTER_T prAdapter)
 		prBssSpecInfo->u4SaQueryCount = 0;
 		cnmTimerStopTimer(prAdapter, &prBssSpecInfo->rSaQueryTimer);
 #if 1
-		if (prAdapter->prAisBssInfo->eConnectionState ==
+		if (prAdapter->prAisBssInfo == NULL) {
+			DBGLOG(RSN, ERROR, "prAisBssInfo is NULL");
+		} else if (prAdapter->prAisBssInfo->eConnectionState ==
 		    PARAM_MEDIA_STATE_CONNECTED /* STA_STATE_3 == prStaRec->ucStaState */) {
 			P_MSG_AIS_ABORT_T prAisAbortMsg;
 
@@ -2211,9 +2276,13 @@ void rsnStopSaQuery(IN P_ADAPTER_T prAdapter)
 	ASSERT(prBssSpecInfo);
 
 	cnmTimerStopTimer(prAdapter, &prBssSpecInfo->rSaQueryTimer);
-	kalMemFree(prBssSpecInfo->pucSaQueryTransId, VIR_MEM_TYPE,
-		   prBssSpecInfo->u4SaQueryCount * ACTION_SA_QUERY_TR_ID_LEN);
-	prBssSpecInfo->pucSaQueryTransId = NULL;
+
+	if (prBssSpecInfo->pucSaQueryTransId) {
+		kalMemFree(prBssSpecInfo->pucSaQueryTransId, VIR_MEM_TYPE,
+			   prBssSpecInfo->u4SaQueryCount * ACTION_SA_QUERY_TR_ID_LEN);
+		prBssSpecInfo->pucSaQueryTransId = NULL;
+	}
+
 	prBssSpecInfo->u4SaQueryCount = 0;
 }
 
@@ -2526,6 +2595,459 @@ VOID rsnGenerateWSCIEForAssocRsp(P_ADAPTER_T prAdapter, P_MSDU_INFO_T prMsduInfo
 	PucIE->ucLength = puc - PucIE->aucInfo;
 
 	prMsduInfo->u2FrameLength += IE_SIZE(PucIE);
+
+}
+
+#endif
+
+#if CFG_SUPPORT_802_11W
+/* AP PMF */
+/*----------------------------------------------------------------------------*/
+/*!
+ * \brief This routine is called to validate setting if PMF connection capable
+ *    or not. If AP MFPC=1, and STA MFPC=1, we let this as PMF connection
+ *
+ *
+ * \return status code
+ */
+/*----------------------------------------------------------------------------*/
+UINT_16 rsnPmfCapableValidation(IN P_ADAPTER_T prAdapter,
+		IN P_BSS_INFO_T prBssInfo, IN P_STA_RECORD_T prStaRec)
+{
+	UINT_8 selfMfpc, selfMfpr, peerMfpc, peerMfpr;
+
+	selfMfpc = prBssInfo->rApPmfCfg.fgMfpc;
+	selfMfpr = prBssInfo->rApPmfCfg.fgMfpr;
+	peerMfpc = prStaRec->rPmfCfg.fgMfpc;
+	peerMfpr = prStaRec->rPmfCfg.fgMfpr;
+
+	DBGLOG(RSN, INFO,
+	       "AP mfpc:%d, mfpr:%d / STA mfpc:%d, mfpr:%d\n",
+	       selfMfpc, selfMfpr, peerMfpc, peerMfpr);
+
+	if ((selfMfpc == TRUE) && (peerMfpc == FALSE)) {
+		if ((selfMfpr == TRUE) && (peerMfpr == FALSE)) {
+			DBGLOG(RSN, ERROR,
+				"PMF policy violation for case 4\n");
+			return STATUS_CODE_ROBUST_MGMT_FRAME_POLICY_VIOLATION;
+		}
+
+		if (peerMfpr == TRUE) {
+			DBGLOG(RSN, ERROR,
+				"PMF policy violation for case 7\n");
+			return STATUS_CODE_ROBUST_MGMT_FRAME_POLICY_VIOLATION;
+		}
+	}
+
+	if ((selfMfpc == TRUE) && (peerMfpc == TRUE)) {
+		DBGLOG(RSN, ERROR, "PMF Connection\n");
+		prStaRec->rPmfCfg.fgApplyPmf = TRUE;
+	}
+
+	return STATUS_CODE_SUCCESSFUL;
+
+}
+
+/*----------------------------------------------------------------------------*/
+/*!
+ * \brief This routine is called to generate TIMEOUT INTERVAL IE
+ *     for association resp.
+ *     Add Timeout interval IE (56) when PMF invalid association.
+ *
+ *
+ * \return (none)
+ */
+/*----------------------------------------------------------------------------*/
+void rsnPmfGenerateTimeoutIE(P_ADAPTER_T prAdapter,
+			     P_MSDU_INFO_T prMsduInfo)
+{
+	IE_TIMEOUT_INTERVAL_T *prTimeout;
+	P_STA_RECORD_T prStaRec = NULL;
+
+	prStaRec = cnmGetStaRecByIndex(prAdapter, prMsduInfo->ucStaRecIndex);
+
+	if (!prStaRec)
+		return;
+
+	prTimeout = (IE_TIMEOUT_INTERVAL_T *)
+	    (((PUINT_8) prMsduInfo->prPacket) + prMsduInfo->u2FrameLength);
+
+	/* only when PMF connection, and association error code is 30 */
+	if ((rsnCheckBipKeyInstalled(prAdapter, prStaRec) == TRUE)
+	    &&
+	    (prStaRec->u2StatusCode ==
+	     STATUS_CODE_ASSOC_REJECTED_TEMPORARILY)) {
+
+		DBGLOG(RSN, INFO, "rsnPmfGenerateTimeoutIE TRUE\n");
+		prTimeout->ucId = ELEM_ID_TIMEOUT_INTERVAL;
+		prTimeout->ucLength = ELEM_MAX_LEN_TIMEOUT_IE;
+		prTimeout->ucType = IE_TIMEOUT_INTERVAL_TYPE_ASSOC_COMEBACK;
+		prTimeout->u4Value = 1 << 10;
+		prMsduInfo->u2FrameLength += IE_SIZE(prTimeout);
+	}
+}
+
+/*----------------------------------------------------------------------------*/
+/*!
+ *
+ * \brief This routine is called to check the Sa query timeout.
+ * check if total retry time is greater than 1000ms
+ *
+ * \retval 1: retry max timeout. 0: not timeout
+ * \note
+ *      Called by: AAA module, Handle by Sa Query timeout
+ */
+/*----------------------------------------------------------------------------*/
+uint8_t rsnApCheckSaQueryTimeout(IN P_ADAPTER_T
+				 prAdapter, IN P_STA_RECORD_T prStaRec)
+{
+	P_BSS_INFO_T prBssInfo;
+	uint32_t now;
+
+	GET_CURRENT_SYSTIME(&now);
+
+	if (CHECK_FOR_TIMEOUT(now, prStaRec->rPmfCfg.u4SAQueryStart,
+			      TU_TO_MSEC(1000))) {
+		DBGLOG(RSN, INFO, "association SA Query timed out\n");
+
+		/* XXX PMF TODO how to report STA REC disconnect?? */
+		/* when SAQ retry count timeout, clear this STA */
+		prStaRec->rPmfCfg.ucSAQueryTimedOut = 1;
+		prStaRec->rPmfCfg.u2TransactionID = 0;
+		prStaRec->rPmfCfg.u4SAQueryCount = 0;
+		cnmTimerStopTimer(prAdapter, &prStaRec->rPmfCfg.rSAQueryTimer);
+
+		prBssInfo = GET_BSS_INFO_BY_INDEX(prAdapter,
+						  prStaRec->ucBssIndex);
+
+		/* refer to p2pRoleFsmRunEventRxDeauthentication */
+		if (prBssInfo->eCurrentOPMode == OP_MODE_ACCESS_POINT) {
+			if (bssRemoveClient(prAdapter, prBssInfo, prStaRec)) {
+				/* Indicate disconnect to Host. */
+				p2pFuncDisconnect(prAdapter, prBssInfo,
+					prStaRec, FALSE, 0);
+			}
+		}
+		return 1;
+	}
+
+	return 0;
+}
+
+/*----------------------------------------------------------------------------*/
+/*!
+ *
+ * \brief This routine is called to start the 802.11w sa query timer.
+ *    This routine is triggered every 201ms, and every time enter function,
+ *    check max timeout
+ *
+ * \note
+ *      Called by: AAA module, Handle TX SAQ request
+ */
+/*----------------------------------------------------------------------------*/
+void rsnApStartSaQueryTimer(IN P_ADAPTER_T prAdapter,
+			    IN P_STA_RECORD_T prStaRec,
+			    IN unsigned long ulParamPtr)
+{
+	P_BSS_INFO_T prBssInfo;
+	P_MSDU_INFO_T prMsduInfo;
+	P_ACTION_SA_QUERY_FRAME prTxFrame;
+	uint16_t u2PayloadLen;
+
+	DBGLOG(RSN, INFO, "MFP: AP Start Sa Query timer\n");
+
+	prBssInfo = GET_BSS_INFO_BY_INDEX(prAdapter, prStaRec->ucBssIndex);
+
+	if (prStaRec->rPmfCfg.u4SAQueryCount > 0
+	    && rsnApCheckSaQueryTimeout(prAdapter, prStaRec)) {
+		DBGLOG(RSN, INFO,
+		       "MFP: retry max timeout, u4SaQueryCount count =%d\n",
+		       prStaRec->rPmfCfg.u4SAQueryCount);
+		return;
+	}
+
+	prMsduInfo = (P_MSDU_INFO_T)cnmMgtPktAlloc(prAdapter,
+							MAC_TX_RESERVED_FIELD +
+							PUBLIC_ACTION_MAX_LEN);
+
+	if (!prMsduInfo)
+		return;
+
+	prTxFrame = (P_ACTION_SA_QUERY_FRAME)
+	    ((unsigned long)(prMsduInfo->prPacket) + MAC_TX_RESERVED_FIELD);
+
+	prTxFrame->u2FrameCtrl = MAC_FRAME_ACTION;
+	if (rsnCheckBipKeyInstalled(prAdapter, prStaRec))
+		prTxFrame->u2FrameCtrl |= MASK_FC_PROTECTED_FRAME;
+	COPY_MAC_ADDR(prTxFrame->aucDestAddr, prStaRec->aucMacAddr);
+	COPY_MAC_ADDR(prTxFrame->aucSrcAddr, prBssInfo->aucBSSID);
+	COPY_MAC_ADDR(prTxFrame->aucBSSID, prBssInfo->aucBSSID);
+
+	prTxFrame->ucCategory = CATEGORY_SA_QUERY_ACTION;
+	prTxFrame->ucAction = ACTION_SA_QUERY_REQUEST;
+
+	if (prStaRec->rPmfCfg.u4SAQueryCount == 0)
+		GET_CURRENT_SYSTIME(&prStaRec->rPmfCfg.u4SAQueryStart);
+
+	/* if retry, transcation id ++ */
+	if (prStaRec->rPmfCfg.u4SAQueryCount) {
+		prStaRec->rPmfCfg.u2TransactionID++;
+	} else {
+		/* if first SAQ request, random pick transaction id */
+		prStaRec->rPmfCfg.u2TransactionID =
+		    (uint16_t) (kalRandomNumber() & 0xFFFF);
+	}
+
+	DBGLOG(RSN, INFO, "SAQ transaction id:%d\n",
+	       prStaRec->rPmfCfg.u2TransactionID);
+
+	/* trnsform U16 to U8 array */
+	prTxFrame->ucTransId[0] = ((prStaRec->rPmfCfg.u2TransactionID
+				& 0xff00) >> 8);
+	prTxFrame->ucTransId[1] = ((prStaRec->rPmfCfg.u2TransactionID
+				& 0x00ff) >> 0);
+
+	prStaRec->rPmfCfg.u4SAQueryCount++;
+
+	u2PayloadLen = 2 + ACTION_SA_QUERY_TR_ID_LEN;
+
+	/* 4 <3> Update information of MSDU_INFO_T */
+	TX_SET_MMPDU(prAdapter,
+		     prMsduInfo,
+		     prStaRec->ucBssIndex,
+		     prStaRec->ucIndex,
+		     WLAN_MAC_MGMT_HEADER_LEN,
+		     WLAN_MAC_MGMT_HEADER_LEN + u2PayloadLen, NULL,
+		     MSDU_RATE_MODE_AUTO);
+
+	/* 4 Enqueue the frame to send this action frame. */
+	nicTxEnqueueMsdu(prAdapter, prMsduInfo);
+
+	DBGLOG(RSN, INFO, "AP Set SA Query timer %d (%d Tu)\n",
+	       prStaRec->rPmfCfg.u4SAQueryCount, 201);
+
+	cnmTimerStartTimer(prAdapter,
+			   &prStaRec->rPmfCfg.rSAQueryTimer, TU_TO_MSEC(201));
+
+}
+
+/*----------------------------------------------------------------------------*/
+/*!
+ *
+ * \brief This routine is called to start the 802.11w TX SA query.
+ *
+ *
+ * \note
+ *      Called by: AAA module, Handle Tx action frame request
+ */
+/*----------------------------------------------------------------------------*/
+void rsnApStartSaQuery(IN P_ADAPTER_T prAdapter,
+		       IN P_STA_RECORD_T prStaRec)
+{
+	DBGLOG(RSN, INFO, "rsnApStartSaQuery\n");
+
+	if (prStaRec) {
+		cnmTimerStopTimer(prAdapter,
+				  &prStaRec->rPmfCfg.rSAQueryTimer);
+		cnmTimerInitTimer(prAdapter,
+			  &prStaRec->rPmfCfg.rSAQueryTimer,
+			  (PFN_MGMT_TIMEOUT_FUNC)rsnApStartSaQueryTimer,
+			  (unsigned long) prStaRec);
+	}
+
+	if (prStaRec->rPmfCfg.u4SAQueryCount == 0)
+		rsnApStartSaQueryTimer(prAdapter, prStaRec,
+				       (unsigned long)NULL);
+}
+
+/*----------------------------------------------------------------------------*/
+/*!
+ *
+ * \brief This routine is called to stop the 802.11w SA query.
+ *
+ *
+ * \note
+ *      Called by: AAA module, stop TX SAQ if receive correct SAQ response
+ */
+/*----------------------------------------------------------------------------*/
+void rsnApStopSaQuery(IN P_ADAPTER_T prAdapter,
+		      IN P_STA_RECORD_T prStaRec)
+{
+	cnmTimerStopTimer(prAdapter, &prStaRec->rPmfCfg.rSAQueryTimer);
+	prStaRec->rPmfCfg.u2TransactionID = 0;
+	prStaRec->rPmfCfg.u4SAQueryCount = 0;
+	prStaRec->rPmfCfg.ucSAQueryTimedOut = 0;
+}
+
+/*----------------------------------------------------------------------------*/
+/*!
+ *
+ * \brief This routine is called to process the 802.11w sa query action frame.
+ *
+ *
+ * \note
+ *      Called by: AAA module, Handle Rx action request
+ */
+/*----------------------------------------------------------------------------*/
+void rsnApSaQueryRequest(IN P_ADAPTER_T prAdapter,
+			 IN P_SW_RFB_T prSwRfb)
+{
+	P_BSS_INFO_T prBssInfo;
+	P_MSDU_INFO_T prMsduInfo;
+	P_ACTION_SA_QUERY_FRAME prRxFrame = NULL;
+	uint16_t u2PayloadLen;
+	P_STA_RECORD_T prStaRec;
+	P_ACTION_SA_QUERY_FRAME prTxFrame = NULL;
+
+	if (!prSwRfb)
+		return;
+
+	prStaRec = cnmGetStaRecByIndex(prAdapter, prSwRfb->ucStaRecIdx);
+	if (!prStaRec)		/* Todo:: for not AIS check */
+		return;
+
+	prBssInfo = GET_BSS_INFO_BY_INDEX(prAdapter, prStaRec->ucBssIndex);
+	prRxFrame = (P_ACTION_SA_QUERY_FRAME)
+	    prSwRfb->pvHeader;
+	if (!prRxFrame)
+		return;
+
+	DBGLOG(RSN, INFO,
+	       "IEEE 802.11: AP Received SA Query Request from " MACSTR
+	       "\n", MAC2STR(prStaRec->aucMacAddr));
+
+	DBGLOG_MEM8(RSN, INFO, prRxFrame->ucTransId, ACTION_SA_QUERY_TR_ID_LEN);
+
+	if (!rsnCheckBipKeyInstalled(prAdapter, prStaRec)) {
+		DBGLOG(RSN, INFO,
+		       "IEEE 802.11: AP Ignore SA Query Request non-PMF STA "
+		       MACSTR "\n", MAC2STR(prStaRec->aucMacAddr));
+		return;
+	}
+
+	DBGLOG(RSN, INFO,
+	       "IEEE 802.11: Sending SA Query Response to " MACSTR "\n",
+	       MAC2STR(prStaRec->aucMacAddr));
+
+	prMsduInfo = (P_MSDU_INFO_T)cnmMgtPktAlloc(prAdapter,
+							MAC_TX_RESERVED_FIELD +
+							PUBLIC_ACTION_MAX_LEN);
+
+	if (!prMsduInfo)
+		return;
+
+	/* drop cipher mismatch */
+	if (rsnCheckBipKeyInstalled(prAdapter, prStaRec)) {
+		if (HAL_RX_STATUS_IS_CIPHER_MISMATCH(prSwRfb->prRxStatus) ||
+			HAL_RX_STATUS_IS_CLM_ERROR(prSwRfb->prRxStatus)) {
+			/* if cipher mismatch,
+			 * or incorrect encrypt,
+			 * just drop
+			 */
+			DBGLOG(P2P, ERROR,
+				"Rx deauth CM/CLM=1\n");
+			return;
+		}
+	}
+
+	prTxFrame = (P_ACTION_SA_QUERY_FRAME)
+	    ((unsigned long)(prMsduInfo->prPacket) + MAC_TX_RESERVED_FIELD);
+
+	prTxFrame->u2FrameCtrl = MAC_FRAME_ACTION;
+	if (rsnCheckBipKeyInstalled(prAdapter, prStaRec)) {
+		prTxFrame->u2FrameCtrl |= MASK_FC_PROTECTED_FRAME;
+		DBGLOG(RSN, INFO, "AP SAQ resp set FC PF bit\n");
+	}
+	COPY_MAC_ADDR(prTxFrame->aucDestAddr, prStaRec->aucMacAddr);
+	COPY_MAC_ADDR(prTxFrame->aucSrcAddr, prBssInfo->aucBSSID);
+	COPY_MAC_ADDR(prTxFrame->aucBSSID, prBssInfo->aucBSSID);
+
+	prTxFrame->ucCategory = CATEGORY_SA_QUERY_ACTION;
+	prTxFrame->ucAction = ACTION_SA_QUERY_RESPONSE;
+
+	kalMemCopy(prTxFrame->ucTransId, prRxFrame->ucTransId,
+		   ACTION_SA_QUERY_TR_ID_LEN);
+
+	u2PayloadLen = 2 + ACTION_SA_QUERY_TR_ID_LEN;
+
+	/* 4 <3> Update information of MSDU_INFO_T */
+	TX_SET_MMPDU(prAdapter,
+		     prMsduInfo,
+		     prStaRec->ucBssIndex,
+		     prStaRec->ucIndex,
+		     WLAN_MAC_MGMT_HEADER_LEN,
+		     WLAN_MAC_MGMT_HEADER_LEN + u2PayloadLen, NULL,
+		     MSDU_RATE_MODE_AUTO);
+
+	/* 4 Enqueue the frame to send this action frame. */
+	nicTxEnqueueMsdu(prAdapter, prMsduInfo);
+
+}
+
+/*----------------------------------------------------------------------------*/
+/*!
+ *
+ * \brief This routine is called to process the 802.11w sa query action frame.
+ *
+ *
+ * \note
+ *      Called by: AAA module, Handle Rx action request
+ */
+/*----------------------------------------------------------------------------*/
+void rsnApSaQueryAction(IN P_ADAPTER_T prAdapter, IN P_SW_RFB_T prSwRfb)
+{
+	P_ACTION_SA_QUERY_FRAME prRxFrame;
+	P_STA_RECORD_T prStaRec;
+	uint16_t u2SwapTrID;
+
+	prRxFrame = (P_ACTION_SA_QUERY_FRAME)
+	    prSwRfb->pvHeader;
+	prStaRec = cnmGetStaRecByIndex(prAdapter, prSwRfb->ucStaRecIdx);
+
+	if (prStaRec == NULL) {
+		DBGLOG(RSN, INFO, "rsnApSaQueryAction: prStaRec is NULL");
+		return;
+	}
+
+	DBGLOG(RSN, TRACE,
+	       "AP PMF SAQ action enter from " MACSTR "\n",
+	       MAC2STR(prStaRec->aucMacAddr));
+	if (prSwRfb->u2PacketLen < ACTION_SA_QUERY_TR_ID_LEN) {
+		DBGLOG(RSN, INFO,
+		       "IEEE 802.11: Too short SA Query Action frame (len=%lu)\n",
+		       (unsigned long)prSwRfb->u2PacketLen);
+		return;
+	}
+
+	if (prRxFrame->ucAction == ACTION_SA_QUERY_REQUEST) {
+		rsnApSaQueryRequest(prAdapter, prSwRfb);
+		return;
+	}
+
+	if (prRxFrame->ucAction != ACTION_SA_QUERY_RESPONSE) {
+		DBGLOG(RSN, INFO,
+		       "IEEE 802.11: Unexpected SA Query Action %d\n",
+		       prRxFrame->ucAction);
+		return;
+	}
+
+	DBGLOG(RSN, INFO,
+	       "IEEE 802.11: Received SA Query Response from " MACSTR "\n",
+	       MAC2STR(prStaRec->aucMacAddr));
+
+	DBGLOG_MEM8(RSN, INFO, prRxFrame->ucTransId, ACTION_SA_QUERY_TR_ID_LEN);
+
+	/* MLME-SAQuery.confirm */
+	/* transform to network byte order */
+	u2SwapTrID = htons(prStaRec->rPmfCfg.u2TransactionID);
+	if (kalMemCmp((uint8_t *) &u2SwapTrID, prRxFrame->ucTransId,
+		      ACTION_SA_QUERY_TR_ID_LEN) == 0) {
+		DBGLOG(RSN, INFO, "AP Reply to SA Query received\n");
+		rsnApStopSaQuery(prAdapter, prStaRec);
+	} else {
+		DBGLOG(RSN, INFO,
+		       "IEEE 802.11: AP No matching SA Query transaction identifier found\n");
+	}
 
 }
 

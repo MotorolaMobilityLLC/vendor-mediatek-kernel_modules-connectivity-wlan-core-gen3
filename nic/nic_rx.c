@@ -3802,9 +3802,32 @@ WLAN_STATUS nicRxProcessActionFrame(IN P_ADAPTER_T prAdapter, IN P_SW_RFB_T prSw
 	/* DBGLOG(RSN, TRACE, ("[Rx] nicRxProcessActionFrame\n")); */
 
 #if CFG_SUPPORT_802_11W
-	if ((prActFrame->ucCategory <= CATEGORY_PROTECTED_DUAL_OF_PUBLIC_ACTION &&
+	/*
+	*Action frame that need protect according to PMF.
+	*		ucCategory == CATEGORY_SPEC_MGT ||
+	*       ucCategory == CATEGORY_QOS_ACTION ||
+	*       ucCategory == CATEGORY_DLS_ACTION ||
+	*       ucCategory == CATEGORY_BLOCK_ACK_ACTION ||
+	*       ucCategory == CATEGORY_RM_ACTION ||
+	*       ucCategory == CATEGORY_FT_ACTION ||
+	*       ucCategory == CATEGORY_SA_QUERY_ACTION ||
+	*       ucCategory == CATEGORY_PROTECTED_DUAL_OF_PUBLIC_ACTION ||
+	*       ucCategory == CATEGORY_WNM_ACTION ||
+	*       ucCategory == CATEGORY_TDLS_ACTION ||
+	*       ucCategory == CATEGORY_MESH_ACTION ||
+	*       ucCategory == CATEGORY_MULTIHOP_ACTION ||
+	*       ucCategory == CATEGORY_DMG_ACTION ||
+	*       ucCategory == CATEGORY_FST_ACTION ||
+	*       ucCategory == CATEGORY_ROBUST_AV_STREAMING_ACTION ||
+	*       ucCategory == CATEGORY_VENDOR_SPECIFIC_PROTECTED_ACTION
+	*/
+
+	if ((prActFrame->ucCategory <= CATEGORY_ROBUST_AV_STREAMING_ACTION &&
 	     prActFrame->ucCategory != CATEGORY_PUBLIC_ACTION &&
-	     prActFrame->ucCategory != CATEGORY_HT_ACTION) /* At 11W spec Code 7 is reserved */ ||
+	     prActFrame->ucCategory != CATEGORY_HT_ACTION &&
+	     prActFrame->ucCategory != CATEGORY_UNPROTECTED_WNM_ACTION &&
+	     prActFrame->ucCategory != CATEGORY_SELF_PROTECTED_ACTION &&
+	     prActFrame->ucCategory != CATEGORY_WME_MGT_NOTIFICATION) ||
 	    (prActFrame->ucCategory == CATEGORY_VENDOR_SPECIFIC_ACTION_PROTECTED)) {
 		fgRobustAction = TRUE;
 	}
@@ -3888,6 +3911,15 @@ WLAN_STATUS nicRxProcessActionFrame(IN P_ADAPTER_T prAdapter, IN P_SW_RFB_T prSw
 				    prAdapter->rWifiVar.rAisSpecificBssInfo.fgMgmtProtection /* Use MFP */) {
 					/* MFP test plan 5.3.3.4 */
 					rsnSaQueryAction(prAdapter, prSwRfb);
+				} else if ((prBssInfo->eNetworkType == NETWORK_TYPE_P2P)
+					&& (prBssInfo->eCurrentOPMode == OP_MODE_ACCESS_POINT)) {
+					/* AP PMF */
+					DBGLOG(RSN, INFO, "[Rx] nicRx AP PMF SAQ action\n");
+					if (rsnCheckBipKeyInstalled(prAdapter,
+					prSwRfb->prStaRec)) {
+					/* MFP test plan 4.3.3.4 */
+					rsnApSaQueryAction(prAdapter, prSwRfb);
+					}
 				}
 			}
 		}

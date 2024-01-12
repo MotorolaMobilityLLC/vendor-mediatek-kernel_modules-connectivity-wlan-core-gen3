@@ -1684,6 +1684,15 @@ p2pFuncValidateAuth(IN P_ADAPTER_T prAdapter,
 			/* NOTE(Kevin): Better to change state here, not at TX Done */
 			cnmStaRecChangeState(prAdapter, prStaRec, STA_STATE_1);
 		} else {
+
+#if CFG_SUPPORT_802_11W
+			/* AP PMF. if PMF connection, do not reset state & FSM */
+			if (TRUE == rsnCheckBipKeyInstalled(prAdapter, prStaRec)) {
+				DBGLOG(P2P, WARN, "PMF Connction, return false\n");
+				return FALSE;
+			}
+#endif
+
 			prSwRfb->ucStaRecIdx = prStaRec->ucIndex;
 
 			if ((prStaRec->ucStaState > STA_STATE_1) && (IS_STA_IN_P2P(prStaRec))) {
@@ -1720,6 +1729,10 @@ p2pFuncValidateAuth(IN P_ADAPTER_T prAdapter,
 
 		/* Update Station Record - Status/Reason Code */
 		prStaRec->u2StatusCode = STATUS_CODE_SUCCESSFUL;
+
+#if CFG_SUPPORT_SOFTAP_WPA3
+			prStaRec->ucAuthAlgNum = prAuthFrame->u2AuthAlgNum;
+#endif
 
 		prStaRec->ucJoinFailureCount = 0;
 
@@ -2172,17 +2185,67 @@ p2pFuncParseBeaconIEs(IN P_ADAPTER_T prAdapter,
 			case ELEM_ID_RSN:	/* 48 *//* V */
 				{
 					RSN_INFO_T rRsnIe;
-
+#if CFG_SUPPORT_802_11W
+					UINT_8 i;
+#endif
 					DBGLOG(P2P, TRACE, "RSN IE\n");
 					kalP2PSetCipher(prAdapter->prGlueInfo, IW_AUTH_CIPHER_CCMP);
 					ucNewSecMode = TRUE;
 
 					if (rsnParseRsnIE(prAdapter, RSN_IE(pucIE), &rRsnIe)) {
+#if CFG_SUPPORT_SOFTAP_WPA3
+						prP2pBssInfo->u4RsnSelectedGroupCipher =
+							 rRsnIe.u4GroupKeyCipherSuite;
+						prP2pBssInfo->u4RsnSelectedPairwiseCipher =
+							 rRsnIe.au4PairwiseKeyCipherSuite[0];
+						prP2pBssInfo->u4RsnSelectedAKMSuite =
+							 rRsnIe.au4AuthKeyMgtSuite[0];
+#else
+
 						prP2pBssInfo->u4RsnSelectedGroupCipher = RSN_CIPHER_SUITE_CCMP;
 						prP2pBssInfo->u4RsnSelectedPairwiseCipher = RSN_CIPHER_SUITE_CCMP;
 						prP2pBssInfo->u4RsnSelectedAKMSuite = RSN_AKM_SUITE_PSK;
+#endif
 						prP2pBssInfo->u2RsnSelectedCapInfo = rRsnIe.u2RsnCap;
 					}
+
+#if CFG_SUPPORT_802_11W
+					/* AP PMF */
+					prP2pBssInfo->rApPmfCfg.fgMfpc =
+						(rRsnIe.u2RsnCap
+							& ELEM_WPA_CAP_MFPC) ? 1 : 0;
+					prP2pBssInfo->rApPmfCfg.fgMfpr =
+						(rRsnIe.u2RsnCap
+							& ELEM_WPA_CAP_MFPR) ? 1 : 0;
+
+					for (i = 0;
+					i < rRsnIe.u4AuthKeyMgtSuiteCount;
+					i++) {
+
+					if ((rRsnIe.au4AuthKeyMgtSuite[i]
+					== RSN_AKM_SUITE_PSK_SHA256) ||
+					(rRsnIe.au4AuthKeyMgtSuite[i]
+					== RSN_AKM_SUITE_802_1X_SHA256)) {
+						DBGLOG(RSN, INFO, "SHA256 support\n");
+						/* over-write
+						 * u4RsnSelectedAKMSuite
+						 * by SHA256 AKM
+						 */
+						prP2pBssInfo
+						->u4RsnSelectedAKMSuite
+						= rRsnIe.au4AuthKeyMgtSuite[i];
+						prP2pBssInfo
+						->rApPmfCfg.fgSha256
+						= TRUE;
+						break;
+					}
+					}
+					DBGLOG(RSN, ERROR,
+						"bcn mfpc:%d, mfpr:%d, sha256:%d\n",
+						prP2pBssInfo->rApPmfCfg.fgMfpc,
+						prP2pBssInfo->rApPmfCfg.fgMfpr,
+						prP2pBssInfo->rApPmfCfg.fgSha256);
+#endif
 				}
 				break;
 			case ELEM_ID_EXTENDED_SUP_RATES:	/* 50 *//* V */
