@@ -321,6 +321,9 @@ VOID aisFsmInit(IN P_ADAPTER_T prAdapter)
 	cnmTimerInitTimer(prAdapter,
 			  &prAisSpecificBssInfo->rBtmResponseTimer,
 			  (PFN_MGMT_TIMEOUT_FUNC) aisTxBtmResponseTimeout, (ULONG) NULL);
+	cnmTimerInitTimer(prAdapter,
+			&prAisFsmInfo->rChannelTimeoutTimer,
+			(PFN_MGMT_TIMEOUT_FUNC) aisFsmRunEventChannelTimeout, (ULONG) NULL);
 
 	/* 4 <1.2> Initiate PWR STATE */
 	SET_NET_PWR_STATE_IDLE(prAdapter, prAisBssInfo->ucBssIndex);
