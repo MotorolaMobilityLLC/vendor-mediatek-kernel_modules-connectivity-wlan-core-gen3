@@ -134,6 +134,8 @@
 
 #define CFG_SUPPORT_LOWLATENCY_MODE		1
 
+#define CFG_SUPPORT_ANT_SWAP		1
+
 #define CFG_SUPPORT_OSHARE			1
 
 /*------------------------------------------------------------------------------

@@ -1084,6 +1084,10 @@ struct _ADAPTER_T {
 	BOOLEAN fgIsPowerLimitTableValid;
 #endif
 
+#if CFG_SUPPORT_ANT_SWAP
+	BOOLEAN fgIsAntSwpSupport;
+#endif
+
 	/* Packet Forwarding Tracking */
 	INT_32 i4PendingFwdFrameCount;
 

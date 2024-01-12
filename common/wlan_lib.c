@@ -4055,6 +4055,11 @@ WLAN_STATUS wlanQueryNicCapability(IN P_ADAPTER_T prAdapter)
 	prAdapter->u4FwFeatureFlag0 = prEventNicCapability->u4FeatureFlag0;
 	prAdapter->u4FwFeatureFlag1 = prEventNicCapability->u4FeatureFlag1;
 
+#if CFG_SUPPORT_ANT_SWAP
+	prAdapter->fgIsAntSwpSupport = prEventNicCapability->ucAntSwapEn;
+	DBGLOG(NIC, INFO, "prAdapter->fgIsAntSwpSupport = %u\n", prAdapter->fgIsAntSwpSupport);
+#endif
+
 	g_u2FwIDVersion = (prAdapter->rVerInfo.u2FwProductID << 16) | (prAdapter->rVerInfo.u2FwOwnVersion);
 #if CFG_ENABLE_CAL_LOG
 	DBGLOG(NIC, LOUD, " RF CAL FAIL  = (%d),BB CAL FAIL  = (%d)\n",

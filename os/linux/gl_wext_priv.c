@@ -571,6 +571,15 @@ static WLAN_REQ_ENTRY arWlanOidReqTable[] = {
 	(PFN_OID_HANDLER_FUNC_REQ) wlanoidSetWifiLogLevel}
 	,
 
+#if CFG_SUPPORT_ANT_SWAP
+	{OID_CUSTOM_QUERY_ANT_SWAP_CAPABILITY,
+	 DISP_STRING("OID_CUSTOM_QUERY_ANT_SWAP_CAPABILITY"),
+	 TRUE, TRUE, ENUM_OID_DRIVER_CORE, sizeof(UINT_32),
+	 (PFN_OID_HANDLER_FUNC_REQ) wlanoidQueryAntSwapCapability,
+	 NULL}
+	,
+#endif
+
 };
 
 /*******************************************************************************
