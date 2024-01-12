@@ -681,6 +681,7 @@ batchConvertResult(IN P_EVENT_BATCH_RESULT_T prEventBatchResult,
 	INT_32 nsize, nsize1, nsize2, nsize3, scancount;
 	INT_32 i, j, nleft;
 	UINT_32 freq;
+	UINT_8 ucSSIDLen = 0;
 
 	P_EVENT_BATCH_RESULT_ENTRY_T prEntry;
 	P_EVENT_BATCH_RESULT_T pBr;
@@ -731,11 +732,12 @@ batchConvertResult(IN P_EVENT_BATCH_RESULT_T prEventBatchResult,
 				return WLAN_STATUS_FAILURE;
 			}
 
-			kalMemCopy(ssid,
-				   prEntry->aucSSID,
-				   (prEntry->ucSSIDLen < ELEM_MAX_LEN_SSID ? prEntry->ucSSIDLen : ELEM_MAX_LEN_SSID));
-			ssid[(prEntry->ucSSIDLen <
-			      (ELEM_MAX_LEN_SSID - 1) ? prEntry->ucSSIDLen : (ELEM_MAX_LEN_SSID - 1))] = '\0';
+			ucSSIDLen = prEntry->ucSSIDLen < ELEM_MAX_LEN_SSID ? prEntry->ucSSIDLen : ELEM_MAX_LEN_SSID;
+			kalMemCopy(ssid, prEntry->aucSSID, ucSSIDLen);
+
+			ucSSIDLen = (prEntry->ucSSIDLen <
+			      (ELEM_MAX_LEN_SSID - 1) ? prEntry->ucSSIDLen : (ELEM_MAX_LEN_SSID - 1));
+			ssid[ucSSIDLen] = '\0';
 			nsize2 = kalSnprintf(text2, TMP_TEXT_LEN_L, "ssid=%s\n", ssid);
 
 			if (nsize2 < 0) {

@@ -7036,6 +7036,9 @@ VOID wlanUpdateTxStatistics(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInf
 
 	eAci = aucTid2ACI[prMsduInfo->ucUserPriority];
 
+	if (eAci < 0)
+		return;
+
 	prStaRec = cnmGetStaRecByIndex(prAdapter, prMsduInfo->ucStaRecIndex);
 
 	if (prStaRec) {
@@ -7077,6 +7080,8 @@ VOID wlanUpdateRxStatistics(IN P_ADAPTER_T prAdapter, IN P_SW_RFB_T prSwRfb)
 	ENUM_WMM_ACI_T eAci = WMM_AC_BE_INDEX;
 
 	eAci = aucTid2ACI[prSwRfb->ucTid];
+	if (eAci < 0)
+		return;
 
 	prStaRec = cnmGetStaRecByIndex(prAdapter, prSwRfb->ucStaRecIdx);
 	if (prStaRec)

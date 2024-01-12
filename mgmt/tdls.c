@@ -742,15 +742,14 @@ TdlsDataFrameSend_SETUP_RSP(ADAPTER_T *prAdapter,
 	prPmProfSetupInfo = &prBssInfo->rPmProfSetupInfo;
 	u4PktLen = 0;
 
+	if (prGlueInfo->prDevHandler == NULL)
+		return TDLS_STATUS_FAIL;
+
 	prMsduInfo = kalPacketAlloc(prGlueInfo, 1600, &pPkt);
 	if (prMsduInfo == NULL)
 		return TDLS_STATUS_RESOURCES;
 
 	prMsduInfo->dev = prGlueInfo->prDevHandler;
-	if (prMsduInfo->dev == NULL) {
-		kalPacketFree(prGlueInfo, prMsduInfo);
-		return TDLS_STATUS_FAIL;
-	}
 
 	/* make up frame content */
 	/* 1. 802.3 header */
