@@ -1490,8 +1490,9 @@ p2pRoleFsmRunEventChnlGrant(IN P_ADAPTER_T prAdapter,
 				break;
 			}
 		} else {
-			/* Channel requsted, but released. */
-			ASSERT(!prChnlReqInfo->fgIsChannelRequested);
+			DBGLOG(P2P, ERROR,
+				"p2pRoleFsmRunEventChnlGrant: Token mismatch, Chreq: %d, ChGrant: %d\n",
+				prChnlReqInfo->ucSeqNumOfChReq, ucTokenID);
 		}
 
 	} while (FALSE);
