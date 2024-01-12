@@ -5964,7 +5964,7 @@ VOID wlanCfgSetSwCtrl(IN P_ADAPTER_T prAdapter)
 	for (i = 0; i < WLAN_CFG_SET_SW_CTRL_LEN_MAX; i++) {
 		kalMemZero(aucValue, WLAN_CFG_VALUE_LEN_MAX);
 		kalMemZero(aucKey, WLAN_CFG_VALUE_LEN_MAX);
-		if (0 > kalSprintf(aucKey, "SwCtrl%d", i)
+		if (0 > kalSprintf(aucKey, "SwCtrl%d", i))
 			continue;
 
 		/* get nothing */
@@ -6072,7 +6072,7 @@ VOID wlanCfgSetDebugLevel(IN P_ADAPTER_T prAdapter)
 	for (i = 0; i < WLAN_CFG_SET_DEBUG_LEVEL_LEN_MAX; i++) {
 		kalMemZero(aucValue, WLAN_CFG_VALUE_LEN_MAX);
 		kalMemZero(aucKey, WLAN_CFG_VALUE_LEN_MAX);
-		if (0 > kalSprintf(aucKey, "DbgLevel%d", i)
+		if (0 > kalSprintf(aucKey, "DbgLevel%d", i))
 			continue;
 
 		/* get nothing */
