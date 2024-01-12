@@ -3235,16 +3235,20 @@ int priv_driver_set_miracast(IN struct net_device *prNetDev, IN char *pcCommand,
 
 			if (ucMode == MIRACAST_MODE_OFF) {
 				prWfdCfgSettings->ucWfdEnable = 0;
-				snprintf(pcCommand, i4TotalLen, CMD_SET_CHIP " mira 0");
+				if (snprintf(pcCommand, i4TotalLen, CMD_SET_CHIP " mira 0") < 0)
+					return -1;
 			} else if (ucMode == MIRACAST_MODE_SOURCE) {
 				prWfdCfgSettings->ucWfdEnable = 1;
-				snprintf(pcCommand, i4TotalLen, CMD_SET_CHIP " mira 1");
+				if (snprintf(pcCommand, i4TotalLen, CMD_SET_CHIP " mira 1") < 0)
+					return -1;
 			} else if (ucMode == MIRACAST_MODE_SINK) {
 				prWfdCfgSettings->ucWfdEnable = 2;
-				snprintf(pcCommand, i4TotalLen, CMD_SET_CHIP " mira 2");
+				if (snprintf(pcCommand, i4TotalLen, CMD_SET_CHIP " mira 2") < 0)
+					return -1;
 			} else {
 				prWfdCfgSettings->ucWfdEnable = 0;
-				snprintf(pcCommand, i4TotalLen, CMD_SET_CHIP " mira 0");
+				if (snprintf(pcCommand, i4TotalLen, CMD_SET_CHIP " mira 0") < 0)
+					return -1;
 			}
 
 			mboxSendMsg(prAdapter, MBOX_ID_0, (P_MSG_HDR_T) prMsgWfdCfgUpdate, MSG_SEND_METHOD_BUF);

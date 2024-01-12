@@ -454,7 +454,7 @@ static ssize_t procMCRWrite(struct file *file, const char __user *buffer,
 {
 	P_GLUE_INFO_T prGlueInfo;
 	char acBuf[PROC_MCR_ACCESS_MAX_USER_INPUT_LEN + 1];	/* + 1 for "\0" */
-	int i4CopySize;
+	UINT_32 i4CopySize;
 	PARAM_CUSTOM_MCR_RW_STRUCT_T rMcrInfo;
 	UINT_32 u4BufLen;
 	WLAN_STATUS rStatus = WLAN_STATUS_SUCCESS;

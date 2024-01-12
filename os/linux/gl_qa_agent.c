@@ -4458,8 +4458,11 @@ static INT_32 HQA_BssInfoUpdate(struct net_device *prNetDev,
 	       ucAddr1[0], ucAddr1[1], ucAddr1[2], ucAddr1[3], ucAddr1[4], ucAddr1[5]);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
-		   OwnMacIdx, BssIdx, ucAddr1[0], ucAddr1[1], ucAddr1[2], ucAddr1[3], ucAddr1[4], ucAddr1[5]);
+	if (kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
+		OwnMacIdx, BssIdx, ucAddr1[0], ucAddr1[1], ucAddr1[2], ucAddr1[3], ucAddr1[4], ucAddr1[5]) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -4510,8 +4513,11 @@ static INT_32 HQA_DevInfoUpdate(struct net_device *prNetDev,
 	       ucAddr1[0], ucAddr1[1], ucAddr1[2], ucAddr1[3], ucAddr1[4], ucAddr1[5]);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
-		   OwnMacIdx, ucAddr1[0], ucAddr1[1], ucAddr1[2], ucAddr1[3], ucAddr1[4], ucAddr1[5], Band);
+	if (kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
+		OwnMacIdx, ucAddr1[0], ucAddr1[1], ucAddr1[2], ucAddr1[3], ucAddr1[4], ucAddr1[5], Band) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -4642,7 +4648,10 @@ static INT_32 HQA_TxBfProfileTagInValid(struct net_device *prNetDev,
 	invalid = ntohl(invalid);
 
 	kalMemSet(prInBuf, 0, sizeof(invalid));
-	kalSprintf(prInBuf, "%u", invalid);
+	if (kalSprintf(prInBuf, "%u", invalid) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -4670,7 +4679,10 @@ static INT_32 HQA_TxBfProfileTagPfmuIdx(struct net_device *prNetDev,
 	pfmuidx = ntohl(pfmuidx);
 
 	kalMemSet(prInBuf, 0, sizeof(pfmuidx));
-	kalSprintf(prInBuf, "%u", pfmuidx);
+	if (kalSprintf(prInBuf, "%u", pfmuidx) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -4698,7 +4710,10 @@ static INT_32 HQA_TxBfProfileTagBfType(struct net_device *prNetDev,
 	bftype = ntohl(bftype);
 
 	kalMemSet(prInBuf, 0, sizeof(bftype));
-	kalSprintf(prInBuf, "%u", bftype);
+	if (kalSprintf(prInBuf, "%u", bftype) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -4726,7 +4741,10 @@ static INT_32 HQA_TxBfProfileTagBw(struct net_device *prNetDev,
 	tag_bw = ntohl(tag_bw);
 
 	kalMemSet(prInBuf, 0, sizeof(tag_bw));
-	kalSprintf(prInBuf, "%u", tag_bw);
+	if (kalSprintf(prInBuf, "%u", tag_bw) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -4754,7 +4772,10 @@ static INT_32 HQA_TxBfProfileTagSuMu(struct net_device *prNetDev,
 	su_mu = ntohl(su_mu);
 
 	kalMemSet(prInBuf, 0, sizeof(su_mu));
-	kalSprintf(prInBuf, "%u", su_mu);
+	if (kalSprintf(prInBuf, "%u", su_mu) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -4797,8 +4818,11 @@ static INT_32 HQA_TxBfProfileTagMemAlloc(struct net_device *prNetDev,
 	row_idx3 = ntohl(row_idx3);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
-		   col_idx0, row_idx0, col_idx1, row_idx1, col_idx2, row_idx2, col_idx3, row_idx3);
+	if (kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
+		col_idx0, row_idx0, col_idx1, row_idx1, col_idx2, row_idx2, col_idx3, row_idx3) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -4836,7 +4860,11 @@ static INT_32 HQA_TxBfProfileTagMatrix(struct net_device *prNetDev,
 	htc_exist = ntohl(htc_exist);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x", nrow, ncol, ngroup, LM, code_book, htc_exist);
+	if (kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x",
+		nrow, ncol, ngroup, LM, code_book, htc_exist) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -4870,7 +4898,10 @@ static INT_32 HQA_TxBfProfileTagSnr(struct net_device *prNetDev,
 	snr_sts3 = ntohl(snr_sts3);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%02x:%02x:%02x", snr_sts0, snr_sts1, snr_sts2, snr_sts3);
+	if (kalSprintf(prInBuf, "%02x:%02x:%02x:%02x", snr_sts0, snr_sts1, snr_sts2, snr_sts3) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -4898,7 +4929,10 @@ static INT_32 HQA_TxBfProfileTagSmtAnt(struct net_device *prNetDev,
 	smt_ant = ntohl(smt_ant);
 
 	kalMemSet(prInBuf, 0, sizeof(smt_ant));
-	kalSprintf(prInBuf, "%u", smt_ant);
+	if (kalSprintf(prInBuf, "%u", smt_ant) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -4926,7 +4960,10 @@ static INT_32 HQA_TxBfProfileTagSeIdx(struct net_device *prNetDev,
 	se_idx = ntohl(se_idx);
 
 	kalMemSet(prInBuf, 0, sizeof(se_idx));
-	kalSprintf(prInBuf, "%u", se_idx);
+	if (kalSprintf(prInBuf, "%u", se_idx) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -4955,7 +4992,10 @@ static INT_32 HQA_TxBfProfileTagRmsdThrd(struct net_device *prNetDev,
 	rmsd_thrd = ntohl(rmsd_thrd);
 
 	kalMemSet(prInBuf, 0, sizeof(rmsd_thrd));
-	kalSprintf(prInBuf, "%u", rmsd_thrd);
+	if (kalSprintf(prInBuf, "%u", rmsd_thrd) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -4994,8 +5034,11 @@ static INT_32 HQA_TxBfProfileTagMcsThrd(struct net_device *prNetDev,
 	mcs_sss2 = ntohl(mcs_sss2);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x", mcs_lss0, mcs_sss0, mcs_lss1, mcs_sss1, mcs_lss2,
-		   mcs_sss2);
+	if (kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x", mcs_lss0, mcs_sss0, mcs_lss1, mcs_sss1, mcs_lss2,
+		mcs_sss2) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5024,7 +5067,10 @@ static INT_32 HQA_TxBfProfileTagTimeOut(struct net_device *prNetDev,
 	bf_tout = ntohl(bf_tout);
 
 	kalMemSet(prInBuf, 0, sizeof(bf_tout));
-	kalSprintf(prInBuf, "%x", bf_tout);
+	if (kalSprintf(prInBuf, "%x", bf_tout) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5053,7 +5099,10 @@ static INT_32 HQA_TxBfProfileTagDesiredBw(struct net_device *prNetDev,
 	desire_bw = ntohl(desire_bw);
 
 	kalMemSet(prInBuf, 0, sizeof(desire_bw));
-	kalSprintf(prInBuf, "%u", desire_bw);
+	if (kalSprintf(prInBuf, "%u", desire_bw) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5082,7 +5131,10 @@ static INT_32 HQA_TxBfProfileTagDesiredNc(struct net_device *prNetDev,
 	desire_nc = ntohl(desire_nc);
 
 	kalMemSet(prInBuf, 0, sizeof(desire_nc));
-	kalSprintf(prInBuf, "%u", desire_nc);
+	if (kalSprintf(prInBuf, "%u", desire_nc) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5111,7 +5163,10 @@ static INT_32 HQA_TxBfProfileTagDesiredNr(struct net_device *prNetDev,
 	desire_nr = ntohl(desire_nr);
 
 	kalMemSet(prInBuf, 0, sizeof(desire_nr));
-	kalSprintf(prInBuf, "%u", desire_nr);
+	if (kalSprintf(prInBuf, "%u", desire_nr) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5140,7 +5195,10 @@ static INT_32 HQA_TxBfProfileTagWrite(struct net_device *prNetDev,
 	idx = ntohl(idx);
 
 	kalMemSet(prInBuf, 0, sizeof(idx));
-	kalSprintf(prInBuf, "%u", idx);
+	if (kalSprintf(prInBuf, "%u", idx) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5173,7 +5231,10 @@ static INT_32 HQA_TxBfProfileTagRead(struct net_device *prNetDev,
 	isBFer = ntohl(isBFer);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%02x", idx, isBFer);
+	if (kalSprintf(prInBuf, "%02x:%02x", idx, isBFer) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5325,11 +5386,14 @@ static INT_32 HQA_StaRecBfUpdate(struct net_device *prNetDev,
 	}
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf,
-		   "%02x:%02x:%02x:%02x:%02x:%02d:%02d:%02d:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
-		   wlan_idx, bss_idx, PfmuId, su_mu, etxbf_cap, ndpa_rate, ndp_rate, report_poll_rate, tx_mode, nc, nr,
-		   cbw, spe_idx, tot_mem_req, mem_req_20m, mem_row0, mem_col0, mem_row1, mem_col1, mem_row2, mem_col2,
-		   mem_row3, mem_col3);
+	if (kalSprintf(prInBuf,
+		"%02x:%02x:%02x:%02x:%02x:%02d:%02d:%02d:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
+		wlan_idx, bss_idx, PfmuId, su_mu, etxbf_cap, ndpa_rate, ndp_rate, report_poll_rate, tx_mode, nc, nr,
+		cbw, spe_idx, tot_mem_req, mem_req_20m, mem_row0, mem_col0, mem_row1, mem_col1, mem_row2, mem_col2,
+		mem_row3, mem_col3) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5377,7 +5441,10 @@ static INT_32 HQA_BFProfileDataRead(struct net_device *prNetDev,
 		SubIdx = (UINT_8 *) &subcarrIdx;
 
 		kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-		kalSprintf(prInBuf, "%02x:%02x:%02x:%02x", idx, fgBFer, SubIdx[1], SubIdx[0]);
+		if (kalSprintf(prInBuf, "%02x:%02x:%02x:%02x", idx, fgBFer, SubIdx[1], SubIdx[0]) < 0) {
+			kfree(prInBuf);
+			return -1;
+		}
 
 		DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5451,9 +5518,13 @@ static INT_32 HQA_BFProfileDataWrite(struct net_device *prNetDev,
 	snr03 = ntohl(snr03);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%03x:%03x:%02x:%03x:%02x:%03x:%02x:%03x:%02x:%03x:%02x:%03x:%02x:%02x:%02x:%02x:%02x",
-		   pfmuid, subcarrier, phi11, psi21, phi21, psi31, phi31, psi41,
-		   phi22, psi32, phi32, psi42, phi33, psi43, snr00, snr01, snr02, snr03);
+	if (kalSprintf(prInBuf,
+		"%02x:%03x:%03x:%02x:%03x:%02x:%03x:%02x:%03x:%02x:%03x:%02x:%03x:%02x:%02x:%02x:%02x:%02x",
+		pfmuid, subcarrier, phi11, psi21, phi21, psi31, phi31, psi41,
+		phi22, psi32, phi32, psi42, phi33, psi43, snr00, snr01, snr02, snr03) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5496,8 +5567,11 @@ static INT_32 HQA_BFSounding(struct net_device *prNetDev, IN union iwreq_data *p
 	band_idx = ntohl(band_idx);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x",
-		   su_mu, mu_num, snd_interval, wlan_id0, wlan_id1, wlan_id2, wlan_id3);
+	if (kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x",
+		su_mu, mu_num, snd_interval, wlan_id0, wlan_id1, wlan_id2, wlan_id3) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5559,7 +5633,11 @@ static INT_32 HQA_TxBfTxApply(struct net_device *prNetDev,
 	MuTx_enable = ntohl(MuTx_enable);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%02x:%02x:%02x", wlan_id, eBF_enable, iBF_enable, MuTx_enable);
+	if (kalSprintf(prInBuf, "%02x:%02x:%02x:%02x",
+		wlan_id, eBF_enable, iBF_enable, MuTx_enable) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5618,9 +5696,13 @@ static INT_32 HQA_ManualAssoc(struct net_device *prNetDev,
 	memcpy(ucAddr1, HqaCmdFrame->Data + 4 * 10, 6);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
-		   ucAddr1[0], ucAddr1[1], ucAddr1[2], ucAddr1[3], ucAddr1[4], ucAddr1[5], type, wtbl_idx, ownmac_idx,
-		   phymode, bw, nss, pfmuid, marate_mode, marate_mcs, spe_idx, aid, 0);
+	if (kalSprintf(prInBuf,
+		"%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
+		ucAddr1[0], ucAddr1[1], ucAddr1[2], ucAddr1[3], ucAddr1[4], ucAddr1[5], type, wtbl_idx, ownmac_idx,
+		phymode, bw, nss, pfmuid, marate_mode, marate_mcs, spe_idx, aid, 0) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5684,7 +5766,10 @@ static INT_32 HQA_MUGetInitMCS(struct net_device *prNetDev,
 	u4Gid = ntohl(u4Gid);
 
 	kalMemSet(prInBuf, 0, sizeof(u4Gid));
-	kalSprintf(prInBuf, "%u", u4Gid);
+	if (kalSprintf(prInBuf, "%u", u4Gid) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5759,9 +5844,12 @@ static INT_32 HQA_MUCalInitMCS(struct net_device *prNetDev,
 	u4Group_index = ntohl(u4Group_index);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
-		   u4Num_of_user, u4Bandwidth, u4Nss_of_user0, u4Nss_of_user1, u4Pf_mu_id_of_user0, u4Pf_mu_id_of_user1,
-		   u4Num_of_txer, u4Spe_index, u4Group_index);
+	if (kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
+		u4Num_of_user, u4Bandwidth, u4Nss_of_user0, u4Nss_of_user1, u4Pf_mu_id_of_user0, u4Pf_mu_id_of_user1,
+		u4Num_of_txer, u4Spe_index, u4Group_index) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5828,9 +5916,12 @@ static INT_32 HQA_MUCalLQ(struct net_device *prNetDev, IN union iwreq_data *prIw
 	u4Group_index = ntohl(u4Group_index);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
-		   u4Num_of_user, u4Bandwidth, u4Nss_of_user0, u4Nss_of_user1, u4Pf_mu_id_of_user0, u4Pf_mu_id_of_user1,
-		   u4Num_of_txer, u4Spe_index, u4Group_index);
+	if (kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
+		u4Num_of_user, u4Bandwidth, u4Nss_of_user0, u4Nss_of_user1, u4Pf_mu_id_of_user0, u4Pf_mu_id_of_user1,
+		u4Num_of_txer, u4Spe_index, u4Group_index) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5887,7 +5978,10 @@ static INT_32 HQA_MUSetSNROffset(struct net_device *prNetDev,
 	u4Offset = ntohl(u4Offset);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x", u4Offset);
+	if (kalSprintf(prInBuf, "%02x", u4Offset) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5916,7 +6010,10 @@ static INT_32 HQA_MUSetZeroNss(struct net_device *prNetDev,
 	u4Zero_nss = ntohl(u4Zero_nss);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x", u4Zero_nss);
+	if (kalSprintf(prInBuf, "%02x", u4Zero_nss) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5945,7 +6042,10 @@ static INT_32 HQA_MUSetSpeedUpLQ(struct net_device *prNetDev,
 	u4SpeedUpLq = ntohl(u4SpeedUpLq);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x", u4SpeedUpLq);
+	if (kalSprintf(prInBuf, "%02x", u4SpeedUpLq) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -6061,12 +6161,15 @@ static INT_32 HQA_MUSetGroup(struct net_device *prNetDev, IN union iwreq_data *p
 	memcpy(ucAddr4, HqaCmdFrame->Data + 4 * 25 + 6 * 3, 6);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf,
-		   "%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
-		   u4GroupIndex, u4NumOfUser, u4User0Ldpc, u4User1Ldpc, u4ShortGI, u4Bw, u4User0Nss, u4User1Nss,
-		   u4GroupId, u4User0UP, u4User1UP, u4User0MuPfId, u4User1MuPfId, u4User0InitMCS, u4User1InitMCS,
-		   ucAddr1[0], ucAddr1[1], ucAddr1[2], ucAddr1[3], ucAddr1[4], ucAddr1[5], ucAddr2[0], ucAddr2[1],
-		   ucAddr2[2], ucAddr2[3], ucAddr2[4], ucAddr2[5]);
+	if (kalSprintf(prInBuf,
+		"%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
+		u4GroupIndex, u4NumOfUser, u4User0Ldpc, u4User1Ldpc, u4ShortGI, u4Bw, u4User0Nss, u4User1Nss,
+		u4GroupId, u4User0UP, u4User1UP, u4User0MuPfId, u4User1MuPfId, u4User0InitMCS, u4User1InitMCS,
+		ucAddr1[0], ucAddr1[1], ucAddr1[2], ucAddr1[3], ucAddr1[4], ucAddr1[5], ucAddr2[0], ucAddr2[1],
+		ucAddr2[2], ucAddr2[3], ucAddr2[4], ucAddr2[5]) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -6101,7 +6204,10 @@ static INT_32 HQA_MUGetQD(struct net_device *prNetDev, IN union iwreq_data *prIw
 	u4SubIdx = ntohl(u4SubIdx);
 
 	kalMemSet(prInBuf, 0, sizeof(u4SubIdx));
-	kalSprintf(prInBuf, "%u", u4SubIdx);
+	if (kalSprintf(prInBuf, "%u", u4SubIdx) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -6141,7 +6247,10 @@ static INT_32 HQA_MUSetEnable(struct net_device *prNetDev,
 	u4Enable = ntohl(u4Enable);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x", u4Enable);
+	if (kalSprintf(prInBuf, "%02x", u4Enable) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -6181,8 +6290,11 @@ static INT_32 HQA_MUSetGID_UP(struct net_device *prNetDev,
 	au4Up[3] = ntohl(au4Up[3]);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x", au4Gid[0], au4Gid[1], au4Up[0], au4Up[1], au4Up[2],
-		   au4Up[3]);
+	if (kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x", au4Gid[0], au4Gid[1], au4Up[0], au4Up[1], au4Up[2],
+		au4Up[3]) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -6232,10 +6344,14 @@ static INT_32 HQA_MUTriggerTx(struct net_device *prNetDev,
 	memcpy(ucAddr4, HqaCmdFrame->Data + 4 * 8 + 6 * 3, 6);
 
 	kalMemSet(prInBuf, 0, sizeof(UINT_8) * (HQA_BF_STR_SIZE));
-	kalSprintf(prInBuf, "%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
-		   u4IsRandomPattern, u4MsduPayloadLength0, u4MsduPayloadLength1, u4MuPacketCount, u4NumOfSTAs,
-		   ucAddr1[0], ucAddr1[1], ucAddr1[2], ucAddr1[3], ucAddr1[4], ucAddr1[5],
-		   ucAddr2[0], ucAddr2[1], ucAddr2[2], ucAddr2[3], ucAddr2[4], ucAddr2[5]);
+	if (kalSprintf(prInBuf,
+		"%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x:%02x",
+		u4IsRandomPattern, u4MsduPayloadLength0, u4MsduPayloadLength1, u4MuPacketCount, u4NumOfSTAs,
+		ucAddr1[0], ucAddr1[1], ucAddr1[2], ucAddr1[3], ucAddr1[4], ucAddr1[5],
+		ucAddr2[0], ucAddr2[1], ucAddr2[2], ucAddr2[3], ucAddr2[4], ucAddr2[5]) < 0) {
+		kfree(prInBuf);
+		return -1;
+	}
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
