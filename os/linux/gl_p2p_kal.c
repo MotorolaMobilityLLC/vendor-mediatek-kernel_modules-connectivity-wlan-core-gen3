@@ -179,6 +179,7 @@ kalP2PSetState(IN P_GLUE_INFO_T prGlueInfo,
 {
 	union iwreq_data evt;
 	UINT_8 aucBuffer[IW_CUSTOM_MAX];
+	UINT_32 ret = 0;
 
 	ASSERT(prGlueInfo);
 
@@ -187,14 +188,22 @@ kalP2PSetState(IN P_GLUE_INFO_T prGlueInfo,
 	if (eState == PARAM_MEDIA_STATE_CONNECTED) {
 		prGlueInfo->prP2PInfo->eState = PARAM_MEDIA_STATE_CONNECTED;
 
-		snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_STA_CONNECT=" MACSTR, MAC2STR(rPeerAddr));
+		ret = snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_STA_CONNECT=" MACSTR, MAC2STR(rPeerAddr));
+		if ((ret < 0) || (ret > IW_CUSTOM_MAX - 1))
+			DBGLOG(P2P, ERROR,
+				"[%u] snprintf failed, ret: %d\n",
+					__LINE__, ret);
 		evt.data.length = strlen(aucBuffer);
 
 		/* indicate in IWECUSTOM event */
 		wireless_send_event(prGlueInfo->prP2PInfo->prDevHandler, IWEVCUSTOM, &evt, aucBuffer);
 
 	} else if (eState == PARAM_MEDIA_STATE_DISCONNECTED) {
-		snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_STA_DISCONNECT=" MACSTR, MAC2STR(rPeerAddr));
+		ret = snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_STA_DISCONNECT=" MACSTR, MAC2STR(rPeerAddr));
+		if ((ret < 0) || (ret > IW_CUSTOM_MAX - 1))
+			DBGLOG(P2P, ERROR,
+				"[%u] snprintf failed, ret: %d\n",
+					__LINE__, ret);
 		evt.data.length = strlen(aucBuffer);
 
 		/* indicate in IWECUSTOM event */
@@ -507,6 +516,7 @@ VOID kalP2PIndicateConnReq(IN P_GLUE_INFO_T prGlueInfo, IN PUINT_8 pucDevName,
 {
 	union iwreq_data evt;
 	UINT_8 aucBuffer[IW_CUSTOM_MAX];
+	UINT_32 ret = 0;
 
 	ASSERT(prGlueInfo);
 
@@ -521,7 +531,11 @@ VOID kalP2PIndicateConnReq(IN P_GLUE_INFO_T prGlueInfo, IN PUINT_8 pucDevName,
 	/* prepare event structure */
 	memset(&evt, 0, sizeof(evt));
 
-	snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_DVC_REQ");
+	ret = snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_DVC_REQ");
+	if ((ret < 0) || (ret > IW_CUSTOM_MAX - 1))
+		DBGLOG(P2P, ERROR,
+			"[%u] snprintf failed, ret: %d\n",
+				__LINE__, ret);
 	evt.data.length = strlen(aucBuffer);
 
 	/* indicate in IWEVCUSTOM event */
@@ -549,6 +563,7 @@ kalP2PInvitationIndication(IN P_GLUE_INFO_T prGlueInfo,
 #if 1
 	union iwreq_data evt;
 	UINT_8 aucBuffer[IW_CUSTOM_MAX];
+	UINT_32 ret = 0;
 
 	ASSERT(prGlueInfo);
 
@@ -566,7 +581,11 @@ kalP2PInvitationIndication(IN P_GLUE_INFO_T prGlueInfo,
 	/* prepare event structure */
 	memset(&evt, 0, sizeof(evt));
 
-	snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_INV_INDICATE");
+	ret = snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_INV_INDICATE");
+	if ((ret < 0) || (ret > IW_CUSTOM_MAX - 1))
+		DBGLOG(P2P, ERROR,
+			"[%u] snprintf failed, ret: %d\n",
+				__LINE__, ret);
 	evt.data.length = strlen(aucBuffer);
 
 	/* indicate in IWEVCUSTOM event */
@@ -649,6 +668,7 @@ VOID kalP2PInvitationStatus(IN P_GLUE_INFO_T prGlueInfo, IN UINT_32 u4InvStatus)
 {
 	union iwreq_data evt;
 	UINT_8 aucBuffer[IW_CUSTOM_MAX];
+	UINT_32 ret = 0;
 
 	ASSERT(prGlueInfo);
 
@@ -658,7 +678,11 @@ VOID kalP2PInvitationStatus(IN P_GLUE_INFO_T prGlueInfo, IN UINT_32 u4InvStatus)
 	/* prepare event structure */
 	memset(&evt, 0, sizeof(evt));
 
-	snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_INV_STATUS");
+	ret = snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_INV_STATUS");
+	if ((ret < 0) || (ret > IW_CUSTOM_MAX - 1))
+		DBGLOG(P2P, ERROR,
+			"[%u] snprintf failed, ret: %d\n",
+				__LINE__, ret);
 	evt.data.length = strlen(aucBuffer);
 
 	/* indicate in IWEVCUSTOM event */
@@ -679,12 +703,17 @@ VOID kalP2PIndicateSDRequest(IN P_GLUE_INFO_T prGlueInfo, IN PARAM_MAC_ADDRESS r
 {
 	union iwreq_data evt;
 	UINT_8 aucBuffer[IW_CUSTOM_MAX];
+	UINT_32 ret = 0;
 
 	ASSERT(prGlueInfo);
 
 	memset(&evt, 0, sizeof(evt));
 
-	snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_SD_REQ %d", ucSeqNum);
+	ret = snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_SD_REQ %d", ucSeqNum);
+	if ((ret < 0) || (ret > IW_CUSTOM_MAX - 1))
+		DBGLOG(P2P, ERROR,
+			"[%u] snprintf failed, ret: %d\n",
+				__LINE__, ret);
 	evt.data.length = strlen(aucBuffer);
 
 	/* indicate IWEVP2PSDREQ event */
@@ -706,12 +735,17 @@ void kalP2PIndicateSDResponse(IN P_GLUE_INFO_T prGlueInfo, IN PARAM_MAC_ADDRESS 
 {
 	union iwreq_data evt;
 	UINT_8 aucBuffer[IW_CUSTOM_MAX];
+	UINT_32 ret = 0;
 
 	ASSERT(prGlueInfo);
 
 	memset(&evt, 0, sizeof(evt));
 
-	snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_SD_RESP %d", ucSeqNum);
+	ret = snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_SD_RESP %d", ucSeqNum);
+	if ((ret < 0) || (ret > IW_CUSTOM_MAX - 1))
+		DBGLOG(P2P, ERROR,
+			"[%u] snprintf failed, ret: %d\n",
+				__LINE__, ret);
 	evt.data.length = strlen(aucBuffer);
 
 	/* indicate IWEVP2PSDREQ event */
@@ -735,12 +769,17 @@ VOID kalP2PIndicateTXDone(IN P_GLUE_INFO_T prGlueInfo, IN UINT_8 ucSeqNum, IN UI
 {
 	union iwreq_data evt;
 	UINT_8 aucBuffer[IW_CUSTOM_MAX];
+	UINT_32 ret = 0;
 
 	ASSERT(prGlueInfo);
 
 	memset(&evt, 0, sizeof(evt));
 
-	snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_SD_XMITTED: %d %d", ucSeqNum, ucStatus);
+	ret = snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_SD_XMITTED: %d %d", ucSeqNum, ucStatus);
+	if ((ret < 0) || (ret > IW_CUSTOM_MAX - 1))
+		DBGLOG(P2P, ERROR,
+			"[%u] snprintf failed, ret: %d\n",
+				__LINE__, ret);
 	evt.data.length = strlen(aucBuffer);
 
 	/* indicate IWEVP2PSDREQ event */
@@ -769,12 +808,16 @@ VOID kalP2PIndicateSecCheckRsp(IN P_GLUE_INFO_T prGlueInfo, IN PUINT_8 pucRsp, I
 {
 	union iwreq_data evt;
 	UINT_8 aucBuffer[IW_CUSTOM_MAX];
+	UINT_32 ret = 0;
 
 	ASSERT(prGlueInfo);
 
 	memset(&evt, 0, sizeof(evt));
-	snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_SEC_CHECK_RSP=");
-
+	ret = snprintf(aucBuffer, IW_CUSTOM_MAX - 1, "P2P_SEC_CHECK_RSP=");
+	if ((ret < 0) || (ret > IW_CUSTOM_MAX - 1))
+		DBGLOG(P2P, ERROR,
+			"[%u] snprintf failed, ret: %d\n",
+				__LINE__, ret);
 	kalMemCopy(prGlueInfo->prP2PInfo->aucSecCheckRsp, pucRsp, u2RspLen);
 	evt.data.length = strlen(aucBuffer);
 
@@ -829,11 +872,16 @@ kalP2PIndicateChannelReady(IN P_GLUE_INFO_T prGlueInfo,
 
 		kalP2pFuncGetChannelType(eSco, &eChnlType);
 
-		cfg80211_ready_on_channel(prGlueInfo->prP2PInfo->prWdev,	/* struct wireless_dev, */
+		if (prIEEE80211ChnlStruct == NULL) {
+			DBGLOG(P2P, WARN,
+				"prIEEE80211ChnlStruct == NULL.\n");
+		} else {
+			cfg80211_ready_on_channel(prGlueInfo->prP2PInfo->prWdev,	/* struct wireless_dev, */
 					  u8SeqNum,	/* u64 cookie, */
 					  prIEEE80211ChnlStruct,	/* struct ieee80211_channel * chan, */
 					  u4Duration,	/* unsigned int duration, */
 					  GFP_KERNEL);	/* gfp_t gfp *//* allocation flags */
+			}
 	} while (FALSE);
 
 }				/* kalP2PIndicateChannelReady */
@@ -871,8 +919,13 @@ kalP2PIndicateChannelExpired(IN P_GLUE_INFO_T prGlueInfo,
 
 		kalP2pFuncGetChannelType(eSco, &eChnlType);
 
-		cfg80211_remain_on_channel_expired(prGlueP2pInfo->prWdev,	/* struct wireless_dev, */
+		if (prIEEE80211ChnlStruct == NULL) {
+			DBGLOG(P2P, WARN,
+				"prIEEE80211ChnlStruct == NULL.\n");
+		} else {
+			cfg80211_remain_on_channel_expired(prGlueP2pInfo->prWdev,	/* struct wireless_dev, */
 						   u8SeqNum, prIEEE80211ChnlStruct, GFP_KERNEL);
+		}
 	} while (FALSE);
 
 }				/* kalP2PIndicateChannelExpired */

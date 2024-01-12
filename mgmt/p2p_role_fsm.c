@@ -265,10 +265,14 @@ p2pRoleFsmStateTransition(IN P_ADAPTER_T prAdapter,
 		fgIsTransitionOut = fgIsTransitionOut ? FALSE : TRUE;
 
 		if (!fgIsTransitionOut) {
-			DBGLOG(P2P, STATE, "[P2P_ROLE][%d]TRANSITION: [%s] -> [%s]\n",
+			if (prP2pRoleFsmInfo->eCurrentState != eNextState
+				&& prP2pRoleFsmInfo->eCurrentState >= 0
+				&& eNextState >= 0) {
+				DBGLOG(P2P, STATE, "[P2P_ROLE][%d]TRANSITION: [%s] -> [%s]\n",
 					    prP2pRoleFsmInfo->ucRoleIndex,
 					    apucDebugP2pRoleState[prP2pRoleFsmInfo->eCurrentState],
 					    apucDebugP2pRoleState[eNextState]);
+			}
 
 			/* Transition into current state. */
 			prP2pRoleFsmInfo->eCurrentState = eNextState;

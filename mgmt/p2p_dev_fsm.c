@@ -270,9 +270,14 @@ p2pDevFsmStateTransition(IN P_ADAPTER_T prAdapter,
 		fgIsLeaveState = fgIsLeaveState ? FALSE : TRUE;
 
 		if (!fgIsLeaveState) {
-			DBGLOG(P2P, STATE, "[P2P_DEV]TRANSITION: [%s] -> [%s]\n",
-					    apucDebugP2pDevState[prP2pDevFsmInfo->eCurrentState],
-					    apucDebugP2pDevState[eNextState]);
+			/* Print log with state changed */
+			if (prP2pDevFsmInfo->eCurrentState != eNextState
+				&& eNextState >= 0
+				&& prP2pDevFsmInfo->eCurrentState >= 0) {
+				DBGLOG(P2P, STATE, "[P2P_DEV]TRANSITION: [%s] -> [%s]\n",
+					apucDebugP2pDevState[prP2pDevFsmInfo->eCurrentState],
+					apucDebugP2pDevState[eNextState]);
+			}
 
 			/* Transition into current state. */
 			prP2pDevFsmInfo->eCurrentState = eNextState;
@@ -360,12 +365,13 @@ VOID p2pDevFsmRunEventTimeout(IN P_ADAPTER_T prAdapter, IN ULONG ulParamPtr)
 	P_P2P_DEV_FSM_INFO_T prP2pDevFsmInfo = (P_P2P_DEV_FSM_INFO_T) ulParamPtr;
 
 	do {
-		ASSERT_BREAK((prAdapter != NULL) && (prP2pDevFsmInfo != NULL));
-
-		DBGLOG(P2P, INFO, "p2p dev fsm timeout, current state: %d:%s\n",
-			prP2pDevFsmInfo->eCurrentState,
-			apucDebugP2pDevState[prP2pDevFsmInfo->eCurrentState]);
-
+		ASSERT_BREAK((prAdapter != NULL)
+			&& (prP2pDevFsmInfo != NULL));
+		if (prP2pDevFsmInfo->eCurrentState >= 0) {
+			DBGLOG(P2P, INFO, "p2p dev fsm timeout, current state: %d:%s\n",
+				prP2pDevFsmInfo->eCurrentState,
+				apucDebugP2pDevState[prP2pDevFsmInfo->eCurrentState]);
+		}
 		switch (prP2pDevFsmInfo->eCurrentState) {
 		case P2P_DEV_STATE_IDLE:
 			/* TODO: IDLE timeout for low power mode. */
@@ -378,11 +384,13 @@ VOID p2pDevFsmRunEventTimeout(IN P_ADAPTER_T prAdapter, IN ULONG ulParamPtr)
 				case P2P_CNN_INVITATION_REQ:
 				case P2P_CNN_DEV_DISC_REQ:
 				case P2P_CNN_PROV_DISC_REQ:
-					DBGLOG(P2P, INFO, "P2P: re-enter CHNL_ON_HAND with state: %d\n",
-						prAdapter->prP2pInfo->eConnState);
+					DBGLOG(P2P, INFO,
+						"P2P: re-enter CHNL_ON_HAND with state: %d\n",
+					prAdapter->prP2pInfo->eConnState);
 					prAdapter->prP2pInfo->ucExtendChanFlag = 1;
-					p2pDevFsmStateTransition(prAdapter, prP2pDevFsmInfo,
-							 P2P_DEV_STATE_CHNL_ON_HAND);
+					p2pDevFsmStateTransition(prAdapter,
+								prP2pDevFsmInfo,
+								P2P_DEV_STATE_CHNL_ON_HAND);
 					break;
 				case P2P_CNN_NORMAL:
 				case P2P_CNN_GO_NEG_CONF:
