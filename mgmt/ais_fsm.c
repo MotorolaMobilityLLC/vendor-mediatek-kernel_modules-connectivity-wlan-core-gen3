@@ -943,7 +943,7 @@ VOID aisGetAndSetScanChannel(IN P_ADAPTER_T prAdapter)
 	struct GL_Channel_scan_info	*prChannelScanInfo;
 	UINT_8	ucChannelNum;
 	int i = 1;
-	int t = 0;
+	UINT_8 t = 0;
 	/*Full2Partial*/
 
 	/*at here set channel info*/
@@ -956,7 +956,7 @@ VOID aisGetAndSetScanChannel(IN P_ADAPTER_T prAdapter)
 		if (prChannelScanInfo->cScanThreshold > 0) {
 			ucChannelNum = aisIndex2ChannelNum(i);
 			DBGLOG(AIS, TRACE, "Full2Partial i=%d, channel value=%d\n", i, ucChannelNum);
-			if (ucChannelNum != 0) {
+			if ((ucChannelNum != 0) && (t < MAXIMUM_OPERATION_CHANNEL_LIST)) {
 				if ((ucChannelNum >= 1) && (ucChannelNum <= 14))
 					prPartialScanChannel->arChnlInfoList[t].eBand = BAND_2G4;
 				else
