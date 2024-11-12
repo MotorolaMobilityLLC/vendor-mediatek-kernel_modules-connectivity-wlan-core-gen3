@@ -179,6 +179,8 @@
 #include "wlan_lib.h"
 #include "wlan_oid.h"
 
+#include "que_mgt.h"
+
 #if CFG_ENABLE_AEE_MSG
 #include <mt-plat/aee.h>
 #endif
@@ -328,7 +330,6 @@ enum ENUM_WLAN_DRV_BUF_TYPE_T {
 	ENUM_BUF_TYPE_NUM
 };
 
-
 typedef struct _GL_IO_REQ_T {
 	QUE_ENTRY_T rQueEntry;
 	/* wait_queue_head_t       cmdwait_q; */
@@ -391,6 +392,9 @@ struct GL_Channel_scan_info {
 struct _GLUE_INFO_T {
 	/* Device handle */
 	struct net_device *prDevHandler;
+
+	/* Device */
+	struct device *prDev;
 
 	/* Device Index(index of arWlanDevInfo[]) */
 	INT_32 i4DevIdx;
@@ -952,8 +956,15 @@ BOOLEAN glUnregisterAmpc(P_GLUE_INFO_T prGlueInfo);
 
 P_GLUE_INFO_T wlanGetGlueInfo(VOID);
 
-UINT_16 wlanSelectQueue(struct net_device *dev, struct sk_buff *skb,
-			void *accel_priv, select_queue_fallback_t fallback);
+#if KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+UINT_16 wlanSelectQueue(struct net_device *dev,
+		    struct sk_buff *skb,
+		    struct net_device *sb_dev);
+#else
+UINT_16 wlanSelectQueue(struct net_device *dev,
+		    struct sk_buff *skb,
+		    void *accel_priv, select_queue_fallback_t fallback);
+#endif
 
 VOID wlanDebugInit(VOID);
 
@@ -974,7 +985,8 @@ extern void wlanRegisterNotifier(void);
 extern void wlanUnregisterNotifier(void);
 
 
-typedef int (*set_p2p_mode) (struct net_device *netdev, PARAM_CUSTOM_P2P_SET_STRUCT_T p2pmode);
+typedef INT_32(*set_p2p_mode)(struct net_device *netdev,
+	struct PARAM_CUSTOM_P2P_SET_STRUCT p2pmode);
 extern void register_set_p2p_mode_handler(set_p2p_mode handler);
 
 #if CFG_ENABLE_EARLY_SUSPEND
@@ -997,7 +1009,7 @@ INT_32 cfgCreateProcEntry(P_GLUE_INFO_T prGlueInfo);
 INT_32 cfgRemoveProcEntry(void);
 #endif
 
-typedef UINT_8 (*file_buf_handler) (PVOID ctx, const CHAR __user *buf, UINT_16 length);
+typedef uint8_t (*file_buf_handler) (void *ctx, const char __user *buf, uint16_t length);
 extern VOID register_file_buf_handler(file_buf_handler handler, PVOID ctx, UINT_8 ucType);
 extern void update_driver_loaded_status(uint8_t loaded);
 #endif /* _GL_OS_H */

@@ -60,7 +60,7 @@ struct FwCfgForIotAP fwCfgIotAP[] = {
 *                              F U N C T I O N S
 *********************************************************************************
 */
-INT_32 __weak getFwCfgItemNum()
+INT_32 __weak getFwCfgItemNum(void)
 {
 	return ARRAY_SIZE(fwCfgArray);
 }
@@ -171,13 +171,24 @@ WLAN_STATUS wlanFwFileCfg(IN P_ADAPTER_T prAdapter)
 		return WLAN_STATUS_FAILURE;
 	}
 	kalMemZero(pucFwCfgBuf, WLAN_CFG_FILE_BUF_SIZE);
-
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0))
+	if (kalRequestFirmware("wifi_sigma.cfg", pucFwCfgBuf,
+				   WLAN_CFG_FILE_BUF_SIZE, &u4FwCfgReadLen,
+				   prAdapter->prGlueInfo->prDev) == 0) {
+				/* ToDo:: Nothing */
+	} else if (kalRequestFirmware("wifi.cfg", pucFwCfgBuf,
+				   WLAN_CFG_FILE_BUF_SIZE, &u4FwCfgReadLen,
+				   prAdapter->prGlueInfo->prDev) == 0) {
+				/* ToDo:: Nothing */
+	}
+#else
 	if (kalReadToFile(FW_CFG_FILE, pucFwCfgBuf,
 		WLAN_CFG_FILE_BUF_SIZE, &u4FwCfgReadLen)) {
 		kalMemFree(pucFwCfgBuf, VIR_MEM_TYPE, WLAN_CFG_FILE_BUF_SIZE);
 		return WLAN_STATUS_FAILURE;
 	} else
 		DBGLOG(INIT, INFO, "file: %s read done\n", FW_CFG_FILE);
+#endif
 
 	if (pucFwCfgBuf[0] != '\0' && u4FwCfgReadLen > 0) {
 		/* Here limited the file length < 2048, bcz only for dbg purpose

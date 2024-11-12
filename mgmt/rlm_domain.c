@@ -1398,9 +1398,11 @@ UINT_16 rlmDomainPwrLimitDefaultTableDecision(P_ADAPTER_T prAdapter, UINT_16 u2C
 /*----------------------------------------------------------------------------*/
 VOID rlmDomainBuildCmdByDefaultTable(P_CMD_SET_COUNTRY_CHANNEL_POWER_LIMIT_T prCmd, UINT_16 u2DefaultTableIndex)
 {
-	UINT_8 i, k;
+	UINT_8 i, k, j;
 	P_COUNTRY_POWER_LIMIT_TABLE_DEFAULT prPwrLimitSubBand;
 	P_CMD_CHANNEL_POWER_LIMIT prCmdPwrLimit;
+	INT_8 cLmtBand = 0;
+	INT_8 *picPwrLmt;
 
 	prCmdPwrLimit = &prCmd->rChannelPowerLimit[0];
 	prPwrLimitSubBand = &g_rRlmPowerLimitDefault[u2DefaultTableIndex];
@@ -1409,12 +1411,20 @@ VOID rlmDomainBuildCmdByDefaultTable(P_CMD_SET_COUNTRY_CHANNEL_POWER_LIMIT_T prC
 
 	for (i = POWER_LIMIT_2G4; i < POWER_LIMIT_SUBAND_NUM; i++) {
 		if (prPwrLimitSubBand->aucPwrLimitSubBand[i] < MAX_TX_POWER) {
-			for (k = g_rRlmSubBand[i].ucStartCh; k <= g_rRlmSubBand[i].ucEndCh;
-			     k += g_rRlmSubBand[i].ucInterval) {
+			for (k = g_rRlmSubBand[i].ucStartCh;
+				k <= g_rRlmSubBand[i].ucEndCh;
+				k += g_rRlmSubBand[i].ucInterval) {
+				 /* cLmtBand need reset by each channel */
+				cLmtBand =
+					prPwrLimitSubBand->
+					aucPwrLimitSubBand[i];
 				if ((prPwrLimitSubBand->ucPwrUnit & BIT(i)) == 0) {
 					prCmdPwrLimit->ucCentralCh = k;
-					kalMemSet(&prCmdPwrLimit->cPwrLimitCCK,
-						  prPwrLimitSubBand->aucPwrLimitSubBand[i], PWR_LIMIT_NUM);
+					picPwrLmt =
+						&prCmdPwrLimit->cPwrLimitCCK;
+
+					for (j = 0; j < PWR_LIMIT_NUM; j++)
+						*(picPwrLmt + j) = cLmtBand;
 					prCmdPwrLimit++;
 					prCmd->ucNum++;
 
@@ -1516,6 +1526,25 @@ VOID rlmDomainBuildCmdByDefaultTable(P_CMD_SET_COUNTRY_CHANNEL_POWER_LIMIT_T prC
 #endif
 }
 
+static void PwrLmtTblArbitrator(INT_8 *target,
+	INT_8 *compare,
+	UINT_32 size)
+{
+	UINT_8 i = 0;
+
+	/* Choose min value from target & compare */
+	for (i = 0; i < size; i++) {
+		if (target[i] > compare[i])
+			target[i] = compare[i];
+
+		/* Sanity check power boundary */
+		if (target[i] > MAX_TX_POWER)
+			target[i] = MAX_TX_POWER;
+		else if (target[i] < MIN_TX_POWER)
+			target[i] = MIN_TX_POWER;
+	}
+}
+
 /*----------------------------------------------------------------------------*/
 /*!
 * @brief
@@ -1561,8 +1590,8 @@ VOID rlmDomainBuildCmdByConfigTable(P_ADAPTER_T prAdapter, P_CMD_SET_COUNTRY_CHA
 						 * Configuration table (ex: ch1, limit = 22dBm) --> ch1 = 22 dBm
 						 * Cmd final setting --> ch1 = 22dBm, ch12~14 = 20dBm
 						 */
-						kalMemCopy(&prCmdPwrLimit->cPwrLimitCCK,
-							   &g_rRlmPowerLimitConfiguration[i].aucPwrLimit,
+						PwrLmtTblArbitrator(&prCmdPwrLimit->cPwrLimitCCK,
+							   &g_rRlmPowerLimitConfiguration[i].aucPwrLimit[0],
 							   PWR_LIMIT_NUM);
 
 						DBGLOG(RLM, LOUD,
@@ -1588,8 +1617,8 @@ VOID rlmDomainBuildCmdByConfigTable(P_ADAPTER_T prAdapter, P_CMD_SET_COUNTRY_CHA
 					 * Cmd final setting --> ch1~14 = 20dBm, ch36 = 22dBm
 					 */
 					prCmdPwrLimit->ucCentralCh = g_rRlmPowerLimitConfiguration[i].ucCentralCh;
-					kalMemCopy(&prCmdPwrLimit->cPwrLimitCCK,
-						   &g_rRlmPowerLimitConfiguration[i].aucPwrLimit, PWR_LIMIT_NUM);
+					PwrLmtTblArbitrator(&prCmdPwrLimit->cPwrLimitCCK,
+						   &g_rRlmPowerLimitConfiguration[i].aucPwrLimit[0], PWR_LIMIT_NUM);
 					prCmd->ucNum++;
 
 					DBGLOG(RLM, LOUD,
@@ -1611,8 +1640,8 @@ VOID rlmDomainBuildCmdByConfigTable(P_ADAPTER_T prAdapter, P_CMD_SET_COUNTRY_CHA
 				 * Cmd final setting --> ch36 = 22dBm
 				 */
 				prCmdPwrLimit->ucCentralCh = g_rRlmPowerLimitConfiguration[i].ucCentralCh;
-				kalMemCopy(&prCmdPwrLimit->cPwrLimitCCK, &g_rRlmPowerLimitConfiguration[i].aucPwrLimit,
-					   PWR_LIMIT_NUM);
+				PwrLmtTblArbitrator(&prCmdPwrLimit->cPwrLimitCCK,
+						&g_rRlmPowerLimitConfiguration[i].aucPwrLimit[0], PWR_LIMIT_NUM);
 				prCmd->ucNum++;
 
 				DBGLOG(RLM, LOUD, "Domain: Default table power limit value are 63.\n");

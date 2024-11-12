@@ -508,7 +508,7 @@ WLAN_STATUS nicProcessIST(IN P_ADAPTER_T prAdapter)
 
 	ASSERT(prAdapter);
 
-	if (prAdapter->rAcpiState == ACPI_STATE_D3) {
+	if (prAdapter->rAcpiState == WLAN_ACPI_STATE_D3) {
 		DBGLOG(REQ, WARN,
 		       "Fail in set nicProcessIST! (Adapter not ready). ACPI=D%d, Radio=%d\n",
 			prAdapter->rAcpiState, prAdapter->fgIsRadioOff);
@@ -2754,11 +2754,11 @@ nicAddScanResult(IN P_ADAPTER_T prAdapter,
 
 			/* free IE buffer then zero */
 			nicFreeScanResultIE(prAdapter, i);
-			kalMemZero(&(prAdapter->rWlanInfo.arScanResult[i]), OFFSET_OF(PARAM_BSSID_EX_T, aucIEs));
+			kalMemZero(&(prAdapter->rWlanInfo.arScanResult[i]), OFFSET_OF(PARAM_BSSID_EX_T, pucIE));
 
 			/* then fill buffer */
 			prAdapter->rWlanInfo.arScanResult[i].u4Length =
-			    OFFSET_OF(PARAM_BSSID_EX_T, aucIEs) + u2IELength;
+			    OFFSET_OF(PARAM_BSSID_EX_T, pucIE) + u2IELength;
 			COPY_MAC_ADDR(prAdapter->rWlanInfo.arScanResult[i].arMacAddress, rMacAddr);
 			COPY_SSID(prAdapter->rWlanInfo.arScanResult[i].rSsid.aucSsid,
 				  prAdapter->rWlanInfo.arScanResult[i].rSsid.u4SsidLen,
@@ -2806,11 +2806,11 @@ nicAddScanResult(IN P_ADAPTER_T prAdapter,
 			i = prAdapter->rWlanInfo.u4ScanResultNum;
 
 			/* zero */
-			kalMemZero(&(prAdapter->rWlanInfo.arScanResult[i]), OFFSET_OF(PARAM_BSSID_EX_T, aucIEs));
+			kalMemZero(&(prAdapter->rWlanInfo.arScanResult[i]), OFFSET_OF(PARAM_BSSID_EX_T, pucIE));
 
 			/* then fill buffer */
 			prAdapter->rWlanInfo.arScanResult[i].u4Length =
-			    OFFSET_OF(PARAM_BSSID_EX_T, aucIEs) + u2IELength;
+			    OFFSET_OF(PARAM_BSSID_EX_T, pucIE) + u2IELength;
 			COPY_MAC_ADDR(prAdapter->rWlanInfo.arScanResult[i].arMacAddress, rMacAddr);
 			COPY_SSID(prAdapter->rWlanInfo.arScanResult[i].rSsid.aucSsid,
 				  prAdapter->rWlanInfo.arScanResult[i].rSsid.u4SsidLen,
@@ -2856,11 +2856,11 @@ nicAddScanResult(IN P_ADAPTER_T prAdapter,
 
 			/* free IE buffer then zero */
 			nicFreeScanResultIE(prAdapter, i);
-			kalMemZero(&(prAdapter->rWlanInfo.arScanResult[i]), OFFSET_OF(PARAM_BSSID_EX_T, aucIEs));
+			kalMemZero(&(prAdapter->rWlanInfo.arScanResult[i]), OFFSET_OF(PARAM_BSSID_EX_T, pucIE));
 
 			/* then fill buffer */
 			prAdapter->rWlanInfo.arScanResult[i].u4Length =
-			    OFFSET_OF(PARAM_BSSID_EX_T, aucIEs) + u2IELength;
+			    OFFSET_OF(PARAM_BSSID_EX_T, pucIE) + u2IELength;
 			COPY_MAC_ADDR(prAdapter->rWlanInfo.arScanResult[i].arMacAddress, rMacAddr);
 			COPY_SSID(prAdapter->rWlanInfo.arScanResult[i].rSsid.aucSsid,
 				  prAdapter->rWlanInfo.arScanResult[i].rSsid.u4SsidLen,

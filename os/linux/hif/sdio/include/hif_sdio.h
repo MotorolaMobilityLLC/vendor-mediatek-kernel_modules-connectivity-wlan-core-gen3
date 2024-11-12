@@ -53,12 +53,12 @@
 typedef struct _MTK_WCN_HIF_SDIO_FUNCINFO MTK_WCN_HIF_SDIO_FUNCINFO;
 
 /* Client context provided by hif_sdio driver for the following function call */
-typedef ULONG MTK_WCN_HIF_SDIO_CLTCTX;
+/*typedef UINT_32 MTK_WCN_HIF_SDIO_CLTCTX;*/
 
 /* Callback functions provided by client driver */
-typedef INT_32(*MTK_WCN_HIF_SDIO_PROBE)(MTK_WCN_HIF_SDIO_CLTCTX, const MTK_WCN_HIF_SDIO_FUNCINFO *prFuncInfo);
-typedef INT_32(*MTK_WCN_HIF_SDIO_REMOVE)(MTK_WCN_HIF_SDIO_CLTCTX);
-typedef INT_32(*MTK_WCN_HIF_SDIO_IRQ)(MTK_WCN_HIF_SDIO_CLTCTX);
+typedef INT_32(*MTK_WCN_HIF_SDIO_PROBE)(UINT32, const MTK_WCN_HIF_SDIO_FUNCINFO *prFuncInfo);
+typedef INT_32(*MTK_WCN_HIF_SDIO_REMOVE)(UINT32);
+typedef INT_32(*MTK_WCN_HIF_SDIO_IRQ)(UINT32);
 
 /* Function info provided by client driver */
 struct _MTK_WCN_HIF_SDIO_FUNCINFO {
@@ -184,25 +184,25 @@ extern INT_32 mtk_wcn_hif_sdio_client_reg(const MTK_WCN_HIF_SDIO_CLTINFO *pinfo)
 
 extern INT_32 mtk_wcn_hif_sdio_client_unreg(const MTK_WCN_HIF_SDIO_CLTINFO *pinfo);
 
-extern INT_32 mtk_wcn_hif_sdio_readb(MTK_WCN_HIF_SDIO_CLTCTX ctx, UINT_32 offset, PUINT_8 pvb);
+extern INT_32 mtk_wcn_hif_sdio_readb(UINT32 ctx, UINT_32 offset, PUINT_8 pvb);
 
-extern INT_32 mtk_wcn_hif_sdio_writeb(MTK_WCN_HIF_SDIO_CLTCTX ctx, UINT_32 offset, UINT_8 vb);
+extern INT_32 mtk_wcn_hif_sdio_writeb(UINT32 ctx, UINT_32 offset, UINT_8 vb);
 
-extern INT_32 mtk_wcn_hif_sdio_readl(MTK_WCN_HIF_SDIO_CLTCTX ctx, UINT_32 offset, PUINT_32 pvl);
+extern INT_32 mtk_wcn_hif_sdio_readl(UINT32 ctx, UINT_32 offset, PUINT_32 pvl);
 
-extern INT_32 mtk_wcn_hif_sdio_writel(MTK_WCN_HIF_SDIO_CLTCTX ctx, UINT_32 offset, UINT_32 vl);
+extern INT_32 mtk_wcn_hif_sdio_writel(UINT32 ctx, UINT_32 offset, UINT_32 vl);
 
-extern INT_32 mtk_wcn_hif_sdio_read_buf(MTK_WCN_HIF_SDIO_CLTCTX ctx, UINT_32 offset, PUINT_32 pbuf, UINT_32 len);
+extern INT_32 mtk_wcn_hif_sdio_read_buf(UINT32 ctx, UINT_32 offset, PUINT_32 pbuf, UINT_32 len);
 
-extern INT_32 mtk_wcn_hif_sdio_write_buf(MTK_WCN_HIF_SDIO_CLTCTX ctx, UINT_32 offset, PUINT_32 pbuf, UINT_32 len);
+extern INT_32 mtk_wcn_hif_sdio_write_buf(UINT32 ctx, UINT_32 offset, PUINT_32 pbuf, UINT_32 len);
 
-extern void mtk_wcn_hif_sdio_set_drvdata(MTK_WCN_HIF_SDIO_CLTCTX ctx, void *private_data_p);
+extern void mtk_wcn_hif_sdio_set_drvdata(UINT32 ctx, void *private_data_p);
 
-extern void *mtk_wcn_hif_sdio_get_drvdata(MTK_WCN_HIF_SDIO_CLTCTX ctx);
+extern void *mtk_wcn_hif_sdio_get_drvdata(UINT32 ctx);
 
-extern void mtk_wcn_hif_sdio_get_dev(MTK_WCN_HIF_SDIO_CLTCTX ctx, struct device **dev);
+extern void mtk_wcn_hif_sdio_get_dev(UINT32 ctx, struct device **dev);
 
-extern void mtk_wcn_hif_sdio_enable_irq(MTK_WCN_HIF_SDIO_CLTCTX ctx, MTK_WCN_BOOL enable);
+extern void mtk_wcn_hif_sdio_enable_irq(UINT32 ctx, MTK_WCN_BOOL enable);
 
 /*******************************************************************************
 *                              F U N C T I O N S

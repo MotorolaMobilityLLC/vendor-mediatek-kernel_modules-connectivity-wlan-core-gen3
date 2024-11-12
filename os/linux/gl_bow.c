@@ -290,7 +290,7 @@ static ssize_t bow_ampc_write(IN struct file *filp, OUT const char __user *buf, 
 {
 	UINT_8 i;
 
-	UINT_8 aucBuffer[MAX_BUFFER_SIZE];
+	UINT_8 aucBuffer[MAX_BUFFER_SIZE] = {0};
 	P_AMPC_COMMAND prCmd;
 	P_GLUE_INFO_T prGlueInfo;
 
@@ -353,10 +353,17 @@ static long bow_ampc_ioctl(IN struct file *filp, IN unsigned int cmd, IN OUT uns
 	if ((prGlueInfo->rBowInfo.fgIsRegistered == FALSE) || (prGlueInfo->ulFlag & GLUE_FLAG_HALT))
 		return -EFAULT;
 	/* permission check */
+#if KERNEL_VERSION(5, 15, 0) <= LINUX_VERSION_CODE
+	if (_IOC_DIR(cmd) & _IOC_READ)
+		err = !access_ok((void __user *)arg, _IOC_SIZE(cmd));
+	else if (_IOC_DIR(cmd) & _IOC_WRITE)
+		err = !access_ok((void __user *)arg, _IOC_SIZE(cmd));
+#else
 	if (_IOC_DIR(cmd) & _IOC_READ)
 		err = !access_ok(VERIFY_WRITE, (void __user *)arg, _IOC_SIZE(cmd));
 	else if (_IOC_DIR(cmd) & _IOC_WRITE)
 		err = !access_ok(VERIFY_READ, (void __user *)arg, _IOC_SIZE(cmd));
+#endif
 	if (err)
 		return -EFAULT;
 
@@ -1031,6 +1038,9 @@ BOOLEAN kalInitBowDevice(IN P_GLUE_INFO_T prGlueInfo, IN const char *prDevName)
 	P_GL_HIF_INFO_T prHif;
 	PARAM_MAC_ADDRESS rMacAddr;
 	P_NETDEV_PRIVATE_GLUE_INFO prNetDevPriv = (P_NETDEV_PRIVATE_GLUE_INFO) NULL;
+#if (KERNEL_VERSION(5, 16, 0) <= LINUX_VERSION_CODE)
+	u8 _addr[MAC_ADDR_LEN];
+#endif
 
 	ASSERT(prGlueInfo);
 	ASSERT(prGlueInfo->rBowInfo.fgIsRegistered == TRUE);
@@ -1058,7 +1068,12 @@ BOOLEAN kalInitBowDevice(IN P_GLUE_INFO_T prGlueInfo, IN const char *prDevName)
 		/* 1.2 fill hardware address */
 		COPY_MAC_ADDR(rMacAddr, prAdapter->rMyMacAddr);
 		rMacAddr[0] |= 0x2;	/* change to local administrated address */
+#if (KERNEL_VERSION(5, 16, 0) <= LINUX_VERSION_CODE)
+		ether_addr_copy(_addr, rMacAddr);
+		eth_hw_addr_set(prGlueInfo->prDevHandler, _addr);
+#else
 		ether_addr_copy(prGlueInfo->rBowInfo.prDevHandler->dev_addr, rMacAddr);
+#endif
 		ether_addr_copy(prGlueInfo->rBowInfo.prDevHandler->perm_addr,
 		       prGlueInfo->rBowInfo.prDevHandler->dev_addr);
 

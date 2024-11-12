@@ -88,6 +88,11 @@
 
 #endif
 
+#define MASK_MAC_FRAME_ASSOC_REQ                BIT(MAC_FRAME_ASSOC_REQ >> 4)
+#define MASK_MAC_FRAME_PROBE_REQ                BIT(MAC_FRAME_PROBE_REQ >> 4)
+#define MASK_MAC_FRAME_AUTH                     BIT(MAC_FRAME_AUTH >> 4)
+#define MASK_MAC_FRAME_ACTION                   BIT(MAC_FRAME_ACTION >> 4)
+
 #if CFG_SLT_SUPPORT
 #define PARAM_PACKET_FILTER_SUPPORTED   (PARAM_PACKET_FILTER_DIRECTED | \
 					 PARAM_PACKET_FILTER_MULTICAST | \
@@ -280,7 +285,7 @@ typedef enum _ENUM_PARAM_NETWORK_TYPE_T {
 
 typedef struct _PARAM_NETWORK_TYPE_LIST {
 	UINT_32 NumberOfItems;	/*!< At least 1 */
-	ENUM_PARAM_NETWORK_TYPE_T eNetworkType[1];
+	ENUM_PARAM_NETWORK_TYPE_T eNetworkType[];
 } PARAM_NETWORK_TYPE_LIST, *PPARAM_NETWORK_TYPE_LIST;
 
 typedef enum _ENUM_PARAM_PRIVACY_FILTER_T {
@@ -341,7 +346,7 @@ typedef struct _PARAM_AUTH_REQUEST_T {
 
 typedef struct _PARAM_AUTH_EVENT_T {
 	PARAM_STATUS_INDICATION_T rStatus;
-	PARAM_AUTH_REQUEST_T arRequest[1];
+	PARAM_AUTH_REQUEST_T arRequest[];
 } PARAM_AUTH_EVENT_T, *P_PARAM_AUTH_EVENT_T;
 
 /*! \brief Capabilities, privacy, rssi and IEs of each BSSID */
@@ -357,12 +362,12 @@ typedef struct _PARAM_BSSID_EX_T {
 	ENUM_PARAM_OP_MODE_T eOpMode;
 	PARAM_RATES_EX rSupportedRates;
 	UINT_32 u4IELength;
-	UINT_8 aucIEs[1];
+	UINT_8 *pucIE;
 } PARAM_BSSID_EX_T, *P_PARAM_BSSID_EX_T;
 
 typedef struct _PARAM_BSSID_LIST_EX {
 	UINT_32 u4NumberOfItems;	/*!< at least 1 */
-	PARAM_BSSID_EX_T arBssid[1];
+	PARAM_BSSID_EX_T arBssid[];
 } PARAM_BSSID_LIST_EX_T, *P_PARAM_BSSID_LIST_EX_T;
 
 typedef struct _PARAM_WEP_T {
@@ -501,7 +506,7 @@ typedef struct _PARAM_CAPABILITY_T {
 	UINT_32 u4Version;
 	UINT_32 u4NoOfPMKIDs;
 	UINT_32 u4NoOfAuthEncryptPairsSupported;
-	PARAM_AUTH_ENCRYPTION_T arAuthenticationEncryptionSupported[1];
+	PARAM_AUTH_ENCRYPTION_T arAuthenticationEncryptionSupported[];
 } PARAM_CAPABILITY_T, *P_PARAM_CAPABILITY_T;
 
 typedef UINT_8 PARAM_PMKID_VALUE[16];
@@ -978,7 +983,7 @@ typedef struct _BSSINFO_ARGUMENT_T {
 	UINT_8 Active;
 	UINT_8 WmmIdx;
 	UINT_32 u4BssInfoFeature;
-	UINT_8 aucBuffer[0];
+	UINT_8 aucBuffer[];
 } BSSINFO_ARGUMENT_T, *P_BSSINFO_ARGUMENT_T;
 
 typedef struct _PARAM_CUSTOM_PFMU_TAG_READ_STRUCT_T {
@@ -1216,10 +1221,10 @@ typedef struct _PARAM_CUSTOM_UAPSD_PARAM_STRUCT_T {
 	UINT_8 aucResv[2];
 } PARAM_CUSTOM_UAPSD_PARAM_STRUCT_T, *P_PARAM_CUSTOM_UAPSD_PARAM_STRUCT_T;
 
-typedef struct _PARAM_CUSTOM_P2P_SET_STRUCT_T {
+struct PARAM_CUSTOM_P2P_SET_STRUCT {
 	UINT_32 u4Enable;
 	UINT_32 u4Mode;
-} PARAM_CUSTOM_P2P_SET_STRUCT_T, *P_PARAM_CUSTOM_P2P_SET_STRUCT_T;
+};
 
 typedef enum _ENUM_CFG_SRC_TYPE_T {
 	CFG_SRC_TYPE_EEPROM,
@@ -1351,16 +1356,15 @@ typedef struct _PARAM_NETWORK_ADDRESS_IP {
 typedef struct _PARAM_NETWORK_ADDRESS {
 	UINT_16 u2AddressLength;	/* length in bytes of Address[] in this */
 	UINT_16 u2AddressType;	/* type of this address (PARAM_PROTOCOL_ID_XXX above) */
-	UINT_8 aucAddress[1];	/* actually AddressLength bytes long */
+	UINT_8 aucAddress[];	/* actually AddressLength bytes long */
 } PARAM_NETWORK_ADDRESS, *P_PARAM_NETWORK_ADDRESS;
 
 /* The following is used with OID_GEN_NETWORK_LAYER_ADDRESSES to set network layer addresses on an interface */
 
 typedef struct _PARAM_NETWORK_ADDRESS_LIST {
 	UINT_8 ucBssIdx;
-	UINT_32 u4AddressCount;	/* number of addresses following */
 	UINT_16 u2AddressType;	/* type of this address (NDIS_PROTOCOL_ID_XXX above) */
-	PARAM_NETWORK_ADDRESS arAddress[1];	/* actually AddressCount elements long */
+	UINT_32 u4AddressCount;	/* number of addresses following */
 } PARAM_NETWORK_ADDRESS_LIST, *P_PARAM_NETWORK_ADDRESS_LIST;
 
 #if CFG_SLT_SUPPORT
@@ -1980,9 +1984,11 @@ WLAN_STATUS
 wlanoidQueryMcrRead(IN P_ADAPTER_T prAdapter,
 		    IN PVOID pvQueryBuffer, IN UINT_32 u4QueryBufferLen, OUT PUINT_32 pu4QueryInfoLen);
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0))
 WLAN_STATUS
 wlanoidQueryMemDump(IN P_ADAPTER_T prAdapter,
 		    IN PVOID pvQueryBuffer, IN UINT_32 u4QueryBufferLen, OUT PUINT_32 pu4QueryInfoLen);
+#endif
 
 WLAN_STATUS
 wlanoidSetMcrWrite(IN P_ADAPTER_T prAdapter,
@@ -2248,7 +2254,9 @@ WLAN_STATUS
 wlanoidSetCountryCode(IN P_ADAPTER_T prAdapter,
 		      IN PVOID pvSetBuffer, IN UINT_32 u4SetBufferLen, OUT PUINT_32 pu4SetInfoLen);
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0))
 WLAN_STATUS wlanSendMemDumpCmd(IN P_ADAPTER_T prAdapter, IN PVOID pvQueryBuffer, IN UINT_32 u4QueryBufferLen);
+#endif
 
 #if CFG_SLT_SUPPORT
 

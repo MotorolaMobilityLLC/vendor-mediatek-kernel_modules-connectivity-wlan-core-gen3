@@ -572,7 +572,7 @@ typedef struct _WIFI_CMD_T {
 	UINT_8 ucSetQuery;
 	UINT_8 ucSeqNum;
 
-	UINT_8 aucBuffer[0];
+	UINT_8 aucBuffer[];
 } WIFI_CMD_T, *P_WIFI_CMD_T;
 
 /* for Command Packet (via HIF-TX) */
@@ -584,7 +584,7 @@ typedef struct _WIFI_EVENT_T {
 	UINT_8 ucSeqNum;
 	UINT_8 aucReserved[2];
 
-	UINT_8 aucBuffer[0];
+	UINT_8 aucBuffer[];
 } WIFI_EVENT_T, *P_WIFI_EVENT_T;
 
 /* CMD_ID_TEST_CTRL */
@@ -641,7 +641,7 @@ typedef struct _CMD_BUILD_CONNECTION {
 	UINT_32 u4FreqInKHz;
 
 	/* for faster connection */
-	UINT_8 aucScanResult[0];
+	UINT_8 aucScanResult[];
 } CMD_BUILD_CONNECTION, *P_CMD_BUILD_CONNECTION;
 
 /* CMD_ADD_REMOVE_KEY */
@@ -903,7 +903,7 @@ typedef struct _CMD_ACCESS_RX_STAT {
 typedef struct _EVENT_ACCESS_RX_STAT {
 	UINT_32 u4SeqNum;
 	UINT_32 u4TotalNum;
-	UINT_32 au4Buffer[1];
+	UINT_32 au4Buffer[];
 } EVENT_ACCESS_RX_STAT, *P_EVENT_ACCESS_RX_STAT;
 
 #if CFG_SUPPORT_TX_BF
@@ -928,7 +928,7 @@ typedef struct _CMD_DEV_INFO_UPDATE_T {
 	UINT_16 u2TotalElementNum;
 	UINT_8 ucAppendCmdTLV;
 	UINT_8 aucReserve[3];
-	UINT_8 aucBuffer[0];
+	UINT_8 aucBuffer[];
 	/* CMD_DEVINFO_ACTIVE_T rCmdDevInfoActive; */
 } CMD_DEV_INFO_UPDATE_T, *P_CMD_DEV_INFO_UPDATE_T;
 
@@ -939,7 +939,7 @@ typedef struct _CMD_BSS_INFO_UPDATE_T {
 	UINT_16 u2TotalElementNum;
 	UINT_32 u4Reserve;
 	/* CMD_BSSINFO_BASIC_T rCmdBssInfoBasic; */
-	UINT_8 aucBuffer[0];
+	UINT_8 aucBuffer[];
 } CMD_BSS_INFO_UPDATE_T, *P_CMD_BSS_INFO_UPDATE_T;
 
 /*  STA record command */
@@ -949,7 +949,7 @@ typedef struct _CMD_STAREC_UPDATE_T {
 	UINT_8 ucWlanIdx;
 	UINT_16 u2TotalElementNum;
 	UINT_32 u4Reserve;
-	UINT_8 aucBuffer[0];
+	UINT_8 aucBuffer[];
 } CMD_STAREC_UPDATE_T, *P_CMD_STAREC_UPDATE_T;
 
 typedef struct _EVENT_PFMU_TAG_READ_T {
@@ -1887,7 +1887,7 @@ typedef struct _EVENT_DEBUG_MSG_T {
 	UINT_32 u4Value;	/* memory addre or ... */
 	UINT_16 u2MsgSize;
 	UINT_8 aucReserved0[2];
-	UINT_8 aucMsg[1];
+	UINT_8 aucMsg[];
 } EVENT_DEBUG_MSG_T, *P_EVENT_DEBUG_MSG_T;
 
 typedef struct _CMD_EDGE_TXPWR_LIMIT_T {
@@ -2135,7 +2135,7 @@ typedef struct _CMD_NLO_REQ {
 	UINT_8 ucFlag;		/* BIT(0) Check cipher */
 	UINT_16 u2IELen;
 	struct NLO_NETWORK rNLONetwork;
-	UINT_8 aucIE[0];
+	UINT_8 aucIE[];
 } CMD_NLO_REQ, *P_CMD_NLO_REQ;
 
 typedef struct _CMD_NLO_CANCEL_T {
@@ -2456,9 +2456,11 @@ VOID nicCmdEventGetCalcInitMcs(IN P_ADAPTER_T prAdapter, IN P_CMD_INFO_T prCmdIn
 #endif /* CFG_SUPPORT_MU_MIMO */
 #endif /* CFG_SUPPORT_QA_TOOL */
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0))
 VOID nicEventQueryMemDump(IN P_ADAPTER_T prAdapter, IN PUINT_8 pucEventBuf);
 
 VOID nicCmdEventQueryMemDump(IN P_ADAPTER_T prAdapter, IN P_CMD_INFO_T prCmdInfo, IN PUINT_8 pucEventBuf);
+#endif
 
 VOID nicCmdEventQuerySwCtrlRead(IN P_ADAPTER_T prAdapter, IN P_CMD_INFO_T prCmdInfo, IN PUINT_8 pucEventBuf);
 

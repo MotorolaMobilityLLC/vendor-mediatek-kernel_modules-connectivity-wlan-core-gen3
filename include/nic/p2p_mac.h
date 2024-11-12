@@ -212,14 +212,14 @@ typedef struct _IE_P2P_T {
 	UINT_8 ucLength;	/* Length */
 	UINT_8 aucOui[3];	/* OUI */
 	UINT_8 ucOuiType;	/* OUI Type */
-	UINT_8 aucP2PAttributes[1];	/* P2P Attributes */
+	UINT_8 aucP2PAttributes[];	/* P2P Attributes */
 } __KAL_ATTRIB_PACKED__ IE_P2P_T, *P_IE_P2P_T;
 
 /* P2P 4.1.1 - General WSC Attribute */
 typedef struct _WSC_ATTRIBUTE_T {
 	UINT_16 u2Id;		/* Attribute ID */
 	UINT_16 u2Length;	/* Length */
-	UINT_8 aucBody[1];	/* Body field */
+	UINT_8 aucBody[];	/* Body field */
 } __KAL_ATTRIB_PACKED__ WSC_ATTRIBUTE_T, *P_WSC_ATTRIBUTE_T;
 
 /* P2P 4.1.2 - P2P Status Attribute */
@@ -256,7 +256,7 @@ typedef struct _P2P_PUBLIC_ACTION_FRAME_T {
 				 * Req/Rsp
 				 */
 	UINT_8 ucDialogToken;	/* Dialog Token. */
-	UINT_8 aucInfoElem[1];	/* P2P IE, WSC IE. */
+	UINT_8 aucInfoElem[];	/* P2P IE, WSC IE. */
 } __KAL_ATTRIB_PACKED__ P2P_PUBLIC_ACTION_FRAME_T, *P_P2P_PUBLIC_ACTION_FRAME_T;
 
 /* P2P 4.2.9.1 -  General Action Frame Format. */
@@ -274,7 +274,7 @@ typedef struct _P2P_ACTION_FRAME_T {
 	UINT_8 ucOuiType;	/* 0x09 */
 	UINT_8 ucOuiSubtype;	/*  */
 	UINT_8 ucDialogToken;
-	UINT_8 aucInfoElem[1];
+	UINT_8 aucInfoElem[];
 } __KAL_ATTRIB_PACKED__ P2P_ACTION_FRAME_T, *P_P2P_ACTION_FRAME_T;
 
 /* P2P C.1 GAS Public Action Initial Request Frame Format */
@@ -290,7 +290,7 @@ typedef struct _GAS_PUBLIC_ACTION_INITIAL_REQUEST_FRAME_T {
 	UINT_8 ucCategory;	/* Category, 0x04 */
 	UINT_8 ucAction;	/* Action Value, 0x09 */
 	UINT_8 ucDialogToken;	/* Dialog Token. */
-	UINT_8 aucInfoElem[1];	/* Advertisement IE. */
+	UINT_8 aucInfoElem[];	/* Advertisement IE. */
 } __KAL_ATTRIB_PACKED__ GAS_PUBLIC_ACTION_INITIAL_REQUEST_FRAME_T, *P_GAS_PUBLIC_ACTION_INITIAL_REQUEST_FRAME_T;
 
 /* P2P C.2 GAS Public Action Initial Response Frame Format */
@@ -308,7 +308,7 @@ typedef struct _GAS_PUBLIC_ACTION_INITIAL_RESPONSE_FRAME_T {
 	UINT_8 ucDialogToken;	/* Dialog Token. */
 	UINT_16 u2StatusCode;	/* Initial Response. */
 	UINT_16 u2ComebackDelay;	/* Initial Response. *//* In unit of TU. */
-	UINT_8 aucInfoElem[1];	/* Advertisement IE. */
+	UINT_8 aucInfoElem[];	/* Advertisement IE. */
 } __KAL_ATTRIB_PACKED__ GAS_PUBLIC_ACTION_INITIAL_RESPONSE_FRAME_T, *P_GAS_PUBLIC_ACTION_INITIAL_RESPONSE_FRAME_T;
 
 /* P2P C.3-1 GAS Public Action Comeback Request Frame Format */
@@ -342,21 +342,21 @@ typedef struct _GAS_PUBLIC_ACTION_COMEBACK_RESPONSE_FRAME_T {
 	UINT_16 u2StatusCode;	/* Comeback Response. */
 	UINT_8 ucFragmentID;	/*Comeback Response. */
 	UINT_16 u2ComebackDelay;	/* Comeback Response. */
-	UINT_8 aucInfoElem[1];	/* Advertisement IE. */
+	UINT_8 aucInfoElem[];	/* Advertisement IE. */
 } __KAL_ATTRIB_PACKED__ GAS_PUBLIC_ACTION_COMEBACK_RESPONSE_FRAME_T, *P_GAS_PUBLIC_ACTION_COMEBACK_RESPONSE_FRAME_T;
 
 typedef struct _P2P_SD_VENDER_SPECIFIC_CONTENT_T {
 	/* Service Discovery Vendor-specific Content. */
 	UINT_8 ucOuiSubtype;	/* 0x09 */
 	UINT_16 u2ServiceUpdateIndicator;
-	UINT_8 aucServiceTLV[1];
+	UINT_8 aucServiceTLV[];
 } __KAL_ATTRIB_PACKED__ P2P_SD_VENDER_SPECIFIC_CONTENT_T, *P_P2P_SD_VENDER_SPECIFIC_CONTENT_T;
 
 typedef struct _P2P_SERVICE_REQUEST_TLV_T {
 	UINT_16 u2Length;
 	UINT_8 ucServiceProtocolType;
 	UINT_8 ucServiceTransID;
-	UINT_8 aucQueryData[1];
+	UINT_8 aucQueryData[];
 } __KAL_ATTRIB_PACKED__ P2P_SERVICE_REQUEST_TLV_T, *P_P2P_SERVICE_REQUEST_TLV_T;
 
 typedef struct _P2P_SERVICE_RESPONSE_TLV_T {
@@ -364,14 +364,14 @@ typedef struct _P2P_SERVICE_RESPONSE_TLV_T {
 	UINT_8 ucServiceProtocolType;
 	UINT_8 ucServiceTransID;
 	UINT_8 ucStatusCode;
-	UINT_8 aucResponseData[1];
+	UINT_8 aucResponseData[];
 } __KAL_ATTRIB_PACKED__ P2P_SERVICE_RESPONSE_TLV_T, *P_P2P_SERVICE_RESPONSE_TLV_T;
 
 /* P2P 4.1.1 - General P2P Attribute */
 typedef struct _P2P_ATTRIBUTE_T {
 	UINT_8 ucId;		/* Attribute ID */
 	UINT_16 u2Length;	/* Length */
-	UINT_8 aucBody[1];	/* Body field */
+	UINT_8 aucBody[];	/* Body field */
 } __KAL_ATTRIB_PACKED__ P2P_ATTRIBUTE_T, ATTRIBUTE_HDR_T, *P_P2P_ATTRIBUTE_T, *P_ATTRIBUTE_HDR_T;
 
 /* P2P 4.1.14 - Notice of Absence Attribute */
@@ -380,7 +380,7 @@ typedef struct _P2P_ATTRI_NOA_T {
 	UINT_16 u2Length;	/* Length */
 	UINT_8 ucIndex;		/* Index */
 	UINT_8 ucCTWOppPSParam;	/* CTWindow and OppPS Parameters */
-	UINT_8 aucNoADesc[1];	/* NoA Descriptor */
+	UINT_8 aucNoADesc[];	/* NoA Descriptor */
 } __KAL_ATTRIB_PACKED__ P2P_ATTRI_NOA_T, *P_P2P_ATTRI_NOA_T;
 
 typedef struct _NOA_DESCRIPTOR_T {
@@ -392,7 +392,7 @@ typedef struct _NOA_DESCRIPTOR_T {
 typedef struct _CHANNEL_ENTRY_FIELD_T {
 	UINT_8 ucRegulatoryClass;	/* Regulatory Class */
 	UINT_8 ucNumberOfChannels;	/* Number Of Channels */
-	UINT_8 aucChannelList[1];	/* Channel List */
+	UINT_8 aucChannelList[];	/* Channel List */
 } __KAL_ATTRIB_PACKED__ CHANNEL_ENTRY_FIELD_T, *P_CHANNEL_ENTRY_FIELD_T;
 
 enum p2p_attr_id {

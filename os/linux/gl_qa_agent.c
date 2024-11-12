@@ -322,14 +322,14 @@ static INT_32 HQA_CloseAdapter(struct net_device *prNetDev,
 static INT_32 HQA_StartTx(struct net_device *prNetDev, IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 TxCount;
-	UINT_16 TxLength;
+	UINT_32 TxCount = 0;
+	UINT_16 TxLength = 0;
 
 	DBGLOG(RFTEST, INFO, " QA_AGENT HQA_StartTx\n");
 
-	memcpy((PUCHAR) & TxCount, HqaCmdFrame->Data + 4 * 0, 4);
+	memcpy((PUCHAR)&TxCount, HqaCmdFrame->Data + 4 * 0, 4);
 	TxCount = ntohl(TxCount);
-	memcpy((PUCHAR) & TxLength, HqaCmdFrame->Data + 4 * 1, 2);
+	memcpy((PUCHAR)&TxLength, HqaCmdFrame->Data + 4 * 1, 2);
 	TxLength = ntohs(TxLength);
 
 	DBGLOG(RFTEST, INFO, " QA_AGENT HQA_StartTx TxCount = %u, TxLength = %u\n", TxCount, TxLength);
@@ -858,7 +858,7 @@ static INT_32 HQA_SetChannel(struct net_device *prNetDev, IN union iwreq_data *p
 
 	DBGLOG(RFTEST, INFO, " QA_AGENT HQA_SetChannel\n");
 
-	memcpy((PUCHAR) & i4SetChan, HqaCmdFrame->Data, 4);
+	memcpy((PUCHAR)&i4SetChan, HqaCmdFrame->Data, 4);
 	i4SetChan = ntohl(i4SetChan);
 
 	DBGLOG(RFTEST, INFO, " QA_AGENT HQA_SetChannel Channel = %d\n", i4SetChan);
@@ -889,7 +889,7 @@ static INT_32 HQA_SetPreamble(struct net_device *prNetDev,
 	INT_32 i4Mode = 0;
 	INT_32 i4Ret = 0;
 
-	memcpy((PUCHAR) & i4Mode, HqaCmdFrame->Data, 4);
+	memcpy((PUCHAR)&i4Mode, HqaCmdFrame->Data, 4);
 	i4Mode = ntohl(i4Mode);
 
 	DBGLOG(RFTEST, INFO, " QA_AGENT HQA_SetPreamble Mode = %d\n", i4Mode);
@@ -963,12 +963,12 @@ static INT_32 HQA_SetNss(struct net_device *prNetDev, IN union iwreq_data *prIwR
 static INT_32 HQA_SetSystemBW(struct net_device *prNetDev,
 			      IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
-	UINT_32 i4BW;
+	UINT_32 i4BW = 0;
 	INT_32 i4Ret = 0;
 
 	DBGLOG(RFTEST, INFO, " QA_AGENT HQA_SetSystemBW\n");
 
-	memcpy((PUCHAR) & i4BW, HqaCmdFrame->Data, 4);
+	memcpy((PUCHAR)&i4BW, HqaCmdFrame->Data, 4);
 	i4BW = ntohl(i4BW);
 
 	DBGLOG(RFTEST, INFO, " QA_AGENT HQA_SetSystemBW BW = %d\n", i4BW);
@@ -996,9 +996,9 @@ static INT_32 HQA_SetPerPktBW(struct net_device *prNetDev,
 			      IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 u4Perpkt_bw;
+	UINT_32 u4Perpkt_bw = 0;
 
-	memcpy((PUCHAR) & u4Perpkt_bw, HqaCmdFrame->Data, 4);
+	memcpy((PUCHAR)&u4Perpkt_bw, HqaCmdFrame->Data, 4);
 	u4Perpkt_bw = ntohl(u4Perpkt_bw);
 
 	DBGLOG(RFTEST, INFO, " QA_AGENT HQA_SetPerPktBW u4Perpkt_bw = %u\n", u4Perpkt_bw);
@@ -1588,7 +1588,7 @@ static HQA_CMD_HANDLER HQA_CMD_SET2[] = {
 static INT_32 HQA_MacBbpRegRead(struct net_device *prNetDev,
 				IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
-	UINT_32 u4Offset, u4Value;
+	UINT_32 u4Offset = 0, u4Value = 0;
 	INT_32 i4Status;
 	UINT_32 u4BufLen = 0;
 	P_GLUE_INFO_T prGlueInfo = NULL;
@@ -1636,7 +1636,7 @@ static INT_32 HQA_MacBbpRegWrite(struct net_device *prNetDev,
 {
 
 /*	INT_32 i4Ret = 0; */
-	UINT_32 u4Offset, u4Value;
+	UINT_32 u4Offset = 0, u4Value = 0;
 	INT_32 i4Status = 0;
 	UINT_32 u4BufLen = 0;
 	P_GLUE_INFO_T prGlueInfo = NULL;
@@ -1676,8 +1676,8 @@ static INT_32 HQA_MacBbpRegWrite(struct net_device *prNetDev,
 static INT_32 HQA_MACBbpRegBulkRead(struct net_device *prNetDev,
 				    IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
-	UINT_32 u4Index, u4Offset, u4Value;
-	UINT_16 u2Len;
+	UINT_32 u4Index = 0, u4Offset = 0, u4Value = 0;
+	UINT_16 u2Len = 0;
 	INT_32 i4Status = 0;
 	UINT_32 u4BufLen = 0;
 	P_GLUE_INFO_T prGlueInfo = NULL;
@@ -1729,7 +1729,7 @@ static INT_32 HQA_MACBbpRegBulkRead(struct net_device *prNetDev,
 static INT_32 HQA_RfRegBulkRead(struct net_device *prNetDev,
 				IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
-	UINT_32 u4Index, u4WfSel, u4Offset, u4Length, u4Value;
+	UINT_32 u4Index = 0, u4WfSel = 0, u4Offset = 0, u4Length = 0, u4Value = 0;
 	INT_32 i4Status = 0;
 	UINT_32 u4BufLen = 0;
 	P_GLUE_INFO_T prGlueInfo = NULL;
@@ -1792,8 +1792,8 @@ static INT_32 HQA_RfRegBulkRead(struct net_device *prNetDev,
 static INT_32 HQA_RfRegBulkWrite(struct net_device *prNetDev,
 				 IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
-	UINT_32 u4WfSel, u4Offset, u4Length, u4Value;
-	INT_32 i4Status;
+	UINT_32 u4WfSel = 0, u4Offset = 0, u4Length = 0, u4Value = 0;
+	INT_32 i4Status = 0;
 	UINT_32 u4BufLen = 0;
 	P_GLUE_INFO_T prGlueInfo = NULL;
 	PARAM_CUSTOM_MCR_RW_STRUCT_T rMcrInfo;
@@ -1842,8 +1842,8 @@ static INT_32 HQA_RfRegBulkWrite(struct net_device *prNetDev,
 static INT_32 HQA_ReadEEPROM(struct net_device *prNetDev, IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 
-	UINT_16 Offset;
-	UINT_16 Len;
+	UINT_16 Offset = 0;
+	UINT_16 Len = 0;
 	WLAN_STATUS rStatus = WLAN_STATUS_SUCCESS;
 
 #if  (CFG_EEPROM_PAGE_ACCESS == 1)
@@ -1918,7 +1918,7 @@ static INT_32 HQA_WriteEEPROM(struct net_device *prNetDev,
 	UINT_16  u4WriteData = 0;
 	UINT_32 u4BufLen = 0;
 	UINT_8  u4Index = 0;
-	UINT_16 Offset;
+	UINT_16 Offset = 0;
 	WLAN_STATUS rStatus = WLAN_STATUS_SUCCESS;
 	P_GLUE_INFO_T prGlueInfo = NULL;
 	PARAM_CUSTOM_ACCESS_EFUSE_T rAccessEfuseInfoRead, rAccessEfuseInfoWrite;
@@ -2101,8 +2101,8 @@ static INT_32 HQA_WriteBulkEEPROM(struct net_device *prNetDev,
 				  IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_16 Offset;
-	UINT_16 Len;
+	UINT_16 Offset = 0;
+	UINT_16 Len = 0;
 
 #if  (CFG_EEPROM_PAGE_ACCESS == 1)
 	UINT_32 u4BufLen = 0;
@@ -2121,7 +2121,7 @@ static INT_32 HQA_WriteBulkEEPROM(struct net_device *prNetDev,
 	kalMemSet(&rAccessEfuseInfoRead, 0, sizeof(PARAM_CUSTOM_ACCESS_EFUSE_T));
 	kalMemSet(&rAccessEfuseInfoWrite, 0, sizeof(PARAM_CUSTOM_ACCESS_EFUSE_T));
 #else
-	UINT_16 ucTemp2;
+	UINT_16 ucTemp2 = 0;
 	UINT_16 i = 0;
 #endif
 
@@ -2431,7 +2431,7 @@ static INT_32 HQA_SetCfgOnOff(struct net_device *prNetDev,
 			      IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 Type, Enable, Band;
+	UINT_32 Type = 0, Enable = 0, Band = 0;
 	P_GLUE_INFO_T prGlueInfo = NULL;
 	WLAN_STATUS rStatus = WLAN_STATUS_SUCCESS;
 	PARAM_MTK_WIFI_TEST_STRUCT_T rRfATInfo;
@@ -3119,7 +3119,7 @@ static INT_32 HQA_SetSTBC(struct net_device *prNetDev, IN union iwreq_data *prIw
 static INT_32 HQA_SetShortGI(struct net_device *prNetDev, IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 u4ShortGi;
+	UINT_32 u4ShortGi = 0;
 
 	memcpy(&u4ShortGi, HqaCmdFrame->Data, 4);
 	u4ShortGi = ntohl(u4ShortGi);
@@ -3517,10 +3517,10 @@ static INT_32 HQA_eFuseLogicalWrite(struct net_device *prNetDev,
 static INT_32 HQA_TMRSetting(struct net_device *prNetDev, IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 u4Setting;
-	UINT_32 u4Version;
-	UINT_32 u4MPThres;
-	UINT_32 u4MPIter;
+	UINT_32 u4Setting = 0;
+	UINT_32 u4Version = 0;
+	UINT_32 u4MPThres = 0;
+	UINT_32 u4MPIter = 0;
 
 	memcpy(&u4Setting, HqaCmdFrame->Data + 4 * 0, 4);
 	u4Setting = ntohl(u4Setting);
@@ -3583,7 +3583,7 @@ static INT_32 HQA_WriteBufferDone(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 /*	UINT_16	u2InitAddr = 0x000; */
-	UINT_32 Value;
+	UINT_32 Value = 0;
 /* UINT_32 i = 0, j = 0;
  * UINT_32 u4BufLen = 0;
  */
@@ -4279,9 +4279,9 @@ static INT_32 HQA_SetBandMode(struct net_device *prNetDev,
 	UINT_32 u4Band_mode = 0;
 	UINT_32 u4Band_type = 0;
 
-	memcpy((PUCHAR) & u4Band_mode, HqaCmdFrame->Data + 4 * 0, 4);
+	memcpy((PUCHAR)&u4Band_mode, HqaCmdFrame->Data + 4 * 0, 4);
 	u4Band_mode = ntohl(u4Band_mode);
-	memcpy((PUCHAR) & u4Band_type, HqaCmdFrame->Data + 4 * 1, 4);
+	memcpy((PUCHAR)&u4Band_type, HqaCmdFrame->Data + 4 * 1, 4);
 	u4Band_type = ntohl(u4Band_type);
 
 	DBGLOG(RFTEST, INFO, " QA_AGENT HQA_SetBandMode u4Band_mode : %d\n", u4Band_mode);
@@ -4321,7 +4321,7 @@ static INT_32 HQA_GetBandMode(struct net_device *prNetDev,
 
 	prGlueInfo = *((P_GLUE_INFO_T *) netdev_priv(prNetDev));
 
-	memcpy((PUCHAR) & u4Band_idx, HqaCmdFrame->Data, 4);
+	memcpy((PUCHAR)&u4Band_idx, HqaCmdFrame->Data, 4);
 
 	DBGLOG(RFTEST, INFO, " QA_AGENT HQA_GetBandMode u4Band_idx : %d\n", u4Band_idx);
 
@@ -4636,7 +4636,7 @@ static INT_32 HQA_TxBfProfileTagInValid(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 invalid = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(invalid), GFP_KERNEL);
 	if (!prInBuf) {
@@ -4667,7 +4667,7 @@ static INT_32 HQA_TxBfProfileTagPfmuIdx(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 pfmuidx = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(pfmuidx), GFP_KERNEL);
 	if (!prInBuf) {
@@ -4698,7 +4698,7 @@ static INT_32 HQA_TxBfProfileTagBfType(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 bftype = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(bftype), GFP_KERNEL);
 	if (!prInBuf) {
@@ -4729,7 +4729,7 @@ static INT_32 HQA_TxBfProfileTagBw(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 tag_bw = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(tag_bw), GFP_KERNEL);
 	if (!prInBuf) {
@@ -4760,7 +4760,7 @@ static INT_32 HQA_TxBfProfileTagSuMu(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 su_mu = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(su_mu), GFP_KERNEL);
 	if (!prInBuf) {
@@ -4790,9 +4790,9 @@ static INT_32 HQA_TxBfProfileTagMemAlloc(struct net_device *prNetDev,
 					 IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 col_idx0, row_idx0, col_idx1, row_idx1;
-	UINT_32 col_idx2, row_idx2, col_idx3, row_idx3;
-	UINT_8 *prInBuf;
+	UINT_32 col_idx0 = 0, row_idx0 = 0, col_idx1 = 0, row_idx1 = 0;
+	UINT_32 col_idx2 = 0, row_idx2 = 0, col_idx3 = 0, row_idx3 = 0;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -4837,8 +4837,8 @@ static INT_32 HQA_TxBfProfileTagMatrix(struct net_device *prNetDev,
 				       IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 nrow, ncol, ngroup, LM, code_book, htc_exist;
-	UINT_8 *prInBuf;
+	UINT_32 nrow = 0, ncol = 0, ngroup = 0, LM = 0, code_book = 0, htc_exist = 0;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -4879,8 +4879,8 @@ static INT_32 HQA_TxBfProfileTagSnr(struct net_device *prNetDev,
 				    IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 snr_sts0, snr_sts1, snr_sts2, snr_sts3;
-	UINT_8 *prInBuf;
+	UINT_32 snr_sts0 = 0, snr_sts1 = 0, snr_sts2 = 0, snr_sts3 = 0;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -4917,7 +4917,7 @@ static INT_32 HQA_TxBfProfileTagSmtAnt(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 smt_ant = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(smt_ant), GFP_KERNEL);
 	if (!prInBuf) {
@@ -4948,7 +4948,7 @@ static INT_32 HQA_TxBfProfileTagSeIdx(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 se_idx = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(se_idx), GFP_KERNEL);
 	if (!prInBuf) {
@@ -4980,7 +4980,7 @@ static INT_32 HQA_TxBfProfileTagRmsdThrd(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 rmsd_thrd = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(rmsd_thrd), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5011,8 +5011,8 @@ static INT_32 HQA_TxBfProfileTagMcsThrd(struct net_device *prNetDev,
 					IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 mcs_lss0, mcs_sss0, mcs_lss1, mcs_sss1, mcs_lss2, mcs_sss2;
-	UINT_8 *prInBuf;
+	UINT_32 mcs_lss0 = 0, mcs_sss0 = 0, mcs_lss1 = 0, mcs_sss1 = 0, mcs_lss2 = 0, mcs_sss2 = 0;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5055,7 +5055,7 @@ static INT_32 HQA_TxBfProfileTagTimeOut(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 bf_tout = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(bf_tout), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5087,7 +5087,7 @@ static INT_32 HQA_TxBfProfileTagDesiredBw(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 desire_bw = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(desire_bw), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5119,7 +5119,7 @@ static INT_32 HQA_TxBfProfileTagDesiredNc(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 desire_nc = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(desire_nc), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5151,7 +5151,7 @@ static INT_32 HQA_TxBfProfileTagDesiredNr(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 desire_nr = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(desire_nr), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5183,7 +5183,7 @@ static INT_32 HQA_TxBfProfileTagWrite(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 idx = 0;	/* WLAN_IDX */
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(idx), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5215,7 +5215,7 @@ static INT_32 HQA_TxBfProfileTagRead(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 idx = 0, isBFer = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 	PFMU_PROFILE_TAG1 rPfmuTag1;
 	PFMU_PROFILE_TAG2 rPfmuTag2;
 
@@ -5262,9 +5262,9 @@ static INT_32 HQA_StaRecCmmUpdate(struct net_device *prNetDev,
 				  IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 wlan_idx, bss_idx, aid;
+	UINT_32 wlan_idx = 0, bss_idx = 0, aid = 0;
 	UINT_8 mac[MAC_ADDR_LEN];
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5305,11 +5305,11 @@ static INT_32 HQA_StaRecBfUpdate(struct net_device *prNetDev,
 				 IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 wlan_idx, bss_idx, PfmuId, su_mu, etxbf_cap, ndpa_rate, ndp_rate;
-	UINT_32 report_poll_rate, tx_mode, nc, nr, cbw, spe_idx, tot_mem_req;
-	UINT_32 mem_req_20m, mem_row0, mem_col0, mem_row1, mem_col1;
-	UINT_32 mem_row2, mem_col2, mem_row3, mem_col3;
-	UINT_8 *prInBuf;
+	UINT_32 wlan_idx = 0, bss_idx = 0, PfmuId = 0, su_mu = 0, etxbf_cap = 0, ndpa_rate = 0, ndp_rate = 0;
+	UINT_32 report_poll_rate = 0, tx_mode = 0, nc = 0, nr = 0, cbw = 0, spe_idx = 0, tot_mem_req = 0;
+	UINT_32 mem_req_20m = 0, mem_row0 = 0, mem_col0 = 0, mem_row1 = 0, mem_col1 = 0;
+	UINT_32 mem_row2 = 0, mem_col2 = 0, mem_row3 = 0, mem_col3 = 0;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5413,7 +5413,7 @@ static INT_32 HQA_BFProfileDataRead(struct net_device *prNetDev,
 	UINT_32 NumOfsub = 0;
 	UINT_32 offset = 0;
 	UINT_8 *SubIdx = NULL;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 	PFMU_DATA rPfmuData;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
@@ -5470,9 +5470,10 @@ static INT_32 HQA_BFProfileDataWrite(struct net_device *prNetDev,
 				     IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 pfmuid, subcarrier, phi11, psi21, phi21, psi31, phi31, psi41;
-	UINT_32 phi22, psi32, phi32, psi42, phi33, psi43, snr00, snr01, snr02, snr03;
-	UINT_8 *prInBuf;
+	UINT_32 pfmuid = 0, subcarrier = 0, phi11 = 0, psi21 = 0, phi21 = 0, psi31 = 0, phi31 = 0, psi41 = 0;
+	UINT_32 phi22 = 0, psi32 = 0, phi32 = 0, psi42 = 0, phi33 = 0, psi43 = 0;
+	UINT32 snr00 = 0, snr01 = 0, snr02 = 0, snr03 = 0;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5539,9 +5540,9 @@ static INT_32 HQA_BFProfileDataWrite(struct net_device *prNetDev,
 static INT_32 HQA_BFSounding(struct net_device *prNetDev, IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 su_mu, mu_num, snd_interval, wlan_id0;
-	UINT_32 wlan_id1, wlan_id2, wlan_id3, band_idx;
-	UINT_8 *prInBuf;
+	UINT_32 su_mu = 0, mu_num = 0, snd_interval = 0, wlan_id0 = 0;
+	UINT_32 wlan_id1 = 0, wlan_id2 = 0, wlan_id3 = 0, band_idx = 0;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5615,7 +5616,7 @@ static INT_32 HQA_TxBfTxApply(struct net_device *prNetDev,
 	UINT_32 iBF_enable = 0;
 	UINT_32 wlan_id = 0;
 	UINT_32 MuTx_enable = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5653,19 +5654,19 @@ static INT_32 HQA_ManualAssoc(struct net_device *prNetDev,
 			      IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 type;
-	UINT_32 wtbl_idx;
-	UINT_32 ownmac_idx;
-	UINT_32 phymode;
-	UINT_32 bw;
-	UINT_32 pfmuid;
-	UINT_32 marate_mode;
-	UINT_32 marate_mcs;
-	UINT_32 spe_idx;
-	UINT_32 aid;
+	UINT_32 type = 0;
+	UINT_32 wtbl_idx = 0;
+	UINT_32 ownmac_idx = 0;
+	UINT_32 phymode = 0;
+	UINT_32 bw = 0;
+	UINT_32 pfmuid = 0;
+	UINT_32 marate_mode = 0;
+	UINT_32 marate_mcs = 0;
+	UINT_32 spe_idx = 0;
+	UINT_32 aid = 0;
 	UINT_8 ucAddr1[MAC_ADDR_LEN];
 	UINT_32 nss = 1;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5754,7 +5755,7 @@ static INT_32 HQA_MUGetInitMCS(struct net_device *prNetDev,
 	UINT_32 u4User1InitMCS = 0;
 	UINT_32 u4User2InitMCS = 0;
 	UINT_32 u4User3InitMCS = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5795,20 +5796,20 @@ static INT_32 HQA_MUCalInitMCS(struct net_device *prNetDev,
 			       IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 u4Num_of_user;
-	UINT_32 u4Bandwidth;
-	UINT_32 u4Nss_of_user0;
-	UINT_32 u4Nss_of_user1;
-	UINT_32 u4Nss_of_user2;
-	UINT_32 u4Nss_of_user3;
-	UINT_32 u4Pf_mu_id_of_user0;
-	UINT_32 u4Pf_mu_id_of_user1;
-	UINT_32 u4Pf_mu_id_of_user2;
-	UINT_32 u4Pf_mu_id_of_user3;
-	UINT_32 u4Num_of_txer;	/* number of antenna */
-	UINT_32 u4Spe_index;
-	UINT_32 u4Group_index;
-	UINT_8 *prInBuf;
+	UINT_32 u4Num_of_user = 0;
+	UINT_32 u4Bandwidth = 0;
+	UINT_32 u4Nss_of_user0 = 0;
+	UINT_32 u4Nss_of_user1 = 0;
+	UINT_32 u4Nss_of_user2 = 0;
+	UINT_32 u4Nss_of_user3 = 0;
+	UINT_32 u4Pf_mu_id_of_user0 = 0;
+	UINT_32 u4Pf_mu_id_of_user1 = 0;
+	UINT_32 u4Pf_mu_id_of_user2 = 0;
+	UINT_32 u4Pf_mu_id_of_user3 = 0;
+	UINT_32 u4Num_of_txer = 0;	/* number of antenna */
+	UINT_32 u4Spe_index = 0;
+	UINT_32 u4Group_index = 0;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5865,20 +5866,20 @@ static INT_32 HQA_MUCalLQ(struct net_device *prNetDev, IN union iwreq_data *prIw
 {
 	INT_32 i4Ret = 0;
 	UINT_32 u4Type = 0;
-	UINT_32 u4Num_of_user;
-	UINT_32 u4Bandwidth;
-	UINT_32 u4Nss_of_user0;
-	UINT_32 u4Nss_of_user1;
-	UINT_32 u4Nss_of_user2;
-	UINT_32 u4Nss_of_user3;
-	UINT_32 u4Pf_mu_id_of_user0;
-	UINT_32 u4Pf_mu_id_of_user1;
-	UINT_32 u4Pf_mu_id_of_user2;
-	UINT_32 u4Pf_mu_id_of_user3;
-	UINT_32 u4Num_of_txer;	/* number of antenna */
-	UINT_32 u4Spe_index;
-	UINT_32 u4Group_index;
-	UINT_8 *prInBuf;
+	UINT_32 u4Num_of_user = 0;
+	UINT_32 u4Bandwidth = 0;
+	UINT_32 u4Nss_of_user0 = 0;
+	UINT_32 u4Nss_of_user1 = 0;
+	UINT_32 u4Nss_of_user2 = 0;
+	UINT_32 u4Nss_of_user3 = 0;
+	UINT_32 u4Pf_mu_id_of_user0 = 0;
+	UINT_32 u4Pf_mu_id_of_user1 = 0;
+	UINT_32 u4Pf_mu_id_of_user2 = 0;
+	UINT_32 u4Pf_mu_id_of_user3 = 0;
+	UINT_32 u4Num_of_txer = 0;	/* number of antenna */
+	UINT_32 u4Spe_index = 0;
+	UINT_32 u4Group_index = 0;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5936,15 +5937,16 @@ static INT_32 HQA_MUCalLQ(struct net_device *prNetDev, IN union iwreq_data *prIw
 static INT_32 HQA_MUGetLQ(struct net_device *prNetDev, IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 i;
+	UINT_32 i = 0;
 	UINT_8 u4LqReport[NUM_OF_USER * NUM_OF_MODUL] = {0};
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
 		DBGLOG(RFTEST, ERROR, "allocate memory failed\n");
 		return -1;
 	}
+	kalMemSet(prInBuf, 0, sizeof(uint8_t) * (HQA_BF_STR_SIZE));
 
 	DBGLOG(RFTEST, ERROR, "prInBuf = %s\n", prInBuf);
 
@@ -5966,7 +5968,7 @@ static INT_32 HQA_MUSetSNROffset(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 u4Offset = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -5998,7 +6000,7 @@ static INT_32 HQA_MUSetZeroNss(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 u4Zero_nss = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -6030,7 +6032,7 @@ static INT_32 HQA_MUSetSpeedUpLQ(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 u4SpeedUpLq = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -6062,17 +6064,24 @@ static INT_32 HQA_MUSetMUTable(struct net_device *prNetDev,
 			       IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_8 *prTable;
+	UINT_8 *prTable = NULL;
 	UINT_16 u2Len = 0;
 	UINT_32 u4SuMu = 0;
 
+	u2Len = ntohl(HqaCmdFrame->Length) - sizeof(u4SuMu);
+
 	prTable = kmalloc_array(u2Len, sizeof(UINT_8), GFP_KERNEL);
+
+	DBGLOG(RFTEST, INFO, "QA_AGENT HQA_MUSetMUTable\n");
 	if (!prTable) {
 		DBGLOG(RFTEST, ERROR, "allocate memory failed\n");
-		return -1;
+		return -EFAULT;
 	}
 
-	u2Len = ntohl(HqaCmdFrame->Length) - sizeof(u4SuMu);
+	if (4 + u2Len > sizeof(HqaCmdFrame->Data)) {
+		i4Ret = -EINVAL;
+		goto label_exit;
+	}
 
 	memcpy(&u4SuMu, HqaCmdFrame->Data + 4 * 0, 4);
 	u4SuMu = ntohl(u4SuMu);
@@ -6081,8 +6090,11 @@ static INT_32 HQA_MUSetMUTable(struct net_device *prNetDev,
 
 	i4Ret = Set_MUSetMUTable(prNetDev, prTable);
 
-	ResponseToQA(HqaCmdFrame, prIwReqData, 2, i4Ret);
+label_exit:
+	/* free memory */
 	kfree(prTable);
+
+	ResponseToQA(HqaCmdFrame, prIwReqData, 2, i4Ret);
 
 	return i4Ret;
 }
@@ -6090,13 +6102,13 @@ static INT_32 HQA_MUSetMUTable(struct net_device *prNetDev,
 static INT_32 HQA_MUSetGroup(struct net_device *prNetDev, IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 u4GroupIndex, u4NumOfUser, u4User0Ldpc, u4User1Ldpc, u4User2Ldpc, u4User3Ldpc;
-	UINT_32 u4ShortGI, u4Bw, u4User0Nss, u4User1Nss, u4User2Nss, u4User3Nss;
-	UINT_32 u4GroupId, u4User0UP, u4User1UP, u4User2UP, u4User3UP;
-	UINT_32 u4User0MuPfId, u4User1MuPfId, u4User2MuPfId, u4User3MuPfId;
-	UINT_32 u4User0InitMCS, u4User1InitMCS, u4User2InitMCS, u4User3InitMCS;
+	UINT_32 u4GroupIndex = 0, u4NumOfUser = 0, u4User0Ldpc = 0, u4User1Ldpc = 0, u4User2Ldpc = 0, u4User3Ldpc = 0;
+	UINT_32 u4ShortGI = 0, u4Bw = 0, u4User0Nss = 0, u4User1Nss = 0, u4User2Nss = 0, u4User3Nss = 0;
+	UINT_32 u4GroupId = 0, u4User0UP = 0, u4User1UP = 0, u4User2UP = 0, u4User3UP = 0;
+	UINT_32 u4User0MuPfId = 0, u4User1MuPfId = 0, u4User2MuPfId = 0, u4User3MuPfId = 0;
+	UINT_32 u4User0InitMCS = 0, u4User1InitMCS = 0, u4User2InitMCS = 0, u4User3InitMCS = 0;
 	UINT_8 ucAddr1[MAC_ADDR_LEN], ucAddr2[MAC_ADDR_LEN], ucAddr3[MAC_ADDR_LEN], ucAddr4[MAC_ADDR_LEN];
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -6192,7 +6204,7 @@ static INT_32 HQA_MUGetQD(struct net_device *prNetDev, IN union iwreq_data *prIw
 	UINT_32 u4User2InitMCS = 0;
 	UINT_32 u4User3InitMCS = 0;
 
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -6235,7 +6247,7 @@ static INT_32 HQA_MUSetEnable(struct net_device *prNetDev,
 {
 	INT_32 i4Ret = 0;
 	UINT_32 u4Enable = 0;
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -6268,7 +6280,7 @@ static INT_32 HQA_MUSetGID_UP(struct net_device *prNetDev,
 	INT_32 i4Ret = 0;
 	UINT_32 au4Gid[2];
 	UINT_32 au4Up[4];
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -6310,11 +6322,11 @@ static INT_32 HQA_MUTriggerTx(struct net_device *prNetDev,
 			      IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 u4BandIdx, u4IsRandomPattern;
-	UINT_32 u4MsduPayloadLength0, u4MsduPayloadLength1, u4MsduPayloadLength2, u4MsduPayloadLength3;
-	UINT_32 u4MuPacketCount, u4NumOfSTAs;
+	UINT_32 u4BandIdx = 0, u4IsRandomPattern = 0;
+	UINT_32 u4MsduPayloadLength0 = 0, u4MsduPayloadLength1 = 0, u4MsduPayloadLength2 = 0, u4MsduPayloadLength3 = 0;
+	UINT_32 u4MuPacketCount = 0, u4NumOfSTAs = 0;
 	UINT_8 ucAddr1[MAC_ADDR_LEN], ucAddr2[MAC_ADDR_LEN], ucAddr3[MAC_ADDR_LEN], ucAddr4[MAC_ADDR_LEN];
-	UINT_8 *prInBuf;
+	UINT_8 *prInBuf = NULL;
 
 	prInBuf = kmalloc(sizeof(UINT_8) * (HQA_BF_STR_SIZE), GFP_KERNEL);
 	if (!prInBuf) {
@@ -6410,34 +6422,34 @@ static INT_32 HQA_CapWiFiSpectrum(struct net_device *prNetDev,
 	UINT_32 u4BW = 0;
 /*	UINT_32 u4MacTriggerEvent = 0; */	/* Temp unused */
 /*	UINT_32 u4TriggerMac = 0; */	/* Temp unused */
-	UINT_32 u4WFNum;
-	UINT_32 u4IQ;
+	UINT_32 u4WFNum = 0;
+	UINT_32 u4IQ = 0;
 	UINT_32 u4TempLen = 0;
-	UINT_32 u4DataLen;
+	UINT_32 u4DataLen = 0;
 	INT_32 i = 0, i4Ret = 0;
-	INT_32 *prIQAry;
+	INT_32 *prIQAry = NULL;
 
 	prGlueInfo = *((P_GLUE_INFO_T *) netdev_priv(prNetDev));
 
-	memcpy((PUCHAR) & u4Control, HqaCmdFrame->Data + 4 * 0, 4);
+	memcpy((PUCHAR)&u4Control, HqaCmdFrame->Data + 4 * 0, 4);
 	u4Control = ntohl(u4Control);
-	memcpy((PUCHAR) & u4Trigger, HqaCmdFrame->Data + 4 * 1, 4);
+	memcpy((PUCHAR)&u4Trigger, HqaCmdFrame->Data + 4 * 1, 4);
 	u4Trigger = ntohl(u4Trigger);
 
 	DBGLOG(RFTEST, INFO, " QA_AGENT HQA_CapWiFiSpectrum u4Control = %d\n", u4Control);
 
 	if (u4Control == 1 && u4Trigger == 1) {
-		memcpy((PUCHAR) & u4RingCapEn, HqaCmdFrame->Data + 4 * 2, 4);
+		memcpy((PUCHAR)&u4RingCapEn, HqaCmdFrame->Data + 4 * 2, 4);
 		u4RingCapEn = ntohl(u4RingCapEn);
-		memcpy((PUCHAR) & u4TriggerEvent, HqaCmdFrame->Data + 4 * 3, 4);
+		memcpy((PUCHAR)&u4TriggerEvent, HqaCmdFrame->Data + 4 * 3, 4);
 		u4TriggerEvent = ntohl(u4TriggerEvent);
-		memcpy((PUCHAR) & u4CaptureNode, HqaCmdFrame->Data + 4 * 4, 4);
+		memcpy((PUCHAR)&u4CaptureNode, HqaCmdFrame->Data + 4 * 4, 4);
 		u4CaptureNode = ntohl(u4CaptureNode);
-		memcpy((PUCHAR) & u4CaptureLen, HqaCmdFrame->Data + 4 * 5, 4);
+		memcpy((PUCHAR)&u4CaptureLen, HqaCmdFrame->Data + 4 * 5, 4);
 		u4CaptureLen = ntohl(u4CaptureLen);
-		memcpy((PUCHAR) & u4CapStopCycle, HqaCmdFrame->Data + 4 * 6, 4);
+		memcpy((PUCHAR)&u4CapStopCycle, HqaCmdFrame->Data + 4 * 6, 4);
 		u4CapStopCycle = ntohl(u4CapStopCycle);
-		memcpy((PUCHAR) & u4BW, HqaCmdFrame->Data + 4 * 7, 4);
+		memcpy((PUCHAR)&u4BW, HqaCmdFrame->Data + 4 * 7, 4);
 		u4BW = ntohl(u4BW);
 
 		/* AT Command #1, Trigger always = 1 */
@@ -6446,8 +6458,8 @@ static INT_32 HQA_CapWiFiSpectrum(struct net_device *prNetDev,
 		DBGLOG(RFTEST, INFO, " QA_AGENT u4CaptureNode=%u, u4CaptureLen=%u, u4CapStopCycle=%u, u4BW=%u\n",
 			u4CaptureNode, u4CaptureLen, u4CapStopCycle, u4BW);
 
-		memset(&g_au4I0Data[0][0], 0, 408000);/* ming-chih add */
-		memset(&g_au4Q0Data[0][0], 0, 408000);/* ming-chih add */
+		memset(&g_au4I0Data, 0, sizeof(g_au4I0Data));/* ming-chih add */
+		memset(&g_au4Q0Data, 0, sizeof(g_au4Q0Data));/* ming-chih add */
 
 		/* iwpriv wlan205 set_test_cmd 75 0   (J mode Setting) */
 		rRfATInfo.u4FuncIndex = RF_AT_FUNCID_SET_J_MODE;
@@ -6654,9 +6666,9 @@ static INT_32 HQA_CapWiFiSpectrum(struct net_device *prNetDev,
 			ResponseToQA(HqaCmdFrame, prIwReqData, 2, i4Ret);
 		}
 	} else if (u4Control == 3) {
-		memcpy((PUCHAR) & u4WFNum, HqaCmdFrame->Data + 4 * 1, 4);
+		memcpy((PUCHAR)&u4WFNum, HqaCmdFrame->Data + 4 * 1, 4);
 		u4WFNum = ntohl(u4WFNum);
-		memcpy((PUCHAR) & u4IQ, HqaCmdFrame->Data + 4 * 2, 4);
+		memcpy((PUCHAR)&u4IQ, HqaCmdFrame->Data + 4 * 2, 4);
 		u4IQ = ntohl(u4IQ);
 
 		DBGLOG(RFTEST, INFO, " QA_AGENT HQA_CapWiFiSpectrum u4WFNum = %u, u4IQ = %u\n", u4WFNum, u4IQ);
@@ -7266,14 +7278,14 @@ static INT_32 HQA_iBFProfileRead(struct net_device *prNetDev,
 static INT_32 HQA_IRRSetADC(struct net_device *prNetDev, IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 u4WFIdx;
-	UINT_32 u4ChFreq;
-	UINT_32 u4BW;
-	UINT_32 u4Sx;
-	UINT_32 u4Band;
-	UINT_32 u4Ext_id;
-	UINT_32 u4RunType;
-	UINT_32 u4FType;
+	UINT_32 u4WFIdx = 0;
+	UINT_32 u4ChFreq = 0;
+	UINT_32 u4BW = 0;
+	UINT_32 u4Sx = 0;
+	UINT_32 u4Band = 0;
+	UINT_32 u4Ext_id = 0;
+	UINT_32 u4RunType = 0;
+	UINT_32 u4FType = 0;
 
 	memcpy(&u4Ext_id, HqaCmdFrame->Data + 4 * 0, 4);
 	u4Ext_id = ntohl(u4Ext_id);
@@ -7316,12 +7328,12 @@ static INT_32 HQA_IRRSetRxGain(struct net_device *prNetDev,
 			       IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 u4PgaLpfg;
-	UINT_32 u4Lna;
-	UINT_32 u4Band;
-	UINT_32 u4WF_inx;
-	UINT_32 u4Rfdgc;
-	UINT_32 u4Ext_id;
+	UINT_32 u4PgaLpfg = 0;
+	UINT_32 u4Lna = 0;
+	UINT_32 u4Band = 0;
+	UINT_32 u4WF_inx = 0;
+	UINT_32 u4Rfdgc = 0;
+	UINT_32 u4Ext_id = 0;
 
 	memcpy(&u4Ext_id, HqaCmdFrame->Data + 4 * 0, 4);
 	u4Ext_id = ntohl(u4Ext_id);
@@ -7360,11 +7372,11 @@ static INT_32 HQA_IRRSetRxGain(struct net_device *prNetDev,
 static INT_32 HQA_IRRSetTTG(struct net_device *prNetDev, IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 u4Ext_id;
-	UINT_32 u4TTGPwrIdx;
-	UINT_32 u4ChFreq;
-	UINT_32 u4FIToneFreq;
-	UINT_32 u4Band;
+	UINT_32 u4Ext_id = 0;
+	UINT_32 u4TTGPwrIdx = 0;
+	UINT_32 u4ChFreq = 0;
+	UINT_32 u4FIToneFreq = 0;
+	UINT_32 u4Band = 0;
 
 	memcpy(&u4Ext_id, HqaCmdFrame->Data + 4 * 0, 4);
 	u4Ext_id = ntohl(u4Ext_id);
@@ -7400,9 +7412,9 @@ static INT_32 HQA_IRRSetTrunOnTTG(struct net_device *prNetDev,
 				  IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	UINT_32 u4Ext_id;
-	UINT_32 u4TTGOnOff;
-	UINT_32 u4Band;
+	UINT_32 u4Ext_id = 0;
+	UINT_32 u4TTGOnOff = 0;
+	UINT_32 u4Band = 0;
 	UINT_32 u4WF_inx = 0;
 
 	memcpy(&u4Ext_id, HqaCmdFrame->Data + 4 * 0, 4);
@@ -7483,17 +7495,29 @@ static HQA_CMD_HANDLER hqa_ext_cmd_set[] = {
 static INT_32 hqa_ext_cmds(struct net_device *prNetDev, IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Ret = 0;
-	INT_32 i4Idx = 0;
+	UINT32 u4Idx = 0;
 
-	memmove((PUCHAR) & i4Idx, (PUCHAR) & HqaCmdFrame->Data, 4);
-	i4Idx = ntohl(i4Idx);
+	memmove((PUCHAR)&u4Idx, (PUCHAR)&HqaCmdFrame->Data, 4);
+	u4Idx = ntohl(u4Idx);
 
-	DBGLOG(RFTEST, INFO, " QA_AGENT hqa_ext_cmds index : %d\n", i4Idx);
+	DBGLOG(RFTEST, INFO, " QA_AGENT hqa_ext_cmds index : %d\n", u4Idx);
 
-	if (hqa_ext_cmd_set[i4Idx] != NULL)
-		i4Ret = (*hqa_ext_cmd_set[i4Idx]) (prNetDev, prIwReqData, HqaCmdFrame);
-	else
-		DBGLOG(RFTEST, INFO, " QA_AGENT hqa_ext_cmds cmd idx %d is not supported\n", i4Idx);
+	if (u4Idx < (sizeof(hqa_ext_cmd_set) / sizeof(HQA_CMD_HANDLER))) {
+		if (hqa_ext_cmd_set[u4Idx] != NULL) {
+			/* valid command */
+			i4Ret = (*hqa_ext_cmd_set[u4Idx])(prNetDev,
+				prIwReqData, HqaCmdFrame);
+		} else {
+			/* invalid command */
+			DBGLOG(RFTEST, INFO,
+				"QA_AGENT hqa_ext_cmds cmd idx is NULL: %d\n",
+				u4Idx);
+		}
+	} else {
+		/* invalid command */
+		DBGLOG(RFTEST, INFO,
+		"QA_AGENT hqa_ext_cmds cmd idx is not supported: %d\n", u4Idx);
+	}
 
 	return i4Ret;
 }
@@ -7585,7 +7609,7 @@ static HQA_CMD_TABLE HQA_CMD_TABLES[] = {
 int HQA_CMDHandler(struct net_device *prNetDev, IN union iwreq_data *prIwReqData, HQA_CMD_FRAME *HqaCmdFrame)
 {
 	INT_32 i4Status = 0;
-	UINT_32 u4CmdId;
+	UINT_32 u4CmdId = 0;
 	UINT_32 u4TableIndex = 0;
 
 	u4CmdId = ntohs(HqaCmdFrame->Id);
@@ -7627,7 +7651,7 @@ int priv_qa_agent(IN struct net_device *prNetDev,
 {
 	INT_32 i4Status = 0;
 	HQA_CMD_FRAME *HqaCmdFrame;
-	UINT_32 u4ATEMagicNum, u4ATEId, u4ATEData;
+	UINT_32 u4ATEMagicNum = 0, u4ATEId = 0, u4ATEData = 0;
 
 	HqaCmdFrame = kmalloc(sizeof(*HqaCmdFrame), GFP_KERNEL);
 
@@ -7645,7 +7669,7 @@ int priv_qa_agent(IN struct net_device *prNetDev,
 
 	u4ATEMagicNum = ntohl(HqaCmdFrame->MagicNo);
 	u4ATEId = ntohs(HqaCmdFrame->Id);
-	memcpy((PUCHAR) & u4ATEData, HqaCmdFrame->Data, 4);
+	memcpy((PUCHAR)&u4ATEData, HqaCmdFrame->Data, 4);
 	u4ATEData = ntohl(u4ATEData);
 
 	switch (u4ATEMagicNum) {

@@ -984,7 +984,11 @@ VOID kalScanDone(IN P_GLUE_INFO_T prGlueInfo, IN ENUM_KAL_NETWORK_TYPE_INDEX_T e
 
 UINT_32 kalRandomNumber(VOID);
 
+#if KERNEL_VERSION(4, 15, 0) <= LINUX_VERSION_CODE
+VOID kalTimeoutHandler(struct timer_list *timer);
+#else
 VOID kalTimeoutHandler(unsigned long arg);
+#endif
 
 VOID kalSetEvent(P_GLUE_INFO_T pr);
 
@@ -1054,6 +1058,7 @@ UINT_32 kalGetMfpSetting(IN P_GLUE_INFO_T prGlueInfo);
 UINT_8 kalGetRsnIeMfpCap(IN P_GLUE_INFO_T prGlueInfo);
 #endif
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0))
 UINT_32 kalWriteToFile(const PUINT_8 pucPath, BOOLEAN fgDoAppend, PUINT_8 pucData, UINT_32 u4Size);
 
 UINT_32 kalCheckPath(const PUINT_8 pucPath);
@@ -1061,6 +1066,7 @@ UINT_32 kalCheckPath(const PUINT_8 pucPath);
 UINT_32 kalTrunkPath(const PUINT_8 pucPath);
 
 INT_32 kalReadToFile(const PUINT_8 pucPath, PUINT_8 pucData, UINT_32 u4Size, PUINT_32 pu4ReadSize);
+#endif
 
 INT_32 kalRequestFirmware(const PUINT_8 pucPath, PUINT_8 pucData, UINT_32 u4Size,
 		PUINT_32 pu4ReadSize, struct device *dev);
@@ -1095,11 +1101,13 @@ PVOID kalGetStats(IN struct net_device *prDev);
 VOID kalResetPacket(IN P_GLUE_INFO_T prGlueInfo, IN P_NATIVE_PACKET prPacket);
 
 #if CFG_SUPPORT_QA_TOOL
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0))
 struct file *kalFileOpen(const char *path, int flags, int rights);
 
 VOID kalFileClose(struct file *file);
 
 UINT_32 kalFileRead(struct file *file, unsigned long long offset, unsigned char *data, unsigned int size);
+#endif
 #endif
 
 #if CFG_SUPPORT_SDIO_READ_WRITE_PATTERN
@@ -1185,4 +1193,16 @@ VOID kalMayChangeVcore(VOID);
 int kalExternalAuthRequest(IN struct _ADAPTER_T *prAdapter, IN uint8_t uBssIndex);
 
 void kalDumpHifCR(P_GLUE_INFO_T prGlueInfo);
+
+#ifndef __has_attribute
+#define __has_attribute(x) 0
+#endif
+
+/* clone 'fallthrough' in include/linux/compiler_attributes.h */
+#if __has_attribute(__fallthrough__)
+#define kal_fallthrough __attribute__((__fallthrough__))
+#else
+#define kal_fallthrough do { } while (0)	/* fallthrough */
+#endif
+
 #endif /* _GL_KAL_H */

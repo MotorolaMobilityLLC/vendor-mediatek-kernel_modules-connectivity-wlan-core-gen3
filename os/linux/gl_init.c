@@ -318,7 +318,11 @@ static struct cfg80211_ops mtk_wlan_ops = {
 	.cancel_remain_on_channel = mtk_cfg80211_cancel_remain_on_channel,
 	.mgmt_tx = mtk_cfg80211_mgmt_tx,
 	/* .mgmt_tx_cancel_wait        = mtk_cfg80211_mgmt_tx_cancel_wait, */
+#if (KERNEL_VERSION(5, 8, 0) > CFG80211_VERSION_CODE)
 	.mgmt_frame_register = mtk_cfg80211_mgmt_frame_register,
+#else
+	.update_mgmt_frame_registrations = mtk_cfg80211_mgmt_frame_update,
+#endif
 #ifdef CONFIG_NL80211_TESTMODE
 	.testmode_cmd = mtk_cfg80211_testmode_cmd,
 #endif
@@ -343,6 +347,13 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
 		.doit = mtk_cfg80211_vendor_get_channel_list
+#if KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+		,
+		.policy = nla_parse_wifi_attribute,
+		.maxattr = WIFI_ATTRIBUTE_MAX
+#else
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
+#endif
 	},
 	{
 		{
@@ -351,6 +362,13 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
 		.doit = mtk_cfg80211_vendor_set_country_code
+#if KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+		,
+		.policy = nla_parse_wifi_attribute,
+		.maxattr = WIFI_ATTRIBUTE_MAX
+#else
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
+#endif
 	},
 	/* Roaming */
 	{
@@ -359,7 +377,8 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 			.subcmd = WIFI_SUBCMD_GET_ROAMING_CAPABILITIES
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
-		.doit = mtk_cfg80211_vendor_get_roaming_capabilities
+		.doit = mtk_cfg80211_vendor_get_roaming_capabilities,
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
 	},
 	{
 		{
@@ -368,6 +387,13 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
 		.doit = mtk_cfg80211_vendor_config_roaming
+#if KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+		,
+		.policy = nla_parse_wifi_attribute,
+		.maxattr = WIFI_ATTRIBUTE_MAX
+#else
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
+#endif
 	},
 	{
 		{
@@ -376,6 +402,13 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
 		.doit = mtk_cfg80211_vendor_enable_roaming
+#if KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+		,
+		.policy = nla_parse_wifi_attribute,
+		.maxattr = WIFI_ATTRIBUTE_MAX
+#else
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
+#endif
 	},
 	/* GSCAN */
 #if CFG_SUPPORT_GSCN
@@ -385,7 +418,8 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 			.subcmd = GSCAN_SUBCMD_GET_CAPABILITIES
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
-		.doit = mtk_cfg80211_vendor_get_gscan_capabilities
+		.doit = mtk_cfg80211_vendor_get_gscan_capabilities,
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
 	},
 	{
 		{
@@ -393,7 +427,8 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 			.subcmd = GSCAN_SUBCMD_SET_CONFIG
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
-		.doit = mtk_cfg80211_vendor_set_config
+		.doit = mtk_cfg80211_vendor_set_config,
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
 	},
 	{
 		{
@@ -401,7 +436,8 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 			.subcmd = GSCAN_SUBCMD_SET_SCAN_CONFIG
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
-		.doit = mtk_cfg80211_vendor_set_scan_config
+		.doit = mtk_cfg80211_vendor_set_scan_config,
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
 	},
 	{
 		{
@@ -409,7 +445,8 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 			.subcmd = GSCAN_SUBCMD_ENABLE_GSCAN
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
-		.doit = mtk_cfg80211_vendor_enable_scan
+		.doit = mtk_cfg80211_vendor_enable_scan,
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
 	},
 	{
 		{
@@ -417,7 +454,8 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 			.subcmd = GSCAN_SUBCMD_ENABLE_FULL_SCAN_RESULTS
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
-		.doit = mtk_cfg80211_vendor_enable_full_scan_results
+		.doit = mtk_cfg80211_vendor_enable_full_scan_results,
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
 	},
 	{
 		{
@@ -425,7 +463,8 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 			.subcmd = GSCAN_SUBCMD_GET_SCAN_RESULTS
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
-		.doit = mtk_cfg80211_vendor_get_gscan_result
+		.doit = mtk_cfg80211_vendor_get_gscan_result,
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
 	},
 	{
 		{
@@ -433,7 +472,8 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 			.subcmd = GSCAN_SUBCMD_SET_SIGNIFICANT_CHANGE_CONFIG
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
-		.doit = mtk_cfg80211_vendor_set_significant_change
+		.doit = mtk_cfg80211_vendor_set_significant_change,
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
 	},
 	{
 		{
@@ -441,7 +481,8 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 			.subcmd = GSCAN_SUBCMD_SET_HOTLIST
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
-		.doit = mtk_cfg80211_vendor_set_hotlist
+		.doit = mtk_cfg80211_vendor_set_hotlist.
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
 	},
 #endif
 	/* RTT */
@@ -451,7 +492,8 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 			.subcmd = RTT_SUBCMD_GETCAPABILITY
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
-		.doit = mtk_cfg80211_vendor_get_rtt_capabilities
+		.doit = mtk_cfg80211_vendor_get_rtt_capabilities,
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
 	},
 	/* Link Layer Statistics */
 	{
@@ -460,7 +502,8 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 			.subcmd = LSTATS_SUBCMD_GET_INFO
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
-		.doit = mtk_cfg80211_vendor_llstats_get_info
+		.doit = mtk_cfg80211_vendor_llstats_get_info,
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
 	},
 	/* RSSI Monitoring */
 	{
@@ -470,6 +513,13 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
 		.doit = mtk_cfg80211_vendor_set_rssi_monitoring
+#if KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+		,
+		.policy = nla_parse_wifi_rssi_monitor,
+		.maxattr = WIFI_ATTRIBUTE_RSSI_MONITOR_ATTRIBUTE_MAX
+#else
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
+#endif
 	},
 	/* Packet Keep Alive */
 	{
@@ -479,6 +529,13 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
 		.doit = mtk_cfg80211_vendor_packet_keep_alive_start
+#if KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+		,
+		.policy = nla_parse_offloading_policy,
+		.maxattr = MKEEP_ALIVE_ATTRIBUTE_PERIOD_MSEC
+#else
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
+#endif
 	},
 	{
 		{
@@ -487,6 +544,13 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
 		.doit = mtk_cfg80211_vendor_packet_keep_alive_stop
+#if KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+		,
+		.policy = nla_parse_offloading_policy,
+		.maxattr = MKEEP_ALIVE_ATTRIBUTE_PERIOD_MSEC
+#else
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
+#endif
 	},
 	{
 		{
@@ -496,6 +560,13 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV
 			| WIPHY_VENDOR_CMD_NEED_NETDEV,
 		.doit = mtk_cfg80211_vendor_set_scan_mac_oui
+#if KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+		,
+		.policy = nla_parse_wifi_attribute,
+		.maxattr = WIFI_ATTRIBUTE_MAX
+#else
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
+#endif
 	},
 	{
 		{
@@ -503,7 +574,8 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 			.subcmd = QCA_NL80211_VENDOR_SUBCMD_ROAMING
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
-		.doit = mtk_cfg80211_vendor_set_roaming_policy
+		.doit = mtk_cfg80211_vendor_set_roaming_policy,
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
 	},
 	/* Get Supported Feature Set */
 	{
@@ -513,7 +585,8 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV |
 				WIPHY_VENDOR_CMD_NEED_NETDEV,
-		.doit = mtk_cfg80211_vendor_get_supported_feature_set
+		.doit = mtk_cfg80211_vendor_get_supported_feature_set,
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
 	},
 	/* Get Driver Version or Firmware Version */
 	{
@@ -524,6 +597,13 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV |
 				WIPHY_VENDOR_CMD_NEED_NETDEV,
 		.doit = mtk_cfg80211_vendor_get_version
+#if KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+		,
+		.policy = nla_get_version_policy,
+		.maxattr = LOGGER_ATTRIBUTE_MAX
+#else
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
+#endif
 	},
 	/* Set Tx Power Scenario */
 	{
@@ -534,6 +614,13 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV |
 				WIPHY_VENDOR_CMD_NEED_NETDEV,
 		.doit = mtk_cfg80211_vendor_set_tx_power_scenario
+#if KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+		,
+		.policy = nla_parse_wifi_attribute,
+		.maxattr = WIFI_ATTRIBUTE_MAX
+#else
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
+#endif
 	},
 	/* Get Driver Memory Dump */
 	{
@@ -543,7 +630,8 @@ static const struct wiphy_vendor_command mtk_wlan_vendor_ops[] = {
 		},
 		.flags = WIPHY_VENDOR_CMD_NEED_WDEV |
 				WIPHY_VENDOR_CMD_NEED_NETDEV,
-		.doit = mtk_cfg80211_vendor_driver_memory_dump
+		.doit = mtk_cfg80211_vendor_driver_memory_dump,
+		VENDOR_OPS_SET_POLICY(VENDOR_CMD_RAW_DATA)
 	}
 
 };
@@ -688,8 +776,15 @@ unsigned int _cfg80211_classify8021d(struct sk_buff *skb)
 }
 #endif
 
-UINT_16 wlanSelectQueue(struct net_device *dev, struct sk_buff *skb,
-			void *accel_priv, select_queue_fallback_t fallback)
+#if KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+UINT_16 wlanSelectQueue(struct net_device *dev,
+		    struct sk_buff *skb,
+		    struct net_device *sb_dev)
+#else
+UINT_16 wlanSelectQueue(struct net_device *dev,
+		    struct sk_buff *skb,
+		    void *accel_priv, select_queue_fallback_t fallback)
+#endif
 {
 	UINT_16 au16Wlan1dToQueueIdx[8] = { 1, 0, 0, 1, 2, 2, 3, 3 };
 
@@ -698,6 +793,7 @@ UINT_16 wlanSelectQueue(struct net_device *dev, struct sk_buff *skb,
 
 	return au16Wlan1dToQueueIdx[skb->priority];
 }
+
 /*----------------------------------------------------------------------------*/
 /*!
  * \brief A method of struct net_device, to set the randomized mac address
@@ -716,6 +812,9 @@ static int wlanSetMacAddress(struct net_device *ndev, void *addr)
 	P_ADAPTER_T prAdapter = NULL;
 	P_GLUE_INFO_T prGlueInfo = NULL;
 	struct sockaddr *sa = NULL;
+#if (KERNEL_VERSION(5, 16, 0) <= LINUX_VERSION_CODE)
+	u8 _addr[MAC_ADDR_LEN];
+#endif
 
 	/**********************************************************************
 	 * Check if kernel passes valid data to us                            *
@@ -739,7 +838,12 @@ static int wlanSetMacAddress(struct net_device *ndev, void *addr)
 	prAdapter = prGlueInfo->prAdapter;
 
 	COPY_MAC_ADDR(prAdapter->prAisBssInfo->aucOwnMacAddr, sa->sa_data);
+#if (KERNEL_VERSION(5, 16, 0) <= LINUX_VERSION_CODE)
+	ether_addr_copy(_addr, sa->sa_data);
+	eth_hw_addr_set(prGlueInfo->prDevHandler, _addr);
+#else
 	COPY_MAC_ADDR(prGlueInfo->prDevHandler->dev_addr, sa->sa_data);
+#endif
 	DBGLOG(INIT, INFO, "Set connect random mac addr to " MACSTR ".\n",
 	       MAC2STR(prAdapter->prAisBssInfo->aucOwnMacAddr));
 
@@ -1170,7 +1274,11 @@ VOID wlanSchedScanStoppedWorkQueue(struct work_struct *work)
 * \retval NETDEV_TX_BUSY - on failure, packet will be discarded by upper layer.
 */
 /*----------------------------------------------------------------------------*/
+#if KERNEL_VERSION(5, 0, 0) <= LINUX_VERSION_CODE
+netdev_tx_t wlanHardStartXmit(struct sk_buff *prSkb, struct net_device *prDev)
+#else
 int wlanHardStartXmit(struct sk_buff *prSkb, struct net_device *prDev)
+#endif
 {
 	P_NETDEV_PRIVATE_GLUE_INFO prNetDevPrivate = (P_NETDEV_PRIVATE_GLUE_INFO) NULL;
 	P_GLUE_INFO_T prGlueInfo = *((P_GLUE_INFO_T *) netdev_priv(prDev));
@@ -1691,11 +1799,13 @@ static const struct net_device_ops wlan_netdev_ops = {
 	.ndo_set_mac_address = wlanSetMacAddress,
 };
 
-static UINT_8 wlanNvramBufHandler(PVOID ctx, const CHAR *buf, UINT_16 length)
+static uint8_t wlanNvramBufHandler(void *ctx, const char *buf, uint16_t length)
 {
 	DBGLOG(INIT, INFO, "buf = %p, length = %u\n", buf, length);
 	if (buf == NULL || length <= 0 || length != sizeof(g_aucNvram))
 		return -EINVAL;
+
+	kalMemZero(&g_aucNvram, sizeof(g_aucNvram));
 
 	if (copy_from_user(g_aucNvram, buf, length)) {
 		DBGLOG(INIT, ERROR, "copy nvram fail\n");
@@ -1856,7 +1966,7 @@ static struct wireless_dev *wlanNetCreate(PVOID pvData)
 
 	/* 4 <1.3> co-relate wiphy & prDev */
 #if (MTK_WCN_HIF_SDIO == 1)
-	mtk_wcn_hif_sdio_get_dev(*((MTK_WCN_HIF_SDIO_CLTCTX *) pvData), &prDev);
+	mtk_wcn_hif_sdio_get_dev(*((UINT32 *) pvData), &prDev);
 #else
 	prDev = pvData;
 #endif
@@ -1914,6 +2024,9 @@ static struct wireless_dev *wlanNetCreate(PVOID pvData)
 
 	/* 4 <3.1.3> co-relate net device & prDev */
 	SET_NETDEV_DEV(prGlueInfo->prDevHandler, prDev);
+
+	/* 4 <3.1.4> set device to glue */
+	prGlueInfo->prDev = prDev;
 
 	/* 4 <3.2> Initialize Glue variables */
 	prGlueInfo->eParamMediaStateIndicated = PARAM_MEDIA_STATE_DISCONNECTED;
@@ -2269,7 +2382,7 @@ VOID nicConfigProcSetCamCfgWrite(BOOLEAN enabled)
 
 void reset_p2p_mode(P_GLUE_INFO_T prGlueInfo)
 {
-	PARAM_CUSTOM_P2P_SET_STRUCT_T rSetP2P;
+	struct PARAM_CUSTOM_P2P_SET_STRUCT rSetP2P;
 	UINT_32 rWlanStatus = WLAN_STATUS_SUCCESS;
 	UINT_32 u4BufLen = 0;
 
@@ -2282,7 +2395,7 @@ void reset_p2p_mode(P_GLUE_INFO_T prGlueInfo)
 	p2pNetUnregister(prGlueInfo, FALSE);
 
 	rWlanStatus = kalIoctl(prGlueInfo, wlanoidSetP2pMode, (PVOID)&rSetP2P,
-		sizeof(PARAM_CUSTOM_P2P_SET_STRUCT_T), FALSE, FALSE, TRUE, &u4BufLen);
+		sizeof(struct PARAM_CUSTOM_P2P_SET_STRUCT), FALSE, FALSE, TRUE, &u4BufLen);
 
 	if (rWlanStatus != WLAN_STATUS_SUCCESS)
 		prGlueInfo->prAdapter->fgIsP2PRegistered = FALSE;
@@ -2291,10 +2404,11 @@ void reset_p2p_mode(P_GLUE_INFO_T prGlueInfo)
 			"ret = 0x%08x\n", (UINT_32) rWlanStatus);
 }
 
-int set_p2p_mode_handler(struct net_device *netdev, PARAM_CUSTOM_P2P_SET_STRUCT_T p2pmode)
+INT_32 set_p2p_mode_handler(struct net_device *netdev,
+	struct PARAM_CUSTOM_P2P_SET_STRUCT p2pmode)
 {
 	P_GLUE_INFO_T prGlueInfo = *((P_GLUE_INFO_T *) netdev_priv(netdev));
-	PARAM_CUSTOM_P2P_SET_STRUCT_T rSetP2P;
+	struct PARAM_CUSTOM_P2P_SET_STRUCT rSetP2P;
 	WLAN_STATUS rStatus = WLAN_STATUS_SUCCESS;
 	UINT_32 u4BufLen = 0;
 
@@ -2314,7 +2428,7 @@ int set_p2p_mode_handler(struct net_device *netdev, PARAM_CUSTOM_P2P_SET_STRUCT_
 
 	rStatus = kalIoctl(prGlueInfo,
 			   wlanoidSetP2pMode,
-			   &rSetP2P, sizeof(PARAM_CUSTOM_P2P_SET_STRUCT_T), FALSE, FALSE, TRUE, &u4BufLen);
+			   &rSetP2P, sizeof(struct PARAM_CUSTOM_P2P_SET_STRUCT), FALSE, FALSE, TRUE, &u4BufLen);
 	if (rStatus != WLAN_STATUS_SUCCESS) {
 		DBGLOG(INIT, ERROR, "kalIoctl failed: 0x%08x\n", rStatus);
 		return -1;
@@ -2358,6 +2472,9 @@ static INT_32 wlanProbe(PVOID pvData)
 	INT_32 i4Status = 0;
 	BOOL bRet = FALSE;
 	UINT_32 u4LogLevel = ENUM_WIFI_LOG_LEVEL_OFF;
+#if (KERNEL_VERSION(5, 16, 0) <= LINUX_VERSION_CODE)
+	u8 _addr[MAC_ADDR_LEN];
+#endif
 
 	eFailReason = FAIL_REASON_NUM;
 	do {
@@ -2430,15 +2547,27 @@ static INT_32 wlanProbe(PVOID pvData)
 
 			pucConfigBuf = (PUINT_8) kalMemAlloc(WLAN_CFG_FILE_BUF_SIZE, VIR_MEM_TYPE);
 			u4ConfigReadLen = 0;
-			kalMemZero(pucConfigBuf, WLAN_CFG_FILE_BUF_SIZE);
+
 			if (pucConfigBuf) {
+				kalMemZero(pucConfigBuf, WLAN_CFG_FILE_BUF_SIZE);
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0))
+				if (kalRequestFirmware("wifi_sigma.cfg", pucConfigBuf,
+							   WLAN_CFG_FILE_BUF_SIZE, &u4ConfigReadLen,
+							   prAdapter->prGlueInfo->prDev) == 0) {
+							/* ToDo:: Nothing */
+				} else if (kalRequestFirmware("wifi.cfg", pucConfigBuf,
+						WLAN_CFG_FILE_BUF_SIZE, &u4ConfigReadLen,
+						prAdapter->prGlueInfo->prDev) == 0) {
+						/* ToDo:: Nothing */
+				}
+#else
 				if (kalReadToFile("/storage/sdcard0/wifi.cfg", pucConfigBuf,
 						  WLAN_CFG_FILE_BUF_SIZE, &u4ConfigReadLen) == 0)
 					;
 				else
 					kalReadToFile("/data/misc/wifi/wifi.cfg", pucConfigBuf,
 							 WLAN_CFG_FILE_BUF_SIZE, &u4ConfigReadLen);
-
+#endif
 				if (pucConfigBuf[0] != '\0' && u4ConfigReadLen > 0)
 					wlanCfgInit(prAdapter, pucConfigBuf, u4ConfigReadLen, 0);
 				kalMemFree(pucConfigBuf, VIR_MEM_TYPE, WLAN_CFG_FILE_BUF_SIZE);
@@ -2475,8 +2604,26 @@ static INT_32 wlanProbe(PVOID pvData)
 		/* TODO the change schedule API shall be provided by OS glue layer */
 		/* Switch the Wi-Fi task priority to higher priority and change the scheduling method */
 		if (prGlueInfo->prAdapter->rWifiVar.ucThreadPriority > 0) {
-			struct sched_param param = {.sched_priority = prGlueInfo->prAdapter->rWifiVar.ucThreadPriority
-			};
+#if KERNEL_VERSION(5, 9, 0) >= LINUX_VERSION_CODE
+			struct sched_param param = {.sched_priority =
+					prGlueInfo->prAdapter->rWifiVar.ucThreadPriority};
+#endif
+
+#if KERNEL_VERSION(5, 9, 0) <= LINUX_VERSION_CODE
+			if (prGlueInfo->prAdapter->rWifiVar.ucThreadScheduling == SCHED_NORMAL) {
+				sched_set_normal(prGlueInfo->main_thread, prGlueInfo->prAdapter->rWifiVar.cThreadNice);
+				sched_set_normal(prGlueInfo->hif_thread, prGlueInfo->prAdapter->rWifiVar.cThreadNice);
+				sched_set_normal(prGlueInfo->rx_thread, prGlueInfo->prAdapter->rWifiVar.cThreadNice);
+			} else if (prGlueInfo->prAdapter->rWifiVar.ucThreadScheduling == SCHED_FIFO) {
+				sched_set_fifo(prGlueInfo->main_thread);
+				sched_set_fifo(prGlueInfo->hif_thread);
+				sched_set_fifo(prGlueInfo->rx_thread);
+			} else {
+				sched_set_fifo_low(prGlueInfo->main_thread);
+				sched_set_fifo_low(prGlueInfo->hif_thread);
+				sched_set_fifo_low(prGlueInfo->rx_thread);
+			}
+#else
 			sched_setscheduler(prGlueInfo->main_thread,
 					   prGlueInfo->prAdapter->rWifiVar.ucThreadScheduling, &param);
 #if CFG_SUPPORT_MULTITHREAD
@@ -2484,6 +2631,7 @@ static INT_32 wlanProbe(PVOID pvData)
 					   prGlueInfo->prAdapter->rWifiVar.ucThreadScheduling, &param);
 			sched_setscheduler(prGlueInfo->rx_thread,
 					   prGlueInfo->prAdapter->rWifiVar.ucThreadScheduling, &param);
+#endif
 #endif
 			DBGLOG(INIT, INFO,
 			       "Set pri = %d, sched = %d\n",
@@ -2511,7 +2659,12 @@ static INT_32 wlanProbe(PVOID pvData)
 				DBGLOG(INIT, WARN, "set MAC addr fail 0x%x\n", rStatus);
 				prGlueInfo->u4ReadyFlag = 0;
 			} else {
+#if (KERNEL_VERSION(5, 16, 0) <= LINUX_VERSION_CODE)
+				ether_addr_copy(_addr, MacAddr.sa_data);
+				eth_hw_addr_set(prGlueInfo->prDevHandler, _addr);
+#else
 				ether_addr_copy(prGlueInfo->prDevHandler->dev_addr, MacAddr.sa_data);
+#endif
 				ether_addr_copy(prGlueInfo->prDevHandler->perm_addr,
 				       prGlueInfo->prDevHandler->dev_addr);
 
@@ -2654,10 +2807,10 @@ static INT_32 wlanProbe(PVOID pvData)
 		switch (eFailReason) {
 		case FAIL_MET_INIT_PROCFS:
 			kalMetRemoveProcfs();
-			/* Fall through */
+			kal_fallthrough;
 		case PROC_INIT_FAIL:
 			wlanNetUnregister(prWdev);
-			/* Fall through */
+			kal_fallthrough;
 		case NET_REGISTER_FAIL:
 			set_bit(GLUE_FLAG_HALT_BIT, &prGlueInfo->ulFlag);
 			/* wake up main thread */
@@ -2665,18 +2818,16 @@ static INT_32 wlanProbe(PVOID pvData)
 			/* wait main thread stops */
 			wait_for_completion_interruptible(&prGlueInfo->rHaltComp);
 			wlanAdapterStop(prAdapter);
-			/* Fall through */
+			kal_fallthrough;
 		case ADAPTER_START_FAIL:
 			glBusFreeIrq(prWdev->netdev, *((P_GLUE_INFO_T *) netdev_priv(prWdev->netdev)));
-			/* Fall through */
+			kal_fallthrough;
 		case BUS_SET_IRQ_FAIL:
 			wlanWakeLockUninit(prGlueInfo);
 			wlanNetDestroy(prWdev);
 			break;
 		case NET_CREATE_FAIL:
-			/* Fall through */
 		case BUS_INIT_FAIL:
-			/* Fall through */
 		default:
 			break;
 		}
@@ -2987,5 +3138,7 @@ module_exit(exitWlan);
 
 MODULE_AUTHOR(NIC_AUTHOR);
 MODULE_DESCRIPTION(NIC_DESC);
+#if KERNEL_VERSION(5, 10, 0) > LINUX_VERSION_CODE
 MODULE_SUPPORTED_DEVICE(NIC_NAME);
+#endif
 MODULE_LICENSE("GPL");

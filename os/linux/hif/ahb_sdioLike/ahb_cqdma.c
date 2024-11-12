@@ -21,6 +21,9 @@
 *                    E X T E R N A L   R E F E R E N C E S
 ********************************************************************************
 */
+#include "gl_os.h"
+#include "hif.h"
+#include "hif_cqdma.h"
 
 #include <linux/version.h>	/* constant of kernel version */
 
@@ -80,11 +83,6 @@
 #ifdef CONFIG_OF
 #include <linux/of_address.h>
 #endif
-
-#include "gl_os.h"
-#include "hif.h"
-#include "hif_cqdma.h"
-
 
 /*******************************************************************************
 *                              C O N S T A N T S

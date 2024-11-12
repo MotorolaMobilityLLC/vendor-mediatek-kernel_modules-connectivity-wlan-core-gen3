@@ -204,11 +204,18 @@ static ssize_t procDbgLevelWrite(struct file *file, const char __user *buffer, s
 }
 
 
+#if KERNEL_VERSION(5, 6, 0) <= LINUX_VERSION_CODE
+static const struct proc_ops dbglevel_ops = {
+	.proc_read = procDbgLevelRead,
+	.proc_write = procDbgLevelWrite,
+};
+#else
 static const struct file_operations dbglevel_ops = {
 	.owner = THIS_MODULE,
 	.read = procDbgLevelRead,
 	.write = procDbgLevelWrite,
 };
+#endif
 
 static ssize_t procPktDelayDbgCfgRead(struct file *filp, char __user *buf, size_t count, loff_t *f_pos)
 {
@@ -322,11 +329,18 @@ static ssize_t procPktDelayDbgCfgWrite(struct file *file, const char __user *buf
 	return count;
 }
 
+#if KERNEL_VERSION(5, 6, 0) <= LINUX_VERSION_CODE
+static const struct proc_ops proc_pkt_delay_dbg_ops = {
+	.proc_read  = procPktDelayDbgCfgRead,
+	.proc_write = procPktDelayDbgCfgWrite,
+};
+#else
 static const struct file_operations proc_pkt_delay_dbg_ops = {
 	.owner = THIS_MODULE,
 	.read  = procPktDelayDbgCfgRead,
 	.write = procPktDelayDbgCfgWrite,
 };
+#endif
 
 static ssize_t procSetCamCfgWrite(struct file *file, const char __user *buffer, size_t count, loff_t *data)
 {
@@ -378,10 +392,16 @@ static ssize_t procSetCamCfgWrite(struct file *file, const char __user *buffer, 
 	return count;
 }
 
+#if KERNEL_VERSION(5, 6, 0) <= LINUX_VERSION_CODE
+static const struct proc_ops proc_set_cam_ops = {
+	.proc_write = procSetCamCfgWrite,
+};
+#else
 static const struct file_operations proc_set_cam_ops = {
 	.owner = THIS_MODULE,
 	.write = procSetCamCfgWrite,
 };
+#endif
 
 /*******************************************************************************
 *                              F U N C T I O N S
@@ -504,11 +524,18 @@ static ssize_t procMCRWrite(struct file *file, const char __user *buffer,
 
 }				/* end of procMCRWrite() */
 
+#if KERNEL_VERSION(5, 6, 0) <= LINUX_VERSION_CODE
+static const struct proc_ops mcr_ops = {
+	.proc_read = procMCRRead,
+	.proc_write = procMCRWrite,
+};
+#else
 static const struct file_operations mcr_ops = {
 	.owner = THIS_MODULE,
 	.read = procMCRRead,
 	.write = procMCRWrite,
 };
+#endif
 
 #if CFG_SUPPORT_DEBUG_FS
 static ssize_t procRoamRead(struct file *filp, char __user *buf, size_t count, loff_t *f_pos)
@@ -571,11 +598,18 @@ static ssize_t procRoamWrite(struct file *file, const char __user *buffer,
 	return count;
 }
 
+#if KERNEL_VERSION(5, 6, 0) <= LINUX_VERSION_CODE
+static const struct proc_ops roam_ops = {
+	.proc_read = procRoamRead,
+	.proc_write = procRoamWrite,
+};
+#else
 static const struct file_operations roam_ops = {
 	.owner = THIS_MODULE,
 	.read = procRoamRead,
 	.write = procRoamWrite,
 };
+#endif
 
 static ssize_t procCountryRead(struct file *filp, char __user *buf, size_t count, loff_t *f_pos)
 {
@@ -635,11 +669,18 @@ static ssize_t procCountryWrite(struct file *file, const char __user *buffer,
 	return count;
 }
 
+#if KERNEL_VERSION(5, 6, 0) <= LINUX_VERSION_CODE
+static const struct proc_ops country_ops = {
+	.proc_read = procCountryRead,
+	.proc_write = procCountryWrite,
+};
+#else
 static const struct file_operations country_ops = {
 	.owner = THIS_MODULE,
 	.read = procCountryRead,
 	.write = procCountryWrite,
 };
+#endif
 #endif
 
 #if CFG_SUPPORT_CFG_FILE
@@ -717,11 +758,18 @@ static ssize_t procWifiCfgWrite(struct file *file, const char __user *buffer, si
 	return count;
 }
 
+#if KERNEL_VERSION(5, 6, 0) <= LINUX_VERSION_CODE
+static const struct proc_ops wifi_cfg_ops = {
+	.proc_read = procWifiCfgRead,
+	.proc_write = procWifiCfgWrite,
+};
+#else
 static const struct file_operations wifi_cfg_ops = {
 	.owner = THIS_MODULE,
 	.read = procWifiCfgRead,
 	.write = procWifiCfgWrite,
 };
+#endif
 #endif
 static ssize_t procAutoPerfCfgRead(struct file *filp, char __user *buf, size_t count, loff_t *f_pos)
 {
@@ -796,11 +844,18 @@ static ssize_t procAutoPerfCfgWrite(struct file *file, const char *buffer, size_
 	return -EFAULT;
 }
 
+#if KERNEL_VERSION(5, 6, 0) <= LINUX_VERSION_CODE
+static const struct proc_ops auto_perf_ops = {
+	.proc_read = procAutoPerfCfgRead,
+	.proc_write = procAutoPerfCfgWrite,
+};
+#else
 static const struct file_operations auto_perf_ops = {
 	.owner = THIS_MODULE,
 	.read = procAutoPerfCfgRead,
 	.write = procAutoPerfCfgWrite,
 };
+#endif
 
 VOID glWriteStatus(PPUINT_8 ppucWrPos, PUINT_32 pu4RemainLen, PUINT_8 pucFwt, ...)
 {
@@ -809,17 +864,33 @@ VOID glWriteStatus(PPUINT_8 ppucWrPos, PUINT_32 pu4RemainLen, PUINT_8 pucFwt, ..
 	INT_32 i4BufUsed = 0;
 	INT_32 i4TimeUsed = 0;
 	va_list ap;
+#if KERNEL_VERSION(5, 0, 0) <= LINUX_VERSION_CODE
+	struct timespec64 tval;
+#else
 	struct timeval tval;
+#endif
 	struct rtc_time tm;
 	static UINT_8 aucBuf[TEMP_BUF_LEN];
 
 	pucTemp = &aucBuf[0];
+#if KERNEL_VERSION(5, 0, 0) <= LINUX_VERSION_CODE
+	ktime_get_real_ts64(&tval);
+	tval.tv_sec -= (time64_t)sys_tz.tz_minuteswest * 60;
+	rtc_time64_to_tm(tval.tv_sec, &tm);
+#else
 	do_gettimeofday(&tval);
 	tval.tv_sec -= sys_tz.tz_minuteswest * 60;
 	rtc_time_to_tm(tval.tv_sec, &tm);
+#endif
 	i4TimeUsed = kalSnprintf(pucTemp, TEMP_BUF_LEN, "%04d-%02d-%02d %02d:%02d:%02d.%03d ",
 				 tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday, tm.tm_hour,
-				 tm.tm_min, tm.tm_sec, (INT_32)(tval.tv_usec / USEC_PER_MSEC));
+				 tm.tm_min, tm.tm_sec,
+#if KERNEL_VERSION(5, 0, 0) <= LINUX_VERSION_CODE
+				 (INT_32)(tval.tv_nsec / USEC_PER_MSEC / USEC_PER_MSEC)
+#else
+				 (INT_32)(tval.tv_usec / USEC_PER_MSEC)
+#endif
+				 );
 	if (i4TimeUsed < 0) {
 		DBGLOG(INIT, INFO, "error to sprintf time\n");
 		return;
@@ -1092,11 +1163,18 @@ static ssize_t procDrvStatusCfg(struct file *file, const char *buffer, size_t co
 	return -EINVAL;
 }
 
+#if KERNEL_VERSION(5, 6, 0) <= LINUX_VERSION_CODE
+static const struct proc_ops drv_status_ops = {
+	.proc_read = procReadDrvStatus,
+	.proc_write = procDrvStatusCfg,
+};
+#else
 static const struct file_operations drv_status_ops = {
 	.owner = THIS_MODULE,
 	.read = procReadDrvStatus,
 	.write = procDrvStatusCfg,
 };
+#endif
 
 INT_32 procInitFs(VOID)
 {
@@ -1122,14 +1200,14 @@ INT_32 procInitFs(VOID)
 	}
 	proc_set_user(gprProcNetRoot, KUIDT_INIT(PROC_UID_SHELL), KGIDT_INIT(PROC_GID_WIFI));
 
-	prEntry = proc_create(PROC_DBG_LEVEL_NAME, 0664, gprProcNetRoot, &dbglevel_ops);
+	prEntry = proc_create(PROC_DBG_LEVEL_NAME, 0664, gprProcNetRoot, (const struct proc_ops *)&dbglevel_ops);
 	if (!prEntry) {
 		pr_err("Unable to create /proc entry dbgLevel\n\r");
 		return -1;
 	}
 	proc_set_user(prEntry, KUIDT_INIT(PROC_UID_SHELL), KGIDT_INIT(PROC_GID_WIFI));
 
-	prEntry = proc_create(PROC_AUTO_PERF_CFG, 0664, gprProcNetRoot, &auto_perf_ops);
+	prEntry = proc_create(PROC_AUTO_PERF_CFG, 0664, gprProcNetRoot, (const struct proc_ops *)&auto_perf_ops);
 	if (!prEntry) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry %s/n", PROC_AUTO_PERF_CFG);
 		return -1;
@@ -1139,7 +1217,7 @@ INT_32 procInitFs(VOID)
 	init_waitqueue_head(&waitqDrvStatus);
 	mutex_init(&drvStatusLock);
 	fgDrvStatus = TRUE;
-	prEntry = proc_create(PROC_DRV_STATUS, 0664, gprProcRoot, &drv_status_ops);
+	prEntry = proc_create(PROC_DRV_STATUS, 0664, gprProcRoot, (const struct proc_ops *)&drv_status_ops);
 	if (!prEntry) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry %s/n", PROC_DRV_STATUS);
 		return -1;
@@ -1191,32 +1269,33 @@ INT_32 procCreateFsEntry(P_GLUE_INFO_T prGlueInfo)
 	DBGLOG(INIT, LOUD, "[%s]\n", __func__);
 	g_prGlueInfo_proc = prGlueInfo;
 
-	prEntry = proc_create(PROC_MCR_ACCESS, 0664, gprProcNetRoot, &mcr_ops);
+	prEntry = proc_create(PROC_MCR_ACCESS, 0664, gprProcNetRoot, (const struct proc_ops *)&mcr_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry\n\r");
 		return -1;
 	}
 
-	prEntry = proc_create(PROC_PKT_DELAY_DBG, 0664, gprProcNetRoot, &proc_pkt_delay_dbg_ops);
+	prEntry = proc_create(PROC_PKT_DELAY_DBG, 0664, gprProcNetRoot,
+		(const struct proc_ops *)&proc_pkt_delay_dbg_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry PktDelayDug\n\r");
 		return -ENOENT;
 	}
 	proc_set_user(prEntry, KUIDT_INIT(PROC_UID_SHELL), KGIDT_INIT(PROC_GID_WIFI));
 
-	prEntry = proc_create(PROC_SET_CAM, 0664, gprProcNetRoot, &proc_set_cam_ops);
+	prEntry = proc_create(PROC_SET_CAM, 0664, gprProcNetRoot, (const struct proc_ops *)&proc_set_cam_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry SetCAM\n\r");
 		return -1;
 	}
 	proc_set_user(prEntry, KUIDT_INIT(PROC_UID_SHELL), KGIDT_INIT(PROC_GID_WIFI));
 #if CFG_SUPPORT_DEBUG_FS
-	prEntry = proc_create(PROC_ROAM_PARAM, 0664, gprProcNetRoot, &roam_ops);
+	prEntry = proc_create(PROC_ROAM_PARAM, 0664, gprProcNetRoot, (const struct proc_ops *)&roam_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry\n\r");
 		return -1;
 	}
-	prEntry = proc_create(PROC_COUNTRY, 0664, gprProcNetRoot, &country_ops);
+	prEntry = proc_create(PROC_COUNTRY, 0664, gprProcNetRoot, (const struct proc_ops *)&country_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry\n\r");
 		return -1;
@@ -1224,7 +1303,7 @@ INT_32 procCreateFsEntry(P_GLUE_INFO_T prGlueInfo)
 #endif
 
 #if CFG_SUPPORT_CFG_FILE
-	prEntry = proc_create(PROC_SET_WIFI_CFG, 0664, gprProcNetRoot, &wifi_cfg_ops);
+	prEntry = proc_create(PROC_SET_WIFI_CFG, 0664, gprProcNetRoot, (const struct proc_ops *)&wifi_cfg_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry\n\r");
 		return -1;
@@ -1557,11 +1636,18 @@ static ssize_t cfgWrite(struct file *filp, const char __user *buf, size_t count,
 	return count;
 }
 
+#if KERNEL_VERSION(5, 6, 0) <= LINUX_VERSION_CODE
+static const struct proc_ops cfg_ops = {
+	.proc_read = cfgRead,
+	.proc_write = cfgWrite,
+};
+#else
 static const struct file_operations cfg_ops = {
 	.owner = THIS_MODULE,
 	.read = cfgRead,
 	.write = cfgWrite,
 };
+#endif
 
 INT_32 cfgRemoveProcEntry(void)
 {
@@ -1576,7 +1662,7 @@ INT_32 cfgCreateProcEntry(P_GLUE_INFO_T prGlueInfo)
 	prGlueInfo->pProcRoot = gprProcNetRoot;
 	gprGlueInfo = prGlueInfo;
 
-	prEntry = proc_create(PROC_CFG_NAME, 0664, gprProcNetRoot, &cfg_ops);
+	prEntry = proc_create(PROC_CFG_NAME, 0664, gprProcNetRoot, (const struct proc_ops *)&cfg_ops);
 	if (prEntry == NULL) {
 		DBGLOG(INIT, ERROR, "Unable to create /proc entry cfg\n\r");
 		return -1;

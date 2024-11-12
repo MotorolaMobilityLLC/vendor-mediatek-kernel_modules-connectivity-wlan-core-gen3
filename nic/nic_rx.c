@@ -2398,7 +2398,9 @@ VOID nicRxProcessEventPacket(IN P_ADAPTER_T prAdapter, IN OUT P_SW_RFB_T prSwRfb
 		{
 			P_EVENT_ICAP_STATUS_T prEventIcapStatus;
 			PARAM_CUSTOM_MEM_DUMP_STRUCT_T rMemDumpInfo;
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0))
 			UINT_32 u4QueryInfo;
+#endif
 
 			DBGLOG(RFTEST, INFO, "EVENT_ID_ICAP_DONE  <-----\n");
 
@@ -2409,7 +2411,9 @@ VOID nicRxProcessEventPacket(IN P_ADAPTER_T prAdapter, IN OUT P_SW_RFB_T prSwRfb
 #if CFG_SUPPORT_QA_TOOL
 			rMemDumpInfo.u4IcapContent = prEventIcapStatus->u4IcapContent;
 #endif /* CFG_SUPPORT_QA_TOOL */
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0))
 			wlanoidQueryMemDump(prAdapter, &rMemDumpInfo, sizeof(rMemDumpInfo), &u4QueryInfo);
+#endif
 
 		}
 
@@ -2495,7 +2499,9 @@ VOID nicRxProcessEventPacket(IN P_ADAPTER_T prAdapter, IN OUT P_SW_RFB_T prSwRfb
 			cmdBufFreeCmdInfo(prAdapter, prCmdInfo);
 		} else {
 			/* Burst mode */
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0))
 			nicEventQueryMemDump(prAdapter, prEvent->aucBuffer);
+#endif
 		}
 		break;
 	case EVENT_ID_RSP_CHNL_UTILIZATION:
@@ -3829,7 +3835,7 @@ WLAN_STATUS nicRxProcessActionFrame(IN P_ADAPTER_T prAdapter, IN P_SW_RFB_T prSw
 
 	DBGLOG(RSN, TRACE, "[Rx] nicRxProcessActionFrame\n");
 
-	if (prSwRfb->u2PacketLen < sizeof(WLAN_ACTION_FRAME) - 1)
+	if (prSwRfb->u2PacketLen < sizeof(WLAN_ACTION_FRAME))
 		return WLAN_STATUS_INVALID_PACKET;
 	prActFrame = (P_WLAN_ACTION_FRAME) prSwRfb->pvHeader;
 

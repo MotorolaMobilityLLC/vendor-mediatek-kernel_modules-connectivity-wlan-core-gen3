@@ -72,7 +72,7 @@ typedef struct _HIF_HW_TX_HEADER_T {
 	UINT_16 u2TxByteCount;
 	UINT_8 ucEtherTypeOffset;
 	UINT_8 ucCSflags;
-	UINT_8 aucBuffer[0];
+	UINT_8 aucBuffer[];
 } HIF_HW_TX_HEADER_T, *P_HIF_HW_TX_HEADER_T;
 
 typedef struct _HIF_TX_HEADER_T {

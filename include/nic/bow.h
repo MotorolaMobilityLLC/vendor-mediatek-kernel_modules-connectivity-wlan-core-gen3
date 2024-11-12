@@ -69,7 +69,7 @@ typedef struct _BT_OVER_WIFI_COMMAND_HEADER_T {
 
 typedef struct _BT_OVER_WIFI_COMMAND {
 	AMPC_COMMAND_HEADER_T rHeader;
-	UINT_8 aucPayload[0];
+	UINT_8 aucPayload[];
 } AMPC_COMMAND, *P_AMPC_COMMAND;
 
 typedef struct _BT_OVER_WIFI_EVENT_HEADER_T {
@@ -80,7 +80,7 @@ typedef struct _BT_OVER_WIFI_EVENT_HEADER_T {
 
 typedef struct _BT_OVER_WIFI_EVENT {
 	AMPC_EVENT_HEADER_T rHeader;
-	UINT_8 aucPayload[0];
+	UINT_8 aucPayload[];
 } AMPC_EVENT, *P_AMPC_EVENT;
 
 typedef struct _CHANNEL_DESC_T {

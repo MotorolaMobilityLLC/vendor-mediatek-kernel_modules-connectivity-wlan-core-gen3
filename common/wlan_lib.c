@@ -704,7 +704,7 @@ wlanAdapterStart(IN P_ADAPTER_T prAdapter, IN P_REG_INFO_T prRegInfo)
 
 		/* Power state initialization */
 		prAdapter->fgWiFiInSleepyState = FALSE;
-		prAdapter->rAcpiState = ACPI_STATE_D0;
+		prAdapter->rAcpiState = WLAN_ACPI_STATE_D0;
 
 		/* Online scan option */
 		if (prRegInfo->fgDisOnlineScan == 0)
@@ -992,7 +992,12 @@ wlanImageDividDownload(IN P_ADAPTER_T prAdapter, IN PVOID pvFwImageMapFile)
 	}
 
 	kalSetEmiMpuProtection(gConEmiPhyBase, WIFI_EMI_MEM_SIZE, FALSE);
+
+#if (KERNEL_VERSION(5, 6, 0) <= LINUX_VERSION_CODE)
+	prWifiEmiBaseAddr = ioremap(gConEmiPhyBase, WIFI_EMI_AVAILABLE_MEM_SIZE);
+#else
 	prWifiEmiBaseAddr = ioremap_nocache(gConEmiPhyBase, WIFI_EMI_AVAILABLE_MEM_SIZE);
+#endif
 
 	/* IEMI + DEMI */
 	for (i = ENTRY_DIRECTLY_TO_CHIP; i < prFwHead->u4NumOfEntries; i++) {
@@ -1096,7 +1101,7 @@ WLAN_STATUS wlanAdapterStop(IN P_ADAPTER_T prAdapter)
 
 #endif
 
-	if (prAdapter->rAcpiState == ACPI_STATE_D0 &&
+	if (prAdapter->rAcpiState == WLAN_ACPI_STATE_D0 &&
 	    !wlanIsChipNoAck(prAdapter) && !kalIsCardRemoved(prAdapter->prGlueInfo)) {
 		UINT_32 u4RegValue = 0;
 		UINT_32 u4RegValueNew = 0;
@@ -1333,6 +1338,7 @@ WLAN_STATUS wlanProcessCommandQueue(IN P_ADAPTER_T prAdapter, IN P_QUE_T prCmdQu
 					break;
 				}
 			}
+			kal_fallthrough;
 		case COMMAND_TYPE_GENERAL_IOCTL:
 			/* command packet will be always sent */
 			eFrameAction = FRAME_ACTION_TX_PKT;
@@ -3804,7 +3810,7 @@ VOID wlanClearScanningResult(IN P_ADAPTER_T prAdapter)
 					/* copy structure */
 					kalMemCopy(&(prAdapter->rWlanInfo.arScanResult[0]),
 						   &(prAdapter->rWlanInfo.arScanResult[i]),
-						   OFFSET_OF(PARAM_BSSID_EX_T, aucIEs));
+						   OFFSET_OF(PARAM_BSSID_EX_T, pucIE));
 				}
 
 				if (prAdapter->rWlanInfo.arScanResult[i].u4IELength > 0) {
@@ -3868,7 +3874,7 @@ VOID wlanClearBssInScanningResult(IN P_ADAPTER_T prAdapter, IN PUINT_8 arBSSID)
 			for (j = i + 1; j < prAdapter->rWlanInfo.u4ScanResultNum; j++) {
 				kalMemCopy(&(prAdapter->rWlanInfo.arScanResult[j - 1]),
 					   &(prAdapter->rWlanInfo.arScanResult[j]),
-					   OFFSET_OF(PARAM_BSSID_EX_T, aucIEs));
+					   OFFSET_OF(PARAM_BSSID_EX_T, pucIE));
 
 				prAdapter->rWlanInfo.apucScanResultIEs[j - 1] =
 				    prAdapter->rWlanInfo.apucScanResultIEs[j];
@@ -4785,8 +4791,8 @@ UINT_32 wlanGetTxPendingFrameCount(IN P_ADAPTER_T prAdapter)
 *
 * @param prAdapter      Pointer of Adapter Data Structure
 *
-* @return ACPI_STATE_D0 Normal Operation Mode
-*         ACPI_STATE_D3 Suspend Mode
+* @return WLAN_ACPI_STATE_D0 Normal Operation Mode
+*         WLAN_ACPI_STATE_D3 Suspend Mode
 */
 /*----------------------------------------------------------------------------*/
 ENUM_ACPI_STATE_T wlanGetAcpiState(IN P_ADAPTER_T prAdapter)
@@ -4801,8 +4807,8 @@ ENUM_ACPI_STATE_T wlanGetAcpiState(IN P_ADAPTER_T prAdapter)
 * @brief This function is to update current ACPI state only
 *
 * @param prAdapter      Pointer of Adapter Data Structure
-* @param ePowerState    ACPI_STATE_D0 Normal Operation Mode
-*                       ACPI_STATE_D3 Suspend Mode
+* @param ePowerState    WLAN_ACPI_STATE_D0 Normal Operation Mode
+*                       WLAN_ACPI_STATE_D3 Suspend Mode
 *
 * @return none
 */
@@ -4810,7 +4816,7 @@ ENUM_ACPI_STATE_T wlanGetAcpiState(IN P_ADAPTER_T prAdapter)
 VOID wlanSetAcpiState(IN P_ADAPTER_T prAdapter, IN ENUM_ACPI_STATE_T ePowerState)
 {
 	ASSERT(prAdapter);
-	ASSERT(ePowerState <= ACPI_STATE_D3);
+	ASSERT(ePowerState <= WLAN_ACPI_STATE_D3);
 
 	prAdapter->rAcpiState = ePowerState;
 }
@@ -5487,7 +5493,7 @@ wlanQueryStatistics(IN P_ADAPTER_T prAdapter, IN PVOID pvQueryBuffer,
 
 	*pu4QueryInfoLen = sizeof(PARAM_802_11_STATISTICS_STRUCT_T);
 
-	if (prAdapter->rAcpiState == ACPI_STATE_D3) {
+	if (prAdapter->rAcpiState == WLAN_ACPI_STATE_D3) {
 		DBGLOG(OID, WARN,
 		       "Fail in query receive error! (Adapter not ready). ACPI=D%d, Radio=%d\n",
 		       prAdapter->rAcpiState, prAdapter->fgIsRadioOff);
@@ -6491,6 +6497,7 @@ textresume:
 					x++;
 					continue;
 				}
+				kal_fallthrough;
 			case '\n':
 				/* \ <lf> -> line continuation */
 				x++;

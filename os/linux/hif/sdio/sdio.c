@@ -75,10 +75,10 @@
  *
  */
 
-static INT_32 mtk_sdio_probe(MTK_WCN_HIF_SDIO_CLTCTX, const MTK_WCN_HIF_SDIO_FUNCINFO *);
+static INT_32 mtk_sdio_probe(UINT32, const MTK_WCN_HIF_SDIO_FUNCINFO *);
 
-static INT_32 mtk_sdio_remove(MTK_WCN_HIF_SDIO_CLTCTX);
-static INT_32 mtk_sdio_interrupt(MTK_WCN_HIF_SDIO_CLTCTX);
+static INT_32 mtk_sdio_remove(UINT32);
+static INT_32 mtk_sdio_interrupt(UINT32);
 
 /*
  * sdio function info table
@@ -267,7 +267,7 @@ void mtk_wcn_stp_debug_gpio_assert(UINT_32 dwIndex, UINT_32 dwMethod)
 
 #if MTK_WCN_HIF_SDIO
 
-static INT_32 mtk_sdio_interrupt(MTK_WCN_HIF_SDIO_CLTCTX cltCtx)
+static INT_32 mtk_sdio_interrupt(UINT32 cltCtx)
 {
 	P_GLUE_INFO_T prGlueInfo = NULL;
 	INT_32 ret = 0;
@@ -359,7 +359,7 @@ static void mtk_sdio_interrupt(struct sdio_func *func)
 /* FIXME: global variable */
 static const MTK_WCN_HIF_SDIO_FUNCINFO *prFunc;
 
-static INT_32 mtk_sdio_probe(MTK_WCN_HIF_SDIO_CLTCTX cltCtx, const MTK_WCN_HIF_SDIO_FUNCINFO *prFuncInfo)
+static INT_32 mtk_sdio_probe(UINT32 cltCtx, const MTK_WCN_HIF_SDIO_FUNCINFO *prFuncInfo)
 {
 	INT_32 ret = HIF_SDIO_ERR_SUCCESS;
 
@@ -417,7 +417,7 @@ out:
 #endif
 
 #if MTK_WCN_HIF_SDIO
-static INT_32 mtk_sdio_remove(MTK_WCN_HIF_SDIO_CLTCTX cltCtx)
+static INT_32 mtk_sdio_remove(UINT32 cltCtx)
 {
 	INT_32 ret = HIF_SDIO_ERR_SUCCESS;
 
@@ -547,7 +547,7 @@ VOID glSetHifInfo(P_GLUE_INFO_T prGlueInfo, ULONG ulCookie)
 #if MTK_WCN_HIF_SDIO
 	/* prHif->prFuncInfo = ((MTK_WCN_HIF_SDIO_FUNCINFO *) u4Cookie); */
 	prHif->prFuncInfo = prFunc;
-	prHif->cltCtx = *((MTK_WCN_HIF_SDIO_CLTCTX *) ulCookie);
+	prHif->cltCtx = *((UINT32 *) ulCookie);
 	mtk_wcn_hif_sdio_set_drvdata(prHif->cltCtx, prGlueInfo);
 
 #else

@@ -241,9 +241,15 @@ int mtk_p2p_cfg80211_del_iface(struct wiphy *wiphy,
 	return 0;
 }				/* mtk_p2p_cfg80211_del_iface */
 
+#if (KERNEL_VERSION(5, 15, 0) <= CFG80211_VERSION_CODE)
+int mtk_p2p_cfg80211_add_key(struct wiphy *wiphy,
+			     struct net_device *ndev, int link_id,
+			     u8 key_index, bool pairwise, const u8 *mac_addr, struct key_params *params)
+#else
 int mtk_p2p_cfg80211_add_key(struct wiphy *wiphy,
 			     struct net_device *ndev,
 			     u8 key_index, bool pairwise, const u8 *mac_addr, struct key_params *params)
+#endif
 {
 	P_GLUE_INFO_T prGlueInfo = NULL;
 	INT_32 i4Rslt = -EINVAL;
@@ -365,11 +371,19 @@ int mtk_p2p_cfg80211_add_key(struct wiphy *wiphy,
 	return i4Rslt;
 }
 
+#if (KERNEL_VERSION(5, 15, 0) <= CFG80211_VERSION_CODE)
+int mtk_p2p_cfg80211_get_key(struct wiphy *wiphy,
+			     struct net_device *ndev, int link_id,
+			     u8 key_index,
+			     bool pairwise,
+			     const u8 *mac_addr, void *cookie, void (*callback) (void *cookie, struct key_params *))
+#else
 int mtk_p2p_cfg80211_get_key(struct wiphy *wiphy,
 			     struct net_device *ndev,
 			     u8 key_index,
 			     bool pairwise,
 			     const u8 *mac_addr, void *cookie, void (*callback) (void *cookie, struct key_params *))
+#endif
 {
 	P_GLUE_INFO_T prGlueInfo = NULL;
 
@@ -382,8 +396,13 @@ int mtk_p2p_cfg80211_get_key(struct wiphy *wiphy,
 	return -EINVAL;
 }
 
+#if (KERNEL_VERSION(5, 15, 0) <= CFG80211_VERSION_CODE)
+int mtk_p2p_cfg80211_del_key(struct wiphy *wiphy,
+			     struct net_device *ndev, int link_id, u8 key_index, bool pairwise, const u8 *mac_addr)
+#else
 int mtk_p2p_cfg80211_del_key(struct wiphy *wiphy,
 			     struct net_device *ndev, u8 key_index, bool pairwise, const u8 *mac_addr)
+#endif
 {
 	P_GLUE_INFO_T prGlueInfo = NULL;
 	PARAM_REMOVE_KEY_T rRemoveKey;
@@ -438,17 +457,26 @@ int mtk_p2p_cfg80211_del_key(struct wiphy *wiphy,
  *         others:  failure
  */
 /*----------------------------------------------------------------------------*/
+#if (KERNEL_VERSION(5, 15, 0) <= CFG80211_VERSION_CODE)
+int mtk_p2p_cfg80211_set_mgmt_key(struct wiphy *wiphy, struct net_device *dev, int link_id, u8 key_index)
+#else
 int mtk_p2p_cfg80211_set_mgmt_key(struct wiphy *wiphy, struct net_device *dev, u8 key_index)
+#endif
 {
 	DBGLOG(RSN, INFO, "mtk_p2p_cfg80211_set_mgmt_key, kid:%d\n", key_index);
 
 	return 0;
 }
 
-
+#if (KERNEL_VERSION(5, 15, 0) <= CFG80211_VERSION_CODE)
+int
+mtk_p2p_cfg80211_set_default_key(struct wiphy *wiphy,
+				 struct net_device *netdev, int link_id, u8 key_index, bool unicast, bool multicast)
+#else
 int
 mtk_p2p_cfg80211_set_default_key(struct wiphy *wiphy,
 				 struct net_device *netdev, u8 key_index, bool unicast, bool multicast)
+#endif
 {
 	P_GLUE_INFO_T prGlueInfo = NULL;
 	/* PARAM_DEFAULT_KEY_T rDefaultKey; */
@@ -1000,8 +1028,11 @@ int mtk_p2p_cfg80211_change_beacon(struct wiphy *wiphy, struct net_device *dev, 
 	return i4Rslt;
 }				/* mtk_p2p_cfg80211_change_beacon */
 
-
+#if (KERNEL_VERSION(5, 15, 0) <= CFG80211_VERSION_CODE)
+int mtk_p2p_cfg80211_stop_ap(struct wiphy *wiphy, struct net_device *dev, unsigned int link_id)
+#else
 int mtk_p2p_cfg80211_stop_ap(struct wiphy *wiphy, struct net_device *dev)
+#endif
 {
 	P_GLUE_INFO_T prGlueInfo = (P_GLUE_INFO_T) NULL;
 	INT_32 i4Rslt = -EINVAL;
@@ -1438,10 +1469,12 @@ int mtk_p2p_cfg80211_connect(struct wiphy *wiphy, struct net_device *dev, struct
 		ASSERT_BREAK((prGlueInfo != NULL) && (prNetDevPrivate != NULL));
 		prP2pBssInfo = GET_BSS_INFO_BY_INDEX(prGlueInfo->prAdapter, prNetDevPrivate->ucBssIdx);
 
+#if (LINUX_VERSION_CODE <= KERNEL_VERSION(5, 0, 0))
 		if (wdev->current_bss && (prP2pBssInfo->eConnectionState == PARAM_MEDIA_STATE_DISCONNECTED)) {
 			DBGLOG(P2P, WARN, "Reject this connecting request\n");
 			return -EALREADY;
 		}
+#endif
 
 		if (mtk_Netdev_To_RoleIdx(prGlueInfo->prP2PInfo, dev, &ucRoleIdx) < 0)
 			break;
@@ -1648,10 +1681,18 @@ int mtk_p2p_cfg80211_set_channel(IN struct wiphy *wiphy,
 	return i4Rslt;
 }				/* mtk_p2p_cfg80211_set_channel */
 
+#if (KERNEL_VERSION(5, 15, 0) <= CFG80211_VERSION_CODE)
+int
+mtk_p2p_cfg80211_set_bitrate_mask(IN struct wiphy *wiphy,
+				  IN struct net_device *dev,
+				  IN unsigned int link_id,
+				  IN const u8 *peer, IN const struct cfg80211_bitrate_mask *mask)
+#else
 int
 mtk_p2p_cfg80211_set_bitrate_mask(IN struct wiphy *wiphy,
 				  IN struct net_device *dev,
 				  IN const u8 *peer, IN const struct cfg80211_bitrate_mask *mask)
+#endif
 {
 	INT_32 i4Rslt = -EINVAL;
 	P_GLUE_INFO_T prGlueInfo = (P_GLUE_INFO_T) NULL;
@@ -1745,6 +1786,77 @@ void mtk_p2p_cfg80211_mgmt_frame_register(IN struct wiphy *wiphy,
 	} while (FALSE);
 
 }				/* mtk_p2p_cfg80211_mgmt_frame_register */
+
+void mtk_p2p_cfg80211_frame_update(struct wiphy *wiphy,
+				struct wireless_dev *wdev,
+				struct mgmt_frame_regs *upd)
+{
+	P_GLUE_INFO_T prGlueInfo = (P_GLUE_INFO_T) NULL;
+	PUINT32 pu4PacketFilter = NULL;
+
+	UINT_8 ucRoleIdx = 0;
+	P_P2P_ROLE_FSM_INFO_T prP2pRoleFsmInfo = (P_P2P_ROLE_FSM_INFO_T) NULL;
+
+	if ((wiphy == NULL) || (wdev == NULL) || (upd == NULL)) {
+		DBGLOG(INIT, TRACE, "Invalidate params\n");
+		return;
+	}
+
+	prGlueInfo = *((P_GLUE_INFO_T *) wiphy_priv(wiphy));
+
+	if (!prGlueInfo->prAdapter->fgIsP2PRegistered ||
+		(prGlueInfo->prAdapter->rP2PNetRegState !=
+		ENUM_NET_REG_STATE_REGISTERED)) {
+		DBGLOG(P2P, WARN,
+			"p2p net dev is not registered\n");
+		return;
+	}
+
+	if (prGlueInfo->prP2PInfo->prDevHandler ==
+		wdev->netdev) {
+		pu4PacketFilter =
+			&prGlueInfo->prP2PInfo->u4OsMgmtFrameFilter;
+		/* Reset filters*/
+		*pu4PacketFilter = 0;
+	} else {
+		if (mtk_Netdev_To_RoleIdx(prGlueInfo->prP2PInfo,
+			wdev->netdev, &ucRoleIdx) < 0) {
+			DBGLOG(P2P, WARN,
+				"wireless dev match fail!\n");
+			return;
+		}
+
+		/* Non P2P device*/
+		ASSERT(ucRoleIdx < KAL_P2P_NUM);
+		DBGLOG(P2P, TRACE,
+			"Open packet filer RoleIdx %u\n",
+			ucRoleIdx);
+		prP2pRoleFsmInfo =
+			prGlueInfo->prAdapter->rWifiVar.aprP2pRoleFsmInfo[ucRoleIdx];
+		pu4PacketFilter = &prP2pRoleFsmInfo->u4P2pPacketFilter;
+		*pu4PacketFilter =
+			PARAM_PACKET_FILTER_SUPPORTED;
+	}
+
+	if (upd->interface_stypes & MASK_MAC_FRAME_PROBE_REQ)
+		*pu4PacketFilter |= PARAM_PACKET_FILTER_PROBE_REQ;
+
+	if (upd->interface_stypes & MASK_MAC_FRAME_ACTION)
+		*pu4PacketFilter |= PARAM_PACKET_FILTER_ACTION_FRAME;
+#if CFG_SUPPORT_SOFTAP_WPA3
+	if (upd->interface_stypes & MASK_MAC_FRAME_AUTH)
+		*pu4PacketFilter |= PARAM_PACKET_FILTER_AUTH;
+
+	if (upd->interface_stypes & MASK_MAC_FRAME_ASSOC_REQ)
+		*pu4PacketFilter |= PARAM_PACKET_FILTER_ASSOC_REQ;
+#endif
+
+	set_bit(GLUE_FLAG_FRAME_FILTER_BIT, &prGlueInfo->ulFlag);
+
+	/* wake up main thread */
+	wake_up_interruptible(&prGlueInfo->waitq);
+
+}
 
 #if CONFIG_NL80211_TESTMODE
 

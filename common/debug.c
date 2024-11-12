@@ -706,7 +706,11 @@ VOID wlanFillTimestamp(P_ADAPTER_T prAdapter, PVOID pvPacket, UINT_8 ucPhase)
 	PUINT_8 pucEth = NULL;
 	UINT_32 u4Length = 0;
 	PUINT_8 pucUdp = NULL;
+#if KERNEL_VERSION(5, 0, 0) <= LINUX_VERSION_CODE
+	struct timespec64 tval;
+#else
 	struct timeval tval;
+#endif
 
 	if (!prAdapter || !prAdapter->rDebugInfo.fgVoE5_7Test || !skb)
 		return;
@@ -720,7 +724,11 @@ VOID wlanFillTimestamp(P_ADAPTER_T prAdapter, PVOID pvPacket, UINT_8 ucPhase)
 	pucUdp = &pucEth[ETH_HLEN+28];
 	if (kalStrnCmp(pucUdp, "1345678", 7))
 		return;
+#if KERNEL_VERSION(5, 0, 0) <= LINUX_VERSION_CODE
+	ktime_get_real_ts64(&tval);
+#else
 	do_gettimeofday(&tval);
+#endif
 	switch (ucPhase) {
 	case PHASE_XMIT_RCV: /* xmit */
 		pucUdp += 20;
@@ -733,6 +741,10 @@ VOID wlanFillTimestamp(P_ADAPTER_T prAdapter, PVOID pvPacket, UINT_8 ucPhase)
 		break;
 	}
 	wlanSetBE32(tval.tv_sec, pucUdp);
+#if KERNEL_VERSION(5, 0, 0) <= LINUX_VERSION_CODE
+	wlanSetBE32(tval.tv_nsec, pucUdp+4);
+#else
 	wlanSetBE32(tval.tv_usec, pucUdp+4);
+#endif
 }
 /* End: Functions used to breakdown packet jitter, for test case VoE 5.7 */

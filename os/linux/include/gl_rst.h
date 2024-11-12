@@ -63,7 +63,7 @@ typedef struct _RESET_STRUCT_T {
 #if CFG_CHIP_RESET_SUPPORT
 
 /* duplicated from wmt_exp.h for better driver isolation */
-enum ENUM_WMTDRV_TYPE {
+typedef enum _ENUM_WMTDRV_TYPE_T {
 	WMTDRV_TYPE_BT = 0,
 	WMTDRV_TYPE_FM = 1,
 	WMTDRV_TYPE_GPS = 2,
@@ -76,20 +76,20 @@ enum ENUM_WMTDRV_TYPE {
 	WMTDRV_TYPE_LPBK = 9,
 	WMTDRV_TYPE_COREDUMP = 10,
 	WMTDRV_TYPE_MAX
-};
+} ENUM_WMTDRV_TYPE_T, *P_ENUM_WMTDRV_TYPE_T;
 
-enum ENUM_WMTMSG_TYPE {
+typedef enum _ENUM_WMTMSG_TYPE_T {
 	WMTMSG_TYPE_POWER_ON = 0,
 	WMTMSG_TYPE_POWER_OFF = 1,
 	WMTMSG_TYPE_RESET = 2,
 	WMTMSG_TYPE_STP_RDY = 3,
 	WMTMSG_TYPE_HW_FUNC_ON = 4,
 	WMTMSG_TYPE_MAX
-};
+} ENUM_WMTMSG_TYPE_T, *P_ENUM_WMTMSG_TYPE_T;
 
-typedef VOID(*PF_WMT_CB) (enum ENUM_WMTDRV_TYPE,	/* Source driver type */
-			  enum ENUM_WMTDRV_TYPE,	/* Destination driver type */
-			  enum ENUM_WMTMSG_TYPE,	/* Message type */
+typedef VOID(*PF_WMT_CB) (ENUM_WMTDRV_TYPE_T,	/* Source driver type */
+			  ENUM_WMTDRV_TYPE_T,	/* Destination driver type */
+			  ENUM_WMTMSG_TYPE_T,	/* Message type */
 				/* READ-ONLY buffer. Buffer is allocated and freed by WMT_drv.
 				 * Client can't touch this buffer after this function return.
 				 */
@@ -97,13 +97,13 @@ typedef VOID(*PF_WMT_CB) (enum ENUM_WMTDRV_TYPE,	/* Source driver type */
 			  UINT32	/* Buffer size in unit of byte */
 			  );
 
-enum ENUM_WMTRSTMSG_TYPE {
+typedef enum _ENUM_WMTRSTMSG_TYPE_T {
 	WMTRSTMSG_RESET_START = 0x0,
 	WMTRSTMSG_RESET_END = 0x1,
 	WMTRSTMSG_RESET_END_FAIL = 0x2,
 	WMTRSTMSG_RESET_MAX,
 	WMTRSTMSG_RESET_INVALID = 0xff
-};
+} ENUM_WMTRSTMSG_TYPE_T, *P_ENUM_WMTRSTMSG_TYPE_T;
 #endif
 
 struct MTK_WCN_WMT_WLAN_CB_INFO {
@@ -123,11 +123,11 @@ struct MTK_WCN_WMT_WLAN_CB_INFO {
 #if CFG_CHIP_RESET_SUPPORT
 extern int wifi_reset_start(VOID);
 extern int wifi_reset_end(ENUM_RESET_STATUS_T);
-extern INT_32 mtk_wcn_wmt_msgcb_unreg(enum ENUM_WMTDRV_TYPE eType);
-extern INT_32 mtk_wcn_wmt_msgcb_reg(enum ENUM_WMTDRV_TYPE eType, PF_WMT_CB pCb);
+extern INT_32 mtk_wcn_wmt_msgcb_unreg(ENUM_WMTDRV_TYPE_T eType);
+extern INT_32 mtk_wcn_wmt_msgcb_reg(ENUM_WMTDRV_TYPE_T eType, PF_WMT_CB pCb);
 extern INT_32 mtk_wcn_set_connsys_power_off_flag(INT_32 value);
-extern INT_32 mtk_wcn_wmt_assert_timeout(enum ENUM_WMTDRV_TYPE type, UINT32 reason, INT_32 timeout);
-extern INT_32 mtk_wcn_wmt_do_reset(enum ENUM_WMTDRV_TYPE type);
+extern INT_32 mtk_wcn_wmt_assert_timeout(ENUM_WMTDRV_TYPE_T type, UINT32 reason, INT_32 timeout);
+extern INT_32 mtk_wcn_wmt_do_reset(ENUM_WMTDRV_TYPE_T type);
 #endif
 
 extern UINT32 wmt_plat_read_cpupcr(VOID);

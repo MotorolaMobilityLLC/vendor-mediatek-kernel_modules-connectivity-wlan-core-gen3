@@ -307,7 +307,7 @@ BOOLEAN nicpmSetAcpiPowerD0(IN P_ADAPTER_T prAdapter)
 		/* 0. Reset variables in ADAPTER_T */
 		prAdapter->fgIsFwOwn = TRUE;
 		prAdapter->fgWiFiInSleepyState = FALSE;
-		prAdapter->rAcpiState = ACPI_STATE_D0;
+		prAdapter->rAcpiState = WLAN_ACPI_STATE_D0;
 		prAdapter->fgIsEnterD3ReqIssued = FALSE;
 
 		/* 1. Request Ownership to enter F/W download state */
@@ -501,7 +501,7 @@ BOOLEAN nicpmSetAcpiPowerD3(IN P_ADAPTER_T prAdapter)
 	nicpmSetFWOwn(prAdapter, FALSE);
 
 	/* 7. Set variables */
-	prAdapter->rAcpiState = ACPI_STATE_D3;
+	prAdapter->rAcpiState = WLAN_ACPI_STATE_D3;
 
 	return TRUE;
 }

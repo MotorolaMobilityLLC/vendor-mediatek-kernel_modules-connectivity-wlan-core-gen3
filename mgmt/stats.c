@@ -140,7 +140,11 @@ VOID StatsEnvRxTime2Host(IN P_ADAPTER_T prAdapter, struct sk_buff *prSkb)
 	UINT_64 u8IntTime = 0;
 	UINT_64 u8RxTime = 0;
 	UINT_32 u4Delay = 0;
+#if KERNEL_VERSION(5, 0, 0) <= LINUX_VERSION_CODE
+	struct timespec64 tval;
+#else
 	struct timeval tval;
+#endif
 	struct rtc_time tm;
 
 	if ((g_ucTxRxFlag & BIT(1)) == 0)
@@ -162,8 +166,13 @@ VOID StatsEnvRxTime2Host(IN P_ADAPTER_T prAdapter, struct sk_buff *prSkb)
 	u8IntTime = GLUE_RX_GET_PKT_INT_TIME(prSkb);
 	u4Delay = ((UINT_32)(sched_clock() - u8IntTime))/NSEC_PER_USEC;
 	u8RxTime = GLUE_RX_GET_PKT_RX_TIME(prSkb);
+#if KERNEL_VERSION(5, 0, 0) <= LINUX_VERSION_CODE
+	ktime_get_real_ts64(&tval);
+	rtc_time64_to_tm(tval.tv_sec, &tm);
+#else
 	do_gettimeofday(&tval);
 	rtc_time_to_tm(tval.tv_sec, &tm);
+#endif
 
 	switch (ucIpProto) {
 	case IP_PRO_TCP:
@@ -172,6 +181,7 @@ VOID StatsEnvRxTime2Host(IN P_ADAPTER_T prAdapter, struct sk_buff *prSkb)
 		u2UdpDstPort = (pucEth[22] << 8) | pucEth[23];
 		if (g_u2RxUdpPort && (u2UdpSrcPort != g_u2RxUdpPort))
 			break;
+		kal_fallthrough;
 	case IP_PRO_ICMP:
 		u4TotalRx++;
 		if (g_u4RxDelayThreshold && (u4Delay <= g_u4RxDelayThreshold)) {
@@ -182,7 +192,12 @@ VOID StatsEnvRxTime2Host(IN P_ADAPTER_T prAdapter, struct sk_buff *prSkb)
 	"IPID 0x%04x src %d dst %d UP %d,delay %u us,int2rx %lu us,IntTime %llu,%u/%u,leave at %02d:%02d:%02d.%06ld\n",
 			u2IPID, u2UdpSrcPort, u2UdpDstPort, ((pucEth[1] & IPTOS_PREC_MASK) >> IPTOS_PREC_OFFSET),
 			u4Delay, ((UINT_32)(u8RxTime - u8IntTime))/NSEC_PER_USEC, u8IntTime, u4NoDelayRx, u4TotalRx,
-			tm.tm_hour, tm.tm_min, tm.tm_sec, tval.tv_usec);
+#if KERNEL_VERSION(5, 0, 0) <= LINUX_VERSION_CODE
+			tm.tm_hour, tm.tm_min, tm.tm_sec, tval.tv_nsec
+#else
+			tm.tm_hour, tm.tm_min, tm.tm_sec, tval.tv_usec
+#endif
+			);
 		break;
 	default:
 		break;
@@ -237,6 +252,7 @@ VOID StatsEnvTxTime2Hif(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInfo)
 		u2UdpSrcPort = (pucEthBody[20] << 8) | pucEthBody[21];
 		if (g_u2TxUdpPort && (u2UdpDstPort != g_u2TxUdpPort))
 			break;
+		kal_fallthrough;
 	case IP_PRO_ICMP:
 		u4TotalTx++;
 		if (g_u4TxDelayThreshold && (u4TimeDiff <= g_u4TxDelayThreshold)) {

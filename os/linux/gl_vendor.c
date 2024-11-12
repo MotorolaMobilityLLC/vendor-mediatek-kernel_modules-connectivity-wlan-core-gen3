@@ -123,7 +123,31 @@
 ********************************************************************************
 */
 
-static struct nla_policy nla_parse_wifi_policy[WIFI_ATTRIBUTE_ROAMING_WHITELIST_SSID + 1] = {
+#if KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+const struct nla_policy nla_parse_wifi_rssi_monitor[
+		WIFI_ATTRIBUTE_RSSI_MONITOR_ATTRIBUTE_MAX + 1] = {
+	[WIFI_ATTRIBUTE_RSSI_MONITOR_MAX_RSSI] = {.type = NLA_U32},
+	[WIFI_ATTRIBUTE_RSSI_MONITOR_MIN_RSSI] = {.type = NLA_U32},
+	[WIFI_ATTRIBUTE_RSSI_MONITOR_START]    = {.type = NLA_U32},
+};
+#endif
+
+const struct nla_policy nla_get_version_policy[
+		LOGGER_ATTRIBUTE_MAX + 1] = {
+#if KERNEL_VERSION(5, 9, 0) <= LINUX_VERSION_CODE
+	[LOGGER_ATTRIBUTE_DRIVER_VER] = NLA_POLICY_MIN_LEN(0),
+	[LOGGER_ATTRIBUTE_FW_VER] = NLA_POLICY_MIN_LEN(0),
+#elif KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+	[LOGGER_ATTRIBUTE_DRIVER_VER] = { .type = NLA_MIN_LEN, .len = 0 },
+	[LOGGER_ATTRIBUTE_FW_VER] = { .type = NLA_MIN_LEN, .len = 0 },
+#else
+	[LOGGER_ATTRIBUTE_DRIVER_VER] = { .type = NLA_UNSPEC },
+	[LOGGER_ATTRIBUTE_FW_VER] = { .type = NLA_UNSPEC },
+#endif
+};
+
+
+const struct nla_policy nla_parse_wifi_attribute[WIFI_ATTRIBUTE_MAX + 1] = {
 	[WIFI_ATTRIBUTE_BAND] = {.type = NLA_U32},
 	[WIFI_ATTRIBUTE_NUM_CHANNELS] = {.type = NLA_U32},
 	[WIFI_ATTRIBUTE_CHANNEL_LIST] = {.type = NLA_UNSPEC},
@@ -133,16 +157,30 @@ static struct nla_policy nla_parse_wifi_policy[WIFI_ATTRIBUTE_ROAMING_WHITELIST_
 	[WIFI_ATTRIBUTE_PNO_RANDOM_MAC_OUI] = {.type = NLA_UNSPEC},
 	[WIFI_ATTRIBUTE_NODFS_VALUE] = {.type = NLA_U32},
 	[WIFI_ATTRIBUTE_COUNTRY_CODE] = {.type = NLA_STRING},
-
+#if CFG_SUPPORT_OLD_VENDOR_HAL
 	[WIFI_ATTRIBUTE_MAX_RSSI] = {.type = NLA_U32},
 	[WIFI_ATTRIBUTE_MIN_RSSI] = {.type = NLA_U32},
 	[WIFI_ATTRIBUTE_RSSI_MONITOR_START] = {.type = NLA_U32},
-
+#endif
 	[WIFI_ATTRIBUTE_ROAMING_CAPABILITIES] = {.type = NLA_UNSPEC},
 	[WIFI_ATTRIBUTE_ROAMING_BLACKLIST_NUM] = {.type = NLA_U32},
-	[WIFI_ATTRIBUTE_ROAMING_BLACKLIST_BSSID] = {.type = NLA_UNSPEC},
+#if KERNEL_VERSION(5, 9, 0) <= LINUX_VERSION_CODE
+	[WIFI_ATTRIBUTE_ROAMING_BLACKLIST_BSSID] =
+		NLA_POLICY_EXACT_LEN_WARN(MAC_ADDR_LEN),
+#else
+	[WIFI_ATTRIBUTE_ROAMING_BLACKLIST_BSSID] = {
+		.type = NLA_BINARY, .len = MAC_ADDR_LEN},
+#endif
 	[WIFI_ATTRIBUTE_ROAMING_WHITELIST_NUM] = {.type = NLA_U32},
-	[WIFI_ATTRIBUTE_ROAMING_WHITELIST_SSID] = {.type = NLA_UNSPEC},
+#if KERNEL_VERSION(5, 9, 0) <= LINUX_VERSION_CODE
+	[WIFI_ATTRIBUTE_ROAMING_WHITELIST_SSID] = NLA_POLICY_MIN_LEN(0),
+#elif KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+	[WIFI_ATTRIBUTE_ROAMING_WHITELIST_SSID] = {
+		.type = NLA_MIN_LEN, .len = 0 },
+#else
+	[WIFI_ATTRIBUTE_ROAMING_WHITELIST_SSID] = {.type = NLA_BINARY},
+#endif
+	[WIFI_ATTRIBUTE_ROAMING_STATE] = {.type = NLA_U32},
 };
 
 static struct nla_policy nla_parse_gscan_policy[GSCAN_ATTRIBUTE_SIGNIFICANT_CHANGE_FLUSH + 1] = {
@@ -170,24 +208,41 @@ static struct nla_policy nla_parse_gscan_policy[GSCAN_ATTRIBUTE_SIGNIFICANT_CHAN
 	[GSCAN_ATTRIBUTE_SIGNIFICANT_CHANGE_FLUSH] = {.type = NLA_U8},
 };
 
-static struct nla_policy nla_parse_offloading_policy[MKEEP_ALIVE_ATTRIBUTE_PERIOD_MSEC + 1] = {
+const struct nla_policy nla_parse_offloading_policy[MKEEP_ALIVE_ATTRIBUTE_PERIOD_MSEC + 1] = {
 	[MKEEP_ALIVE_ATTRIBUTE_ID] = {.type = NLA_U8},
 	[MKEEP_ALIVE_ATTRIBUTE_IP_PKT] = {.type = NLA_UNSPEC},
 	[MKEEP_ALIVE_ATTRIBUTE_IP_PKT_LEN] = {.type = NLA_U16},
-	[MKEEP_ALIVE_ATTRIBUTE_SRC_MAC_ADDR] = {.type = NLA_UNSPEC},
-	[MKEEP_ALIVE_ATTRIBUTE_DST_MAC_ADDR] = {.type = NLA_UNSPEC},
+#if KERNEL_VERSION(5, 9, 0) <= LINUX_VERSION_CODE
+	[MKEEP_ALIVE_ATTRIBUTE_SRC_MAC_ADDR] =
+		NLA_POLICY_EXACT_LEN_WARN(MAC_ADDR_LEN),
+	[MKEEP_ALIVE_ATTRIBUTE_DST_MAC_ADDR] =
+		NLA_POLICY_EXACT_LEN_WARN(MAC_ADDR_LEN),
+#else
+	[MKEEP_ALIVE_ATTRIBUTE_SRC_MAC_ADDR] = {
+		.type = NLA_BINARY, .len = MAC_ADDR_LEN},
+	[MKEEP_ALIVE_ATTRIBUTE_DST_MAC_ADDR] = {
+		.type = NLA_BINARY, .len = MAC_ADDR_LEN},
+#endif
 	[MKEEP_ALIVE_ATTRIBUTE_PERIOD_MSEC] = {.type = NLA_U32},
 };
 
-static const struct nla_policy nla_get_acs_policy[
+const struct nla_policy nla_get_acs_policy[
 		WIFI_VENDOR_ATTR_ACS_MAX + 1] = {
 	[WIFI_VENDOR_ATTR_ACS_HW_MODE] = { .type = NLA_U8 },
 	[WIFI_VENDOR_ATTR_ACS_HT_ENABLED] = { .type = NLA_FLAG },
 	[WIFI_VENDOR_ATTR_ACS_HT40_ENABLED] = { .type = NLA_FLAG },
 	[WIFI_VENDOR_ATTR_ACS_VHT_ENABLED] = { .type = NLA_FLAG },
 	[WIFI_VENDOR_ATTR_ACS_CHWIDTH] = { .type = NLA_U16 },
+#if KERNEL_VERSION(5, 9, 0) <= LINUX_VERSION_CODE
+	[WIFI_VENDOR_ATTR_ACS_CH_LIST] = NLA_POLICY_MIN_LEN(0),
+	[WIFI_VENDOR_ATTR_ACS_FREQ_LIST] = NLA_POLICY_MIN_LEN(0),
+#elif KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+	[WIFI_VENDOR_ATTR_ACS_CH_LIST] = { .type = NLA_MIN_LEN, .len = 0 },
+	[WIFI_VENDOR_ATTR_ACS_FREQ_LIST] = { .type = NLA_MIN_LEN, .len = 0 },
+#else
 	[WIFI_VENDOR_ATTR_ACS_CH_LIST] = { .type = NLA_UNSPEC },
 	[WIFI_VENDOR_ATTR_ACS_FREQ_LIST] = { .type = NLA_UNSPEC },
+#endif
 };
 
 /*******************************************************************************
@@ -1322,19 +1377,27 @@ int mtk_cfg80211_vendor_set_rssi_monitoring(struct wiphy *wiphy, struct wireless
 		goto nla_put_failure;
 	kalMemZero(attr, sizeof(struct nlattr *) * (WIFI_ATTRIBUTE_RSSI_MONITOR_START + 1));
 
-	if (NLA_PARSE_NESTED(attr, WIFI_ATTRIBUTE_RSSI_MONITOR_START,
-		(struct nlattr *)(data - NLA_HDRLEN), nla_parse_wifi_policy) < 0) {
-		DBGLOG(REQ, ERROR, "%s nla_parse_nested failed\n", __func__);
+	if (NLA_PARSE_NESTED(attr,
+			WIFI_ATTRIBUTE_RSSI_MONITOR_START,
+			(struct nlattr *)(data - NLA_HDRLEN),
+#if KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+			nla_parse_wifi_rssi_monitor) < 0) {
+#else
+			nla_parse_wifi_attribute) < 0) {
+#endif
+		DBGLOG(REQ, ERROR, "%s nla_parse_nested failed\n",
+		       __func__);
 		goto nla_put_failure;
 	}
 
-	for (i = WIFI_ATTRIBUTE_MAX_RSSI; i <= WIFI_ATTRIBUTE_RSSI_MONITOR_START; i++) {
+#if !CFG_SUPPORT_OLD_VENDOR_HAL
+	for (i = WIFI_ATTRIBUTE_RSSI_MONITOR_MAX_RSSI; i <= WIFI_ATTRIBUTE_RSSI_MONITOR_START; i++) {
 		if (attr[i]) {
 			switch (i) {
-			case WIFI_ATTRIBUTE_MAX_RSSI:
+			case WIFI_ATTRIBUTE_RSSI_MONITOR_MAX_RSSI:
 				rRSSIMonitor.max_rssi_value = nla_get_u32(attr[i]);
 				break;
-			case WIFI_ATTRIBUTE_MIN_RSSI:
+			case WIFI_ATTRIBUTE_RSSI_MONITOR_MIN_RSSI:
 				rRSSIMonitor.min_rssi_value = nla_get_u32(attr[i]);
 				break;
 			case WIFI_ATTRIBUTE_RSSI_MONITOR_START:
@@ -1343,6 +1406,7 @@ int mtk_cfg80211_vendor_set_rssi_monitoring(struct wiphy *wiphy, struct wireless
 			}
 		}
 	}
+#endif
 
 	DBGLOG(REQ, INFO, "mMax_rssi=%d, mMin_rssi=%d enable=%d\r\n",
 	       rRSSIMonitor.max_rssi_value, rRSSIMonitor.min_rssi_value, rRSSIMonitor.enable);
@@ -1351,8 +1415,7 @@ int mtk_cfg80211_vendor_set_rssi_monitoring(struct wiphy *wiphy, struct wireless
 	ASSERT(prGlueInfo);
 
 	if (rRSSIMonitor.enable == TRUE) {
-		if (wdev->current_bss == NULL ||
-		    kalGetMediaStateIndicated(prGlueInfo) == PARAM_MEDIA_STATE_DISCONNECTED) {
+		if (kalGetMediaStateIndicated(prGlueInfo) == PARAM_MEDIA_STATE_DISCONNECTED) {
 			DBGLOG(REQ, TRACE, "Reject Requsts to enable RSSI monitor when disconnected\n");
 			return -EINVAL;
 		}

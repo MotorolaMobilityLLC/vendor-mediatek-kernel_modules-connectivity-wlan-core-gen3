@@ -1457,7 +1457,7 @@ typedef struct _BOOTP_PROTOCOL_T {
 	UINT_8 aucCHAddr[16];
 	UINT_8 aucServerName[64];
 	UINT_8 aucFileName[128];
-	UINT_8 aucOptions[0];
+	UINT_8 aucOptions[];
 } __KAL_ATTRIB_PACKED__ BOOTP_PROTOCOL_T, *P_BOOTP_PROTOCOL_T;
 
 /* IEEE 802.11 WLAN Frame Structure */
@@ -1583,7 +1583,7 @@ typedef struct _WLAN_BEACON_FRAME_T {
 	UINT_32 au4Timestamp[2];	/* Timestamp */
 	UINT_16 u2BeaconInterval;	/* Beacon Interval */
 	UINT_16 u2CapInfo;	/* Capability */
-	UINT_8 aucInfoElem[1];	/* Various IEs, start from SSID */
+	UINT_8 aucInfoElem[];	/* Various IEs, start from SSID */
 } __KAL_ATTRIB_PACKED__ WLAN_BEACON_FRAME_T, *P_WLAN_BEACON_FRAME_T;
 
 typedef struct _WLAN_BEACON_FRAME_BODY_T {
@@ -1591,7 +1591,7 @@ typedef struct _WLAN_BEACON_FRAME_BODY_T {
 	UINT_32 au4Timestamp[2];	/* Timestamp */
 	UINT_16 u2BeaconInterval;	/* Beacon Interval */
 	UINT_16 u2CapInfo;	/* Capability */
-	UINT_8 aucInfoElem[1];	/* Various IEs, start from SSID */
+	UINT_8 aucInfoElem[];	/* Various IEs, start from SSID */
 } __KAL_ATTRIB_PACKED__ WLAN_BEACON_FRAME_BODY_T, *P_WLAN_BEACON_FRAME_BODY_T;
 
 /* 7.2.3.3 WLAN Management Frame - Disassociation Frame */
@@ -1605,7 +1605,7 @@ typedef struct _WLAN_DISASSOC_FRAME_T {
 	UINT_16 u2SeqCtrl;	/* Sequence Control */
 	/* Disassociation frame body */
 	UINT_16 u2ReasonCode;	/* Reason code */
-	UINT_8 aucInfoElem[1];	/* Various IEs, possible no. */
+	UINT_8 aucInfoElem[];	/* Various IEs, possible no. */
 } __KAL_ATTRIB_PACKED__ WLAN_DISASSOC_FRAME_T, *P_WLAN_DISASSOC_FRAME_T;
 
 /* 7.2.3.4 WLAN Management Frame - Association Request frame */
@@ -1620,7 +1620,7 @@ typedef struct _WLAN_ASSOC_REQ_FRAME_T {
 	/* Association Request frame body */
 	UINT_16 u2CapInfo;	/* Capability information */
 	UINT_16 u2ListenInterval;	/* Listen interval */
-	UINT_8 aucInfoElem[1];	/* Information elements, include WPA IE */
+	UINT_8 aucInfoElem[];	/* Information elements, include WPA IE */
 } __KAL_ATTRIB_PACKED__ WLAN_ASSOC_REQ_FRAME_T, *P_WLAN_ASSOC_REQ_FRAME_T;
 
 /* 7.2.3.5 WLAN Management Frame - Association Response frame */
@@ -1636,7 +1636,7 @@ typedef struct _WLAN_ASSOC_RSP_FRAME_T {
 	UINT_16 u2CapInfo;	/* Capability information */
 	UINT_16 u2StatusCode;	/* Status code */
 	UINT_16 u2AssocId;	/* Association ID */
-	UINT_8 aucInfoElem[1];	/*
+	UINT_8 aucInfoElem[];	/*
 				 * Information elements, such as
 				 * supported rates, and etc.
 				 */
@@ -1655,7 +1655,7 @@ typedef struct _WLAN_REASSOC_REQ_FRAME_T {
 	UINT_16 u2CapInfo;	/* Capability information */
 	UINT_16 u2ListenInterval;	/* Listen interval */
 	UINT_8 aucCurrentAPAddr[MAC_ADDR_LEN];	/* Current AP address */
-	UINT_8 aucInfoElem[1];	/* Information elements, include WPA IE */
+	UINT_8 aucInfoElem[];	/* Information elements, include WPA IE */
 } __KAL_ATTRIB_PACKED__ WLAN_REASSOC_REQ_FRAME_T, *P_WLAN_REASSOC_REQ_FRAME_T;
 
 /*
@@ -1680,7 +1680,7 @@ typedef struct _WLAN_AUTH_FRAME_T {
 	UINT_16 u2AuthAlgNum;	/* Authentication algorithm number */
 	UINT_16 u2AuthTransSeqNo;	/* Authentication transaction sequence number */
 	UINT_16 u2StatusCode;	/* Status code */
-	UINT_8 aucInfoElem[1];	/* Various IEs for Fast BSS Transition */
+	UINT_8 aucInfoElem[];	/* Various IEs for Fast BSS Transition */
 } __KAL_ATTRIB_PACKED__ WLAN_AUTH_FRAME_T, *P_WLAN_AUTH_FRAME_T;
 
 /* 7.2.3.11 WLAN Management Frame - Deauthentication Frame */
@@ -1694,7 +1694,7 @@ typedef struct _WLAN_DEAUTH_FRAME_T {
 	UINT_16 u2SeqCtrl;	/* Sequence Control */
 	/* Deauthentication frame body */
 	UINT_16 u2ReasonCode;	/* Reason code */
-	UINT_8 aucInfoElem[1];	/* Various IEs, possible no. */
+	UINT_8 aucInfoElem[];	/* Various IEs, possible no. */
 } __KAL_ATTRIB_PACKED__ WLAN_DEAUTH_FRAME_T, *P_WLAN_DEAUTH_FRAME_T;
 
 /* 3 Information Elements. */
@@ -1702,7 +1702,7 @@ typedef struct _WLAN_DEAUTH_FRAME_T {
 typedef struct _IE_HDR_T {
 	UINT_8 ucId;
 	UINT_8 ucLength;
-	UINT_8 aucInfo[1];
+	UINT_8 aucInfo[];
 } __KAL_ATTRIB_PACKED__ IE_HDR_T, *P_IE_HDR_T;
 
 /* 7.3.2.1 SSID element */
@@ -1716,7 +1716,7 @@ typedef struct _IE_SSID_T {
 typedef struct _IE_SUPPORTED_RATE_T {
 	UINT_8 ucId;
 	UINT_8 ucLength;
-	UINT_8 aucSupportedRates[0]; /* Variable size, should no more than 8 */
+	UINT_8 aucSupportedRates[]; /* Variable size, should no more than 8 */
 } __KAL_ATTRIB_PACKED__ IE_SUPPORTED_RATE_T, *P_IE_SUPPORTED_RATE_T;
 
 /* 7.3.2.4 DS Parameter Set element */
@@ -1743,7 +1743,7 @@ typedef struct _IE_TIM_T {
 	UINT_8 ucDTIMCount;
 	UINT_8 ucDTIMPeriod;
 	UINT_8 ucBitmapControl;
-	UINT_8 aucPartialVirtualMap[1];
+	UINT_8 aucPartialVirtualMap[];
 } __KAL_ATTRIB_PACKED__ IE_TIM_T, *P_IE_TIM_T;
 
 /* 7.3.2.7 IBSS Parameter Set element */
@@ -1794,7 +1794,7 @@ typedef struct _IE_COUNTRY_T {
 	UINT_8 ucId;
 	UINT_8 ucLength;
 	UINT_8 aucCountryStr[3];
-	COUNTRY_INFO_SUBBAND_TRIPLET_T arCountryStr[1];
+	COUNTRY_INFO_SUBBAND_TRIPLET_T arCountryStr[];
 } __KAL_ATTRIB_PACKED__ IE_COUNTRY_T, *P_IE_COUNTRY_T;
 #endif /* CFG_SUPPORT_802_11D */
 
@@ -1809,7 +1809,7 @@ typedef struct _IE_ERP_T {
 typedef struct _IE_EXT_SUPPORTED_RATE_T {
 	UINT_8 ucId;
 	UINT_8 ucLength;
-	UINT_8 aucExtSupportedRates[0]; /* Variable size */
+	UINT_8 aucExtSupportedRates[]; /* Variable size */
 } __KAL_ATTRIB_PACKED__ IE_EXT_SUPPORTED_RATE_T, *P_IE_EXT_SUPPORTED_RATE_T;
 
 /* 7.3.2.15 Power Constraint element */
@@ -1884,7 +1884,7 @@ typedef struct _IE_MEASUREMENT_REQ_T {
 	UINT_8 ucToken;
 	UINT_8 ucRequestMode;
 	UINT_8 ucMeasurementType;
-	UINT_8 aucRequestFields[1];
+	UINT_8 aucRequestFields[];
 } __KAL_ATTRIB_PACKED__ IE_MEASUREMENT_REQ_T, *P_IE_MEASUREMENT_REQ_T;
 
 /* 7.3.2.60 20/40 BSS Coexistence element */
@@ -1921,13 +1921,13 @@ struct __KAL_ATTRIB_PACKED__ IE_NEIGHBOR_REPORT_T {
 	UINT_8 ucOperClass; /* Hotspot Configuration */
 	UINT_8 ucChnlNumber;
 	UINT_8 ucPhyType;
-	UINT_8 aucSubElem[0];
+	UINT_8 aucSubElem[];
 };
 
 struct __KAL_ATTRIB_PACKED__ SUB_ELEMENT_T {
 	UINT_8 ucSubID;
 	UINT_8 ucLength;
-	UINT_8 aucOptInfo[1];
+	UINT_8 aucOptInfo[];
 };
 
 typedef struct _SM_BASIC_REQ_T {
@@ -1946,7 +1946,7 @@ typedef struct _RM_CHNL_LOAD_REQ_T {
 	UINT_8 ucChannel;
 	UINT_16 u2RandomInterval;
 	UINT_16 u2Duration;
-	UINT_8 aucSubElements[1];
+	UINT_8 aucSubElements[];
 } __KAL_ATTRIB_PACKED__ RM_CHNL_LOAD_REQ_T, *P_RM_CHNL_LOAD_REQ_T;
 
 typedef RM_CHNL_LOAD_REQ_T RM_NOISE_HISTOGRAM_REQ_T, *P_RM_NOISE_HISTOGRAM_REQ_T;
@@ -1958,7 +1958,7 @@ typedef struct _RM_BCN_REQ_T {
 	UINT_16 u2Duration;
 	UINT_8 ucMeasurementMode;
 	UINT_8 aucBssid[6];
-	UINT_8 aucSubElements[1];
+	UINT_8 aucSubElements[];
 } __KAL_ATTRIB_PACKED__ RM_BCN_REQ_T, *P_RM_BCN_REQ_T;
 
 typedef struct _RM_FRAME_REQ_T {
@@ -1968,7 +1968,7 @@ typedef struct _RM_FRAME_REQ_T {
 	UINT_16 u2Duration;
 	UINT_8 ucFrameReqType;
 	UINT_8 aucMacAddr[6];
-	UINT_8 aucSubElements[1];
+	UINT_8 aucSubElements[];
 } __KAL_ATTRIB_PACKED__ RM_FRAME_REQ_T, *P_RM_FRAME_REQ_T;
 
 typedef struct _RM_STA_STATS_REQ_T {
@@ -1976,7 +1976,7 @@ typedef struct _RM_STA_STATS_REQ_T {
 	UINT_16 u2RandomInterval;
 	UINT_16 u2Duration;
 	UINT_8 ucGroupID;
-	UINT_8 aucSubElements[1];
+	UINT_8 aucSubElements[];
 } __KAL_ATTRIB_PACKED__ RM_STA_STATS_REQ_T, *P_RM_STA_STATS_REQ_T;
 
 typedef struct _RM_LCI_REQ_T {
@@ -1984,7 +1984,7 @@ typedef struct _RM_LCI_REQ_T {
 	UINT_8 ucLatitudeResolution;
 	UINT_8 ucLongitudeResolution;
 	UINT_8 ucAltitudeResolution;
-	UINT_8 aucSubElements[1];
+	UINT_8 aucSubElements[];
 } __KAL_ATTRIB_PACKED__ RM_LCI_REQ_T, *P_RM_LCI_REQ_T;
 
 typedef struct _RM_TS_MEASURE_REQ_T {
@@ -1993,12 +1993,12 @@ typedef struct _RM_TS_MEASURE_REQ_T {
 	UINT_8 aucPeerStaAddr[6];
 	UINT_8 ucTrafficID;
 	UINT_8 ucBin0Range;
-	UINT_8 aucSubElements[1];
+	UINT_8 aucSubElements[];
 } __KAL_ATTRIB_PACKED__ RM_TS_MEASURE_REQ_T, *P_RM_TS_MEASURE_REQ_T;
 
 typedef struct _RM_MEASURE_PAUSE_REQ_T {
 	UINT_16 u2PauseTime;
-	UINT_8 aucSubElements[1];
+	UINT_8 aucSubElements[];
 } __KAL_ATTRIB_PACKED__ RM_MEASURE_PAUSE_REQ_T, *P_RM_MEASURE_PAUSE_REQ_T;
 
 /* 7.3.2.22 Measurement Report element */
@@ -2008,7 +2008,7 @@ typedef struct _IE_MEASUREMENT_REPORT_T {
 	UINT_8 ucToken;
 	UINT_8 ucReportMode;
 	UINT_8 ucMeasurementType;
-	UINT_8 aucReportFields[1];
+	UINT_8 aucReportFields[];
 } __KAL_ATTRIB_PACKED__ IE_MEASUREMENT_REPORT_T, *P_IE_MEASUREMENT_REPORT_T;
 
 typedef struct _SM_BASIC_REPORT_T {
@@ -2061,7 +2061,7 @@ struct __KAL_ATTRIB_PACKED__ RM_BCN_REPORT {
 	UINT_8 aucBSSID[MAC_ADDR_LEN];
 	UINT_8 ucAntennaID;
 	UINT_8 aucParentTSF[4];
-	UINT_8 aucOptElem[0];
+	UINT_8 aucOptElem[];
 };
 
 struct __KAL_ATTRIB_PACKED__ RM_TSM_REPORT {
@@ -2079,7 +2079,7 @@ struct __KAL_ATTRIB_PACKED__ RM_TSM_REPORT {
 	UINT_32 u4AvgDelay;
 	UINT_8 ucBin0Range;
 	UINT_32 u4Bin[6];
-	UINT_8 aucOptSubElems[0];
+	UINT_8 aucOptSubElems[];
 };
 
 /* 7.3.2.23 Quiet element */
@@ -2096,7 +2096,7 @@ typedef struct _IE_QUIET_T {
 typedef struct _IE_EXT_CAP_T {
 	UINT_8 ucId;
 	UINT_8 ucLength;
-	UINT_8 aucCapabilities[1];
+	UINT_8 aucCapabilities[];
 } __KAL_ATTRIB_PACKED__ IE_EXT_CAP_T, *P_EXT_CAP_T;
 
 /* 7.3.2.27 Extended Capabilities element */
@@ -2218,7 +2218,7 @@ typedef struct _IE_INTOLERANT_CHNL_REPORT_T {
 	UINT_8 ucId;
 	UINT_8 ucLength;
 	UINT_8 ucRegulatoryClass;
-	UINT_8 aucChannelList[1];
+	UINT_8 aucChannelList[];
 } __KAL_ATTRIB_PACKED__ IE_INTOLERANT_CHNL_REPORT_T, *P_IE_INTOLERANT_CHNL_REPORT_T;
 
 /* 7.3.2.59 OBSS Scan Parameters element */
@@ -2254,7 +2254,7 @@ typedef struct _WLAN_ACTION_FRAME {
 	/* Action frame body */
 	UINT_8 ucCategory;	/* Category */
 	UINT_8 ucAction;	/* Action Value */
-	UINT_8 ucActionDetails[1];	/* Action details */
+	UINT_8 ucActionDetails[];	/* Action details */
 } __KAL_ATTRIB_PACKED__ WLAN_ACTION_FRAME, *P_WLAN_ACTION_FRAME;
 
 /* public Action frame format */
@@ -2287,7 +2287,7 @@ typedef struct _ACTION_SM_REQ_FRAME {
 	UINT_8 ucCategory;	/* Category */
 	UINT_8 ucAction;	/* Action Value */
 	UINT_8 ucDialogToken;	/* Dialog Token */
-	UINT_8 aucInfoElem[1];	/* Information elements  */
+	UINT_8 aucInfoElem[];	/* Information elements  */
 } __KAL_ATTRIB_PACKED__ ACTION_SM_REQ_FRAME, *P_ACTION_SM_REQ_FRAME;
 
 /* 7.4.1.2 Spectrum Measurement Report frame format */
@@ -2305,7 +2305,7 @@ typedef struct _ACTION_CHANNEL_SWITCH_FRAME {
 	/* ADDTS Request frame body */
 	UINT_8 ucCategory;	/* Category */
 	UINT_8 ucAction;	/* Action Value */
-	UINT_8 aucInfoElem[1];	/* Information elements */
+	UINT_8 aucInfoElem[];	/* Information elements */
 } __KAL_ATTRIB_PACKED__ ACTION_CHANNEL_SWITCH_FRAME, *P_ACTION_CHANNEL_SWITCH_FRAME;
 
 /* 7.4.2.1 ADDTS Request frame format */
@@ -2321,7 +2321,7 @@ typedef struct _ACTION_ADDTS_REQ_FRAME {
 	UINT_8 ucCategory;	/* Category */
 	UINT_8 ucAction;	/* Action Value */
 	UINT_8 ucDialogToken;	/* Dialog Token */
-	UINT_8 aucInfoElem[1];	/*
+	UINT_8 aucInfoElem[];	/*
 				 * Information elements, such as
 				 * TS Delay, and etc.
 				 */
@@ -2341,7 +2341,7 @@ typedef struct _ACTION_ADDTS_RSP_FRAME {
 	UINT_8 ucAction;	/* Action Value */
 	UINT_8 ucDialogToken;	/* Dialog Token */
 	UINT_8 ucStatusCode;	/* WMM Status Code is of one byte */
-	UINT_8 aucInfoElem[1];	/*
+	UINT_8 aucInfoElem[];	/*
 				 * Information elements, such as
 				 * TS Delay, and etc.
 				 */
@@ -2374,7 +2374,7 @@ struct _ACTION_QOS_MAP_CONFIGURE_FRAME {
 	/* DELTS frame body */
 	uint8_t ucCategory;	/* Category */
 	uint8_t ucAction;	/* Action Value */
-	uint8_t qosMapSet[1];	/* qosmapset IE */
+	uint8_t qosMapSet[];	/* qosmapset IE */
 };
 
 /* 7.4.4.1 ADDBA Request frame format */
@@ -2455,7 +2455,7 @@ typedef struct _ACTION_RM_REQ_FRAME {
 	UINT_8 ucAction;	/* Action Value */
 	UINT_8 ucDialogToken;	/* Dialog Token */
 	UINT_16 u2Repetitions;	/* Number of repetitions */
-	UINT_8 aucInfoElem[1];	/*
+	UINT_8 aucInfoElem[];	/*
 				 * Measurement Request elements, such as
 				 * channel load request, and etc.
 				 */
@@ -2474,7 +2474,7 @@ typedef struct _ACTION_RM_REPORT_FRAME {
 	UINT_8 ucCategory;	/* Category */
 	UINT_8 ucAction;	/* Action Value */
 	UINT_8 ucDialogToken;	/* Dialog Token */
-	UINT_8 aucInfoElem[1];	/*
+	UINT_8 aucInfoElem[];	/*
 				 * Measurement Report elements, such as
 				 * channel load report, and etc.
 				 */
@@ -2595,7 +2595,7 @@ struct ACTION_NEIGHBOR_REPORT_FRAME {
 	UINT_8 ucCategory;	/* Category */
 	UINT_8 ucAction;	/* Action Value */
 	UINT_8 ucDialogToken;	/* Dialog Token */
-	UINT_8 aucInfoElem[1];	/* subelements */
+	UINT_8 aucInfoElem[];	/* subelements */
 };
 
 /* 3 Information Elements from WFA. */
@@ -2640,7 +2640,7 @@ typedef struct _IE_MTK_OUI_T {
 	UINT_8 ucLength;
 	UINT_8 aucOui[3];
 	UINT_8 aucCapability[4];
-	UINT_8 aucInfoElem[1];
+	UINT_8 aucInfoElem[];
 } __KAL_ATTRIB_PACKED__ IE_MTK_OUI_T, *P_IE_MTK_OUI_T;
 
 struct __KAL_ATTRIB_PACKED__ SUB_IE_BSS_TERM_DURATION_T {
@@ -2689,7 +2689,7 @@ struct __KAL_ATTRIB_PACKED__ ACTION_BTM_REQ_FRAME_T {
 	UINT_8 ucRequestMode;
 	UINT_16 u2DisassocTimer;
 	UINT_8 ucValidityInterval;
-	UINT_8 aucOptInfo[0];
+	UINT_8 aucOptInfo[];
 	/* Optional: Bss Termination Duration(0~12 bytes),
 	** Session Information URL, Bss Transition Candidate List
 	*/
@@ -2710,7 +2710,7 @@ struct __KAL_ATTRIB_PACKED__ ACTION_BTM_RSP_FRAME_T {
 	UINT_8 ucDialogToken;
 	UINT_8 ucStatusCode;
 	UINT_8 ucBssTermDelay;
-	UINT_8 aucOptInfo[0];
+	UINT_8 aucOptInfo[];
 	/* Optional Target BSSID and Transition Candidate Entry list */
 };
 
@@ -2728,13 +2728,13 @@ struct __KAL_ATTRIB_PACKED__ IE_FAST_TRANSITION_T {
 	UINT_8 aucMic[16]; /*  */
 	UINT_8 aucANonce[32]; /* Nonce of R1KH */
 	UINT_8 aucSNonce[32]; /* Nonce of S1KH */
-	UINT_8 aucOptParam[0];
+	UINT_8 aucOptParam[];
 };
 
 struct __KAL_ATTRIB_PACKED__ SUB_IE_FAST_TRANSITION_T {
 	UINT_8 ucSubId; /* 0, 4-255: reserved; 1: R1KH-ID; 2: GTK; 3: R0KH-ID */
 	UINT_8 ucLength; /* bytes, R1KH-ID: 6; GTK: 15-42; R0KH-ID: 1-48 */
-	UINT_8 aucData[1];
+	UINT_8 aucData[];
 };
 
 struct __KAL_ATTRIB_PACKED__ SUB_IE_GTK_T {
@@ -2761,7 +2761,7 @@ struct __KAL_ATTRIB_PACKED__ ACTION_LM_REQUEST_FRAME {
 	UINT_8 ucDialogToken;	/* Dialog Token */
 	UINT_8 ucTxPowerUsed;	/*  */
 	UINT_8 ucTxPowerMax;	/*  */
-	UINT_8 aucInfoElem[1];	/* subelements */
+	UINT_8 aucInfoElem[];	/* subelements */
 };
 
 /* 8.5.7.5 Link Measurement Report frame format */
@@ -2782,20 +2782,20 @@ struct __KAL_ATTRIB_PACKED__ ACTION_LM_REPORT_FRAME {
 	UINT_8 ucTxAntennaID;
 	UINT_8 ucRCPI;
 	UINT_8 ucRSNI;
-	UINT_8 aucInfoElem[1];	/* subelements */
+	UINT_8 aucInfoElem[];	/* subelements */
 };
 
 struct __KAL_ATTRIB_PACKED__ IE_REQUEST_T {
 	UINT_8 ucId; /* ELEM_ID_REQUEST */
 	UINT_8 ucLength; /* 0 to 237 */
-	UINT_8 aucReqIds[0];
+	UINT_8 aucReqIds[];
 };
 
 struct __KAL_ATTRIB_PACKED__ IE_AP_CHNL_REPORT_T {
 	UINT_8 ucId; /* ELEM_ID_AP_CHANNEL_REPORT */
 	UINT_8 ucLength; /* 1 to 237 */
 	UINT_8 ucOpClass;
-	UINT_8 aucChnlList[0];
+	UINT_8 aucChnlList[];
 };
 
 struct __KAL_ATTRIB_PACKED__ SUB_IE_REPORTING_DETAIL_T {
@@ -2837,7 +2837,7 @@ struct __KAL_ATTRIB_PACKED__ WMM_ACTION_TSPEC_FRAME {
 	UINT_8      ucAction;                   /* Action Value, value: 2, delts */
 	UINT_8		ucDlgToken;
 	UINT_8		ucStatusCode;
-	UINT_8		aucInfoElem[1];
+	UINT_8		aucInfoElem[];
 };
 
 #if defined(WINDOWS_DDK) || defined(WINDOWS_CE)

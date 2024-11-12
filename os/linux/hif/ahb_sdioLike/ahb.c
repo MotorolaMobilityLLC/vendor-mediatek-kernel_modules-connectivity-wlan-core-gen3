@@ -39,6 +39,7 @@
 #include "mt6630_reg.h"
 #include "sdio.h"
 #include "gl_rst.h"
+#include <linux/sched/clock.h>
 
 /*******************************************************************************
 *                              C O N S T A N T S

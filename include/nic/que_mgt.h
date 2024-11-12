@@ -32,7 +32,11 @@
  *                         C O M P I L E R   F L A G S
  ********************************************************************************
  */
-
+#include "nic_tx.h"
+#include "cnm_timer.h"
+#include "bss.h"
+#include "nic_cmd_event.h"
+#include "wlan_typedef.h"
 /*******************************************************************************
  *                    E X T E R N A L   R E F E R E N C E S
  ********************************************************************************
@@ -478,7 +482,7 @@ typedef struct _EVENT_BSS_ABSENCE_PRESENCE_T {
 	UINT_8 ucBssIndex;
 	UINT_8 ucIsAbsent;
 	UINT_8 ucBssFreeQuota;
-	UINT_8 aucReserved[1];
+	UINT_8 aucReserved[];
 } EVENT_BSS_ABSENCE_PRESENCE_T, *P_EVENT_BSS_ABSENCE_PRESENCE_T;
 
 typedef struct _EVENT_STA_CHANGE_PS_MODE_T {
@@ -510,7 +514,7 @@ typedef struct _EVENT_STA_UPDATE_FREE_QUOTA_T {
 	UINT_8 ucStaRecIdx;
 	UINT_8 ucUpdateMode;
 	UINT_8 ucFreeQuota;
-	UINT_8 aucReserved[1];
+	UINT_8 aucReserved[];
 } EVENT_STA_UPDATE_FREE_QUOTA_T, *P_EVENT_STA_UPDATE_FREE_QUOTA_T;
 
 typedef struct _EVENT_CHECK_REORDER_BUBBLE_T {
@@ -590,7 +594,7 @@ typedef struct _IE_WMM_TSPEC_T {
 	UINT_8 ucVersion;	/* Version */
 	/* WMM TSPEC body */
 	UINT_8 aucTsInfo[3];	/* TS Info */
-	UINT_8 aucTspecBodyPart[1];	/* Note: Utilize PARAM_QOS_TSPEC to fill (memory copy) */
+	UINT_8 aucTspecBodyPart[];	/* Note: Utilize PARAM_QOS_TSPEC to fill (memory copy) */
 } IE_WMM_TSPEC_T, *P_IE_WMM_TSPEC_T;
 
 typedef struct _IE_WMM_HDR_T {
@@ -600,7 +604,7 @@ typedef struct _IE_WMM_HDR_T {
 	UINT_8 ucOuiType;	/* OUI Type */
 	UINT_8 ucOuiSubtype;	/* OUI Subtype */
 	UINT_8 ucVersion;	/* Version */
-	UINT_8 aucBody[1];	/* IE body */
+	UINT_8 aucBody[];	/* IE body */
 } IE_WMM_HDR_T, *P_IE_WMM_HDR_T;
 
 typedef struct _AC_QUE_PARMS_T {

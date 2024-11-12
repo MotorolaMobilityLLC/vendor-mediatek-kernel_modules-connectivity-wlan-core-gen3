@@ -565,7 +565,7 @@ wlanoidSetP2pNetworkAddress(IN P_ADAPTER_T prAdapter,
 	WLAN_STATUS rStatus = WLAN_STATUS_SUCCESS;
 	UINT_32 i, j;
 	P_CMD_SET_NETWORK_ADDRESS_LIST prCmdNetworkAddressList;
-	P_PARAM_NETWORK_ADDRESS_LIST prNetworkAddressList = (P_PARAM_NETWORK_ADDRESS_LIST) pvSetBuffer;
+	P_PARAM_NETWORK_ADDRESS_LIST prNetworkAddressList = pvSetBuffer;
 	P_PARAM_NETWORK_ADDRESS prNetworkAddress;
 	P_PARAM_NETWORK_ADDRESS_IP prNetAddrIp;
 	UINT_32 u4IpAddressCount, u4CmdSize;
@@ -584,7 +584,7 @@ wlanoidSetP2pNetworkAddress(IN P_ADAPTER_T prAdapter,
 	*pu4SetInfoLen = 0;
 	u4IpAddressCount = 0;
 
-	prNetworkAddress = prNetworkAddressList->arAddress;
+	prNetworkAddress = (P_PARAM_NETWORK_ADDRESS)(prNetworkAddressList + 1);
 	for (i = 0; i < prNetworkAddressList->u4AddressCount; i++) {
 		if (prNetworkAddress->u2AddressType == PARAM_PROTOCOL_ID_TCP_IP &&
 		    prNetworkAddress->u2AddressLength == sizeof(PARAM_NETWORK_ADDRESS_IP)) {
@@ -608,7 +608,7 @@ wlanoidSetP2pNetworkAddress(IN P_ADAPTER_T prAdapter,
 	/* fill P_CMD_SET_NETWORK_ADDRESS_LIST */
 	prCmdNetworkAddressList->ucBssIndex = prNetworkAddressList->ucBssIdx;
 	prCmdNetworkAddressList->ucAddressCount = (UINT_8) u4IpAddressCount;
-	prNetworkAddress = prNetworkAddressList->arAddress;
+	prNetworkAddress = (P_PARAM_NETWORK_ADDRESS)(prNetworkAddressList + 1);
 	for (i = 0, j = 0; i < prNetworkAddressList->u4AddressCount; i++) {
 		if (prNetworkAddress->u2AddressType == PARAM_PROTOCOL_ID_TCP_IP &&
 		    prNetworkAddress->u2AddressLength == sizeof(PARAM_NETWORK_ADDRESS_IP)) {
@@ -762,7 +762,7 @@ wlanoidSetP2pSetNetworkAddress(IN P_ADAPTER_T prAdapter,
 	WLAN_STATUS rStatus = WLAN_STATUS_SUCCESS;
 	UINT_32 i, j;
 	P_CMD_SET_NETWORK_ADDRESS_LIST prCmdNetworkAddressList;
-	P_PARAM_NETWORK_ADDRESS_LIST prNetworkAddressList = (P_PARAM_NETWORK_ADDRESS_LIST) pvSetBuffer;
+	P_PARAM_NETWORK_ADDRESS_LIST prNetworkAddressList = pvSetBuffer;
 	P_PARAM_NETWORK_ADDRESS prNetworkAddress;
 	P_PARAM_NETWORK_ADDRESS_IP prNetAddrIp;
 	UINT_32 u4IpAddressCount, u4CmdSize;
@@ -783,7 +783,7 @@ wlanoidSetP2pSetNetworkAddress(IN P_ADAPTER_T prAdapter,
 	*pu4SetInfoLen = 0;
 	u4IpAddressCount = 0;
 
-	prNetworkAddress = prNetworkAddressList->arAddress;
+	prNetworkAddress = (P_PARAM_NETWORK_ADDRESS)(prNetworkAddressList + 1);
 	for (i = 0; i < prNetworkAddressList->u4AddressCount; i++) {
 		if (prNetworkAddress->u2AddressType == PARAM_PROTOCOL_ID_TCP_IP &&
 		    prNetworkAddress->u2AddressLength == sizeof(PARAM_NETWORK_ADDRESS_IP)) {
@@ -813,7 +813,8 @@ wlanoidSetP2pSetNetworkAddress(IN P_ADAPTER_T prAdapter,
 	/* only to set IP address to FW once ARP filter is enabled */
 	if (prAdapter->fgEnArpFilter) {
 		prCmdNetworkAddressList->ucAddressCount = (UINT_8) u4IpAddressCount;
-		prNetworkAddress = prNetworkAddressList->arAddress;
+		prNetworkAddress =
+			(P_PARAM_NETWORK_ADDRESS)(prNetworkAddressList + 1);
 
 		DBGLOG(INIT, INFO, "u4IpAddressCount (%u)\n", u4IpAddressCount);
 		for (i = 0, j = 0; i < prNetworkAddressList->u4AddressCount; i++) {
@@ -906,7 +907,7 @@ wlanoidSetP2PMulticastList(IN P_ADAPTER_T prAdapter,
 	if (u4SetBufferLen)
 		ASSERT(pvSetBuffer);
 
-	if (prAdapter->rAcpiState == ACPI_STATE_D3) {
+	if (prAdapter->rAcpiState == WLAN_ACPI_STATE_D3) {
 		DBGLOG(REQ, WARN,
 		       "Fail in set multicast list! (Adapter not ready). ACPI=D%d, Radio=%d\n",
 			prAdapter->rAcpiState, prAdapter->fgIsRadioOff);

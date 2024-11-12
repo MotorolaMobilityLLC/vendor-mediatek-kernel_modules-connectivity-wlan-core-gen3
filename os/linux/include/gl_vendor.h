@@ -190,25 +190,36 @@ typedef enum {
 	WIFI_ATTRIBUTE_NODFS_VALUE,
 	WIFI_ATTRIBUTE_COUNTRY_CODE,
 
+#if CFG_SUPPORT_OLD_VENDOR_HAL
 	WIFI_ATTRIBUTE_MAX_RSSI,
 	WIFI_ATTRIBUTE_MIN_RSSI,
 	WIFI_ATTRIBUTE_RSSI_MONITOR_START,
+#endif
 
 	WIFI_ATTRIBUTE_ROAMING_CAPABILITIES,
 	WIFI_ATTRIBUTE_ROAMING_BLACKLIST_NUM,
 	WIFI_ATTRIBUTE_ROAMING_BLACKLIST_BSSID,
 	WIFI_ATTRIBUTE_ROAMING_WHITELIST_NUM,
 	WIFI_ATTRIBUTE_ROAMING_WHITELIST_SSID,
-	WIFI_ATTRIBUTE_ROAMING_STATE
-
-
+	WIFI_ATTRIBUTE_ROAMING_STATE,
+	WIFI_ATTRIBUTE_MAX
 } WIFI_ATTRIBUTE;
 
+#if CFG_SUPPORT_OLD_VENDOR_HAL
 /* moved from wifi_logger.cpp */
 enum LOGGER_ATTRIBUTE {
 	LOGGER_ATTRIBUTE_DRIVER_VER,
-	LOGGER_ATTRIBUTE_FW_VER
+	LOGGER_ATTRIBUTE_FW_VER,
+	LOGGER_ATTRIBUTE_MAX
 };
+#else
+enum LOGGER_ATTRIBUTE {
+	LOGGER_ATTRIBUTE_INVALID    = 0,
+	LOGGER_ATTRIBUTE_DRIVER_VER = 1,
+	LOGGER_ATTRIBUTE_FW_VER     = 2,
+	LOGGER_ATTRIBUTE_MAX	    = 3
+};
+#endif
 
 typedef enum {
 	GSCAN_ATTRIBUTE_CAPABILITIES = 1,
@@ -371,6 +382,16 @@ enum WIFI_VENDOR_ATTR_ACS {
 		WIFI_VENDOR_ATTR_ACS_AFTER_LAST - 1
 };
 
+#if !CFG_SUPPORT_OLD_VENDOR_HAL
+enum WIFI_RSSI_MONITOR_ATTRIBUTE {
+	WIFI_ATTRIBUTE_RSSI_MONITOR_INVALID	  = 0,
+	WIFI_ATTRIBUTE_RSSI_MONITOR_MAX_RSSI      = 1,
+	WIFI_ATTRIBUTE_RSSI_MONITOR_MIN_RSSI      = 2,
+	WIFI_ATTRIBUTE_RSSI_MONITOR_START	  = 3,
+	WIFI_ATTRIBUTE_RSSI_MONITOR_ATTRIBUTE_MAX
+};
+#endif
+
 /*******************************************************************************
 *                             D A T A   T Y P E S
 ********************************************************************************
@@ -391,6 +412,19 @@ extern UINT_8 keyStructBuf[1024];	/* add/remove key shared buffer */
 #else
 extern UINT_8 keyStructBuf[100];	/* add/remove key shared buffer */
 #endif
+
+#if KERNEL_VERSION(5, 4, 0) <= LINUX_VERSION_CODE
+extern const struct nla_policy nla_parse_wifi_rssi_monitor[
+		WIFI_ATTRIBUTE_RSSI_MONITOR_ATTRIBUTE_MAX + 1];
+#endif
+extern const struct nla_policy nla_parse_wifi_attribute[
+		WIFI_ATTRIBUTE_MAX + 1];
+extern const struct nla_policy nla_get_version_policy[
+		LOGGER_ATTRIBUTE_MAX + 1];
+extern const struct nla_policy nla_parse_offloading_policy[
+		MKEEP_ALIVE_ATTRIBUTE_PERIOD_MSEC + 1];
+extern const struct nla_policy nla_get_acs_policy[
+		WIFI_VENDOR_ATTR_ACS_MAX + 1];
 
 /*******************************************************************************
 *                                 M A C R O S
@@ -438,6 +472,12 @@ extern UINT_8 keyStructBuf[100];	/* add/remove key shared buffer */
 #define NLA_PARSE(tb, maxtype, head, len, policy) \
 	nla_parse(tb, maxtype, head, len, policy)
 #endif
+#endif
+
+#if KERNEL_VERSION(5, 3, 0) <= LINUX_VERSION_CODE
+#define VENDOR_OPS_SET_POLICY(_val) .policy = (_val),
+#else
+#define VENDOR_OPS_SET_POLICY(_val)
 #endif
 
 /*******************************************************************************
@@ -553,7 +593,7 @@ typedef struct _PARAM_WIFI_GSCAN_FULL_RESULT {
 	PARAM_WIFI_GSCAN_RESULT fixed;
 	UINT_32 u4BucketMask;		/* scan chbucket bitmask */
 	UINT_32 ie_length;		/* byte length of Information Elements */
-	UINT_8  ie_data[1];		/* IE data to follow */
+	UINT_8  ie_data[];		/* IE data to follow */
 } PARAM_WIFI_GSCAN_FULL_RESULT, *P_PARAM_WIFI_GSCAN_FULL_RESULT;
 
 /* Significant wifi change */

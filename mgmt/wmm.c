@@ -605,6 +605,8 @@ static VOID wmmQueryTsmResult(P_ADAPTER_T prAdapter, ULONG ulParam)
 	struct WMM_INFO *prWmmInfo = &prAdapter->rWifiVar.rWmmInfo;
 	CMD_GET_TSM_STATISTICS_T rGetTsmStatistics;
 
+	kalMemZero(&rGetTsmStatistics, sizeof(rGetTsmStatistics));
+
 	DBGLOG(WMM, INFO, "Query TSM statistics, tid = %d\n", prTsmReq->ucTID);
 	DBGLOG(WMM, INFO, "%p , aci %d, duration %d\n", prTsmReq, prTsmReq->ucACI, prTsmReq->u2Duration);
 	rGetTsmStatistics.ucBssIdx = prAdapter->prAisBssInfo->ucBssIndex;
@@ -660,6 +662,8 @@ wmmRemoveTSM(P_ADAPTER_T prAdapter, struct ACTIVE_RM_TSM_REQ *prActiveTsm, BOOLE
 	if (fgNeedStop) {
 		CMD_SET_TSM_STATISTICS_REQUEST_T rTsmStatistics;
 		P_STA_RECORD_T prStaRec = NULL;
+
+		kalMemZero(&rTsmStatistics, sizeof(rTsmStatistics));
 
 		if (!prAdapter->prAisBssInfo) {
 			DBGLOG(WMM, ERROR, "prAisBssInfo is NULL\n");
@@ -1275,12 +1279,20 @@ BOOLEAN wmmAcmCanDequeue(P_ADAPTER_T prAdapter, UINT_8 ucAc, UINT_32 u4PktTxTime
 	struct SOFT_ACM_CTRL *prAcmCtrl = NULL;
 	struct WMM_INFO *prWmmInfo = &prAdapter->rWifiVar.rWmmInfo;
 	UINT_32 u4CurTime = 0;
+#if KERNEL_VERSION(5, 0, 0) <= LINUX_VERSION_CODE
+	struct timespec64 ts;
+#else
 	struct timespec ts;
+#endif
 
 	prAcmCtrl = &prWmmInfo->arAcmCtrl[ucAc];
 	if (!prAcmCtrl->u4AdmittedTime)
 		return FALSE;
+#if KERNEL_VERSION(5, 0, 0) <= LINUX_VERSION_CODE
+	ktime_get_boottime_ts64(&ts);
+#else
 	get_monotonic_boottime(&ts);
+#endif
 	u4CurTime = ts.tv_sec;
 	if (!TIME_BEFORE(u4CurTime, prAcmCtrl->u4IntervalEndSec)) {
 		u4CurTime++;
@@ -1320,7 +1332,11 @@ BOOLEAN wmmAcmCanDequeue(P_ADAPTER_T prAdapter, UINT_8 ucAc, UINT_32 u4PktTxTime
 	if (!timerPendingTimer(&prWmmInfo->rAcmDeqTimer)) {
 		UINT_32 u4EndMsec = prAcmCtrl->u4IntervalEndSec * 1000;
 
+#if KERNEL_VERSION(5, 0, 0) <= LINUX_VERSION_CODE
+		ktime_get_boottime_ts64(&ts);
+#else
 		get_monotonic_boottime(&ts);
+#endif
 		u4CurTime = ts.tv_sec * MSEC_PER_SEC;
 		u4CurTime += ts.tv_nsec / NSEC_PER_MSEC;
 		/* It is impossible that u4EndMsec is less than u4CurTime */

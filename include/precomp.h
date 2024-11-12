@@ -43,6 +43,8 @@
 ********************************************************************************
 */
 #include "gl_os.h"		/* Include "config.h" */
+#include <linux/sched/clock.h>       /* for sched_clock() */
+#include <linux/time.h>       /* Include/uapi/linux/time.h */
 
 #if CFG_ENABLE_WIFI_DIRECT
 #include "gl_p2p_os.h"

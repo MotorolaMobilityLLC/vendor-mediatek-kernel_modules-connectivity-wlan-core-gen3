@@ -147,10 +147,17 @@ mtk_cfg80211_change_iface(struct wiphy *wiphy,
  *         others:  failure
  */
 /*----------------------------------------------------------------------------*/
+#if KERNEL_VERSION(5, 15, 0) <= CFG80211_VERSION_CODE
+int
+mtk_cfg80211_add_key(struct wiphy *wiphy,
+		     struct net_device *ndev, int link_id,
+		     u8 key_index, bool pairwise, const u8 *mac_addr, struct key_params *params)
+#else
 int
 mtk_cfg80211_add_key(struct wiphy *wiphy,
 		     struct net_device *ndev,
 		     u8 key_index, bool pairwise, const u8 *mac_addr, struct key_params *params)
+#endif
 {
 	PARAM_KEY_T rKey;
 	P_GLUE_INFO_T prGlueInfo = NULL;
@@ -234,12 +241,21 @@ mtk_cfg80211_add_key(struct wiphy *wiphy,
  *         others:  failure
  */
 /*----------------------------------------------------------------------------*/
+#if KERNEL_VERSION(5, 15, 0) <= CFG80211_VERSION_CODE
+int
+mtk_cfg80211_get_key(struct wiphy *wiphy,
+		     struct net_device *ndev, int link_id,
+		     u8 key_index,
+		     bool pairwise,
+		     const u8 *mac_addr, void *cookie, void (*callback) (void *cookie, struct key_params *))
+#else
 int
 mtk_cfg80211_get_key(struct wiphy *wiphy,
 		     struct net_device *ndev,
 		     u8 key_index,
 		     bool pairwise,
 		     const u8 *mac_addr, void *cookie, void (*callback) (void *cookie, struct key_params *))
+#endif
 {
 	P_GLUE_INFO_T prGlueInfo = NULL;
 
@@ -265,7 +281,12 @@ mtk_cfg80211_get_key(struct wiphy *wiphy,
  *         others:  failure
  */
 /*----------------------------------------------------------------------------*/
+#if (KERNEL_VERSION(5, 15, 0) <= CFG80211_VERSION_CODE)
+int mtk_cfg80211_del_key(struct wiphy *wiphy, struct net_device *ndev,
+					int link_id, u8 key_index, bool pairwise, const u8 *mac_addr)
+#else
 int mtk_cfg80211_del_key(struct wiphy *wiphy, struct net_device *ndev, u8 key_index, bool pairwise, const u8 *mac_addr)
+#endif
 {
 	P_GLUE_INFO_T prGlueInfo = NULL;
 	WLAN_STATUS rStatus = WLAN_STATUS_SUCCESS;
@@ -314,8 +335,14 @@ int mtk_cfg80211_del_key(struct wiphy *wiphy, struct net_device *ndev, u8 key_in
  *         others:  failure
  */
 /*----------------------------------------------------------------------------*/
+#if (KERNEL_VERSION(5, 15, 0) <= CFG80211_VERSION_CODE)
+int
+mtk_cfg80211_set_default_key(struct wiphy *wiphy, struct net_device *ndev,
+						int link_id, u8 key_index, bool unicast, bool multicast)
+#else
 int
 mtk_cfg80211_set_default_key(struct wiphy *wiphy, struct net_device *ndev, u8 key_index, bool unicast, bool multicast)
+#endif
 {
 	P_GLUE_INFO_T prGlueInfo = NULL;
 	PARAM_DEFAULT_KEY_T rDefaultKey;
@@ -891,11 +918,13 @@ int mtk_cfg80211_connect(struct wiphy *wiphy, struct net_device *ndev, struct cf
 	 * Beacaus driver disconnected is done, but cfg80211 is disconnecting.
 	 * Reject this request.Supplicant will issue the connecting request again.
 	 */
+#if (LINUX_VERSION_CODE <= KERNEL_VERSION(5, 0, 0))
 	if (wdev->current_bss &&
 		kalGetMediaStateIndicated(prGlueInfo) == PARAM_MEDIA_STATE_DISCONNECTED) {
 		DBGLOG(REQ, WARN, "Reject this connecting request\n");
 		return -EALREADY;
 	}
+#endif
 
 	prConnSettings = &prGlueInfo->prAdapter->rWifiVar.rConnSettings;
 
@@ -1380,7 +1409,6 @@ int mtk_cfg80211_external_auth(struct wiphy *wiphy,
 int mtk_cfg80211_disconnect(struct wiphy *wiphy, struct net_device *ndev, u16 reason_code)
 {
 	P_GLUE_INFO_T prGlueInfo = NULL;
-	struct wireless_dev *wdev = NULL;
 	P_BSS_INFO_T prAisBssInfo = NULL;
 	WLAN_STATUS rStatus;
 	UINT_32 u4BufLen;
@@ -1389,7 +1417,6 @@ int mtk_cfg80211_disconnect(struct wiphy *wiphy, struct net_device *ndev, u16 re
 		DBGLOG(REQ, ERROR, "ndev is NULL\n");
 		return -EINVAL;
 	}
-	wdev = ndev->ieee80211_ptr;
 
 	prGlueInfo = (P_GLUE_INFO_T) wiphy_priv(wiphy);
 	if ((prGlueInfo == NULL) || (prGlueInfo->prAdapter == NULL)) {
@@ -1405,8 +1432,7 @@ int mtk_cfg80211_disconnect(struct wiphy *wiphy, struct net_device *ndev, u16 re
 		return -EFAULT;
 	}
 
-	DBGLOG(REQ, INFO, "Current_bss %d ssid_len %d StateIndicated %d %d\n",
-	       (wdev->current_bss == NULL) ? 0 : 1, wdev->ssid_len,
+	DBGLOG(REQ, INFO, "ssid_len %d StateIndicated %d %d\n",
 	       prAisBssInfo->eConnectionStateIndicated,
 	       prGlueInfo->eParamMediaStateIndicated);
 
@@ -1414,8 +1440,7 @@ int mtk_cfg80211_disconnect(struct wiphy *wiphy, struct net_device *ndev, u16 re
 	 * If yes, report disconnected to kernel directly since driver has
 	 * already stayed in disconnected state.
 	 */
-	if ((wdev->current_bss && wdev->ssid_len > 0) &&
-		prAisBssInfo->eConnectionStateIndicated
+	if (prAisBssInfo->eConnectionStateIndicated
 			== PARAM_MEDIA_STATE_DISCONNECTED) {
 		DBGLOG(REQ, ERROR,
 			"Kernel & driver have differnet conn state!!\n");
@@ -1705,6 +1730,7 @@ int mtk_cfg80211_set_rekey_data(struct wiphy *wiphy, struct net_device *dev, str
 	return 0;
 }
 
+#if (KERNEL_VERSION(5, 8, 0) > CFG80211_VERSION_CODE)
 void mtk_cfg80211_mgmt_frame_register(IN struct wiphy *wiphy,
 				      IN struct wireless_dev *wdev,
 				      IN u16 frame_type, IN bool reg)
@@ -1777,6 +1803,44 @@ void mtk_cfg80211_mgmt_frame_register(IN struct wiphy *wiphy,
 	} while (FALSE);
 
 }				/* mtk_cfg80211_mgmt_frame_register */
+#else
+void mtk_cfg80211_mgmt_frame_update(struct wiphy *wiphy,
+				struct wireless_dev *wdev,
+				struct mgmt_frame_regs *upd)
+{
+	P_GLUE_INFO_T prGlueInfo = (P_GLUE_INFO_T) NULL;
+	uint32_t *pu4PacketFilter = NULL;
+
+	if ((wiphy == NULL) || (wdev == NULL) || (upd == NULL)) {
+		DBGLOG(INIT, TRACE, "Invalidate params\n");
+		return;
+	}
+
+	prGlueInfo = (P_GLUE_INFO_T) wiphy_priv(wiphy);
+
+	pu4PacketFilter = &prGlueInfo->u4OsMgmtFrameFilter;
+	*pu4PacketFilter = 0;
+
+	if (upd->interface_stypes & MASK_MAC_FRAME_PROBE_REQ)
+		*pu4PacketFilter |= PARAM_PACKET_FILTER_PROBE_REQ;
+
+	if (upd->interface_stypes & MASK_MAC_FRAME_ACTION)
+		*pu4PacketFilter |= PARAM_PACKET_FILTER_ACTION_FRAME;
+#if CFG_SUPPORT_SOFTAP_WPA3
+	if (upd->interface_stypes & MASK_MAC_FRAME_AUTH)
+		*pu4PacketFilter |= PARAM_PACKET_FILTER_AUTH;
+
+	if (upd->interface_stypes & MASK_MAC_FRAME_ASSOC_REQ)
+		*pu4PacketFilter |= PARAM_PACKET_FILTER_ASSOC_REQ;
+#endif
+
+	set_bit(GLUE_FLAG_FRAME_FILTER_AIS_BIT,
+			&prGlueInfo->ulFlag);
+
+	/* wake up main thread */
+	wake_up_interruptible(&prGlueInfo->waitq);
+}
+#endif
 
 /*----------------------------------------------------------------------------*/
 /*!
@@ -2834,6 +2898,27 @@ mtk_cfg80211_change_station(struct wiphy *wiphy, struct net_device *ndev, const 
 	prAdapter = prGlueInfo->prAdapter;
 	prAisBssInfo = prAdapter->prAisBssInfo;
 
+#if KERNEL_VERSION(5, 15, 0) <= LINUX_VERSION_CODE
+	if (params == NULL)
+		return 0;
+	else if (params->link_sta_params.supported_rates == NULL)
+		return 0;
+
+	/* init */
+	kalMemZero(&rCmdUpdate, sizeof(rCmdUpdate));
+	kalMemCopy(rCmdUpdate.aucPeerMac, mac, 6);
+
+	if (params->link_sta_params.supported_rates != NULL) {
+
+		u4Temp = params->link_sta_params.supported_rates_len;
+		if (u4Temp > CMD_PEER_UPDATE_SUP_RATE_MAX)
+			u4Temp = CMD_PEER_UPDATE_SUP_RATE_MAX;
+		kalMemCopy(rCmdUpdate.aucSupRate,
+			params->link_sta_params.supported_rates, u4Temp);
+		rCmdUpdate.u2SupRateLen = u4Temp;
+	}
+
+#else
 	if (params == NULL)
 		return 0;
 	else if (params->supported_rates == NULL)
@@ -2851,7 +2936,7 @@ mtk_cfg80211_change_station(struct wiphy *wiphy, struct net_device *ndev, const 
 		kalMemCopy(rCmdUpdate.aucSupRate, params->supported_rates, u4Temp);
 		rCmdUpdate.u2SupRateLen = u4Temp;
 	}
-
+#endif
 	/*
 	 * In supplicant, only recognize WLAN_EID_QOS 46, not 0xDD WMM
 	 * So force to support UAPSD here.
@@ -2870,8 +2955,22 @@ mtk_cfg80211_change_station(struct wiphy *wiphy, struct net_device *ndev, const 
 		rCmdUpdate.u2ExtCapLen = u4Temp;
 	}
 
-	if (params->ht_capa != NULL) {
+#if KERNEL_VERSION(5, 15, 0) <= LINUX_VERSION_CODE
+	if (params->link_sta_params.ht_capa != NULL) {
+		rCmdUpdate.rHtCap.u2CapInfo = params->link_sta_params.ht_capa->cap_info;
+		rCmdUpdate.rHtCap.ucAmpduParamsInfo = params->link_sta_params.ht_capa->ampdu_params_info;
+		rCmdUpdate.rHtCap.u2ExtHtCapInfo = params->link_sta_params.ht_capa->extended_ht_cap_info;
+		rCmdUpdate.rHtCap.u4TxBfCapInfo = params->link_sta_params.ht_capa->tx_BF_cap_info;
+		rCmdUpdate.rHtCap.ucAntennaSelInfo = params->link_sta_params.ht_capa->antenna_selection_info;
+		kalMemCopy(rCmdUpdate.rHtCap.rMCS.arRxMask,
+			   params->link_sta_params.ht_capa->mcs.rx_mask, sizeof(rCmdUpdate.rHtCap.rMCS.arRxMask));
 
+		rCmdUpdate.rHtCap.rMCS.u2RxHighest = params->link_sta_params.ht_capa->mcs.rx_highest;
+		rCmdUpdate.rHtCap.rMCS.ucTxParams = params->link_sta_params.ht_capa->mcs.tx_params;
+		rCmdUpdate.fgIsSupHt = TRUE;
+	}
+#else
+	if (params->ht_capa != NULL) {
 		rCmdUpdate.rHtCap.u2CapInfo = params->ht_capa->cap_info;
 		rCmdUpdate.rHtCap.ucAmpduParamsInfo = params->ht_capa->ampdu_params_info;
 		rCmdUpdate.rHtCap.u2ExtHtCapInfo = params->ht_capa->extended_ht_cap_info;
@@ -2884,9 +2983,13 @@ mtk_cfg80211_change_station(struct wiphy *wiphy, struct net_device *ndev, const 
 		rCmdUpdate.rHtCap.rMCS.ucTxParams = params->ht_capa->mcs.tx_params;
 		rCmdUpdate.fgIsSupHt = TRUE;
 	}
+#endif
 	/* vht */
-
+#if KERNEL_VERSION(5, 15, 0) <= LINUX_VERSION_CODE
+	if (params->link_sta_params.vht_capa != NULL) {
+#else
 	if (params->vht_capa != NULL) {
+#endif
 		/* rCmdUpdate.rVHtCap */
 		/* rCmdUpdate.rVHtCap */
 	}
@@ -3027,11 +3130,19 @@ int mtk_cfg80211_del_station(struct wiphy *wiphy, struct net_device *ndev, const
 * \retval WLAN_STATUS_INVALID_LENGTH
 */
 /*----------------------------------------------------------------------------*/
+#if KERNEL_VERSION(5, 15, 0) <= CFG80211_VERSION_CODE
+int
+mtk_cfg80211_tdls_mgmt(struct wiphy *wiphy, struct net_device *dev,
+		       const u8 *peer, int link_id, u8 action_code, u8 dialog_token,
+		       u16 status_code, u32 peer_capability,
+		       bool initiator, const u8 *buf, size_t len)
+#else
 int
 mtk_cfg80211_tdls_mgmt(struct wiphy *wiphy, struct net_device *dev,
 		       const u8 *peer, u8 action_code, u8 dialog_token,
 		       u16 status_code, u32 peer_capability,
 		       bool initiator, const u8 *buf, size_t len)
+#endif
 {
 
 	GLUE_INFO_T *prGlueInfo;

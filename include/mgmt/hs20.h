@@ -46,7 +46,7 @@
 /*For GTK Frame Filter*/
 typedef struct _IPV4_NETWORK_ADDRESS_LIST {
 	UINT_8 ucAddrCount;
-	IPV4_NETWORK_ADDRESS arNetAddr[1];
+	IPV4_NETWORK_ADDRESS arNetAddr[];
 } IPV4_NETWORK_ADDRESS_LIST, *P_IPV4_NETWORK_ADDRESS_LIST;
 #endif
 

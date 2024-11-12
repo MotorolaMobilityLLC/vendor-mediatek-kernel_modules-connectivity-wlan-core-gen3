@@ -436,12 +436,14 @@ static WLAN_REQ_ENTRY arWlanOidReqTable[] = {
 	 (PFN_OID_HANDLER_FUNC_REQ) wlanoidSetSwCtrlWrite}
 	,
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0))
 	{OID_CUSTOM_MEM_DUMP,
 	 DISP_STRING("OID_CUSTOM_MEM_DUMP"),
 	 TRUE, TRUE, ENUM_OID_DRIVER_CORE, sizeof(PARAM_CUSTOM_MEM_DUMP_STRUCT_T),
 	 (PFN_OID_HANDLER_FUNC_REQ) wlanoidQueryMemDump,
 	 NULL}
 	,
+#endif
 
 	{OID_CUSTOM_TEST_MODE,
 	 DISP_STRING("OID_CUSTOM_TEST_MODE"),
@@ -1037,7 +1039,7 @@ priv_set_int(IN struct net_device *prNetDev,
 #if CFG_ENABLE_WIFI_DIRECT
 	case PRIV_CMD_P2P_MODE:
 		{
-			PARAM_CUSTOM_P2P_SET_STRUCT_T rSetP2P;
+			struct PARAM_CUSTOM_P2P_SET_STRUCT rSetP2P;
 			WLAN_STATUS rWlanStatus = WLAN_STATUS_SUCCESS;
 
 			rSetP2P.u4Enable = pu4IntBuf[1];
@@ -1048,7 +1050,8 @@ priv_set_int(IN struct net_device *prNetDev,
 
 			/* pu4IntBuf[0] is used as input SubCmd */
 			rWlanStatus = kalIoctl(prGlueInfo, wlanoidSetP2pMode, (PVOID)&rSetP2P,
-					       sizeof(PARAM_CUSTOM_P2P_SET_STRUCT_T), FALSE, FALSE, TRUE, &u4BufLen);
+					       sizeof(struct PARAM_CUSTOM_P2P_SET_STRUCT),
+						   FALSE, FALSE, TRUE, &u4BufLen);
 
 			if ((rSetP2P.u4Enable) && (rWlanStatus == WLAN_STATUS_SUCCESS))
 				p2pNetRegister(prGlueInfo, TRUE);
@@ -2158,7 +2161,11 @@ priv_set_driver(IN struct net_device *prNetDev,
 
 	ASSERT(IW_IS_GET(u2Cmd));
 	if (prIwReqData->data.length != 0) {
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 19, 0)
+		if (!access_ok(prIwReqData->data.pointer, prIwReqData->data.length)) {
+#else
 		if (!access_ok(VERIFY_READ, prIwReqData->data.pointer, prIwReqData->data.length)) {
+#endif
 			DBGLOG(REQ, INFO, "%s access_ok Read fail written = %d\n", __func__, i4BytesWritten);
 			return -EFAULT;
 		}
@@ -2641,10 +2648,17 @@ static int priv_driver_set_efuse_buffer_mode(IN struct net_device *prNetDev, IN 
 	u4ConfigReadLen = 0;
 
 	if (pucConfigBuf) {
-		if (kalReadToFile("/MT6632_eFuse_usage_table.xlsm.bin", pucConfigBuf, 2048, &u4ConfigReadLen) == 0) {
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0))
+		if (kalRequestFirmware("MT6632_eFuse_usage_table.xlsm.bin",
+			pucConfigBuf, 2048, &u4ConfigReadLen, prGlueInfo->prDev) == 0) {
+#else
+		if (kalReadToFile("/MT6632_eFuse_usage_table.xlsm.bin",
+			pucConfigBuf, 2048, &u4ConfigReadLen) == 0) {
+#endif
 			/* ToDo:: Nothing */
 		} else {
 			DBGLOG(INIT, INFO, "can't find file\n");
+			kalMemFree(pucConfigBuf, VIR_MEM_TYPE, 2048);
 			return -1;
 		}
 

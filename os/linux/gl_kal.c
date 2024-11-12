@@ -132,6 +132,9 @@ static struct mutex vcore_mutex;
 */
 #if CFG_ENABLE_FW_DOWNLOAD
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0))
+const struct firmware *fw_entry;
+#else
 static struct file *filp;
 static uid_t orgfsuid;
 static gid_t orgfsgid;
@@ -146,6 +149,7 @@ static PUINT_8 apucFwPath[] = {
 #endif
 	NULL
 };
+#endif
 
 #if defined(MT6631)	/* MT6631 A-D die chip */
 
@@ -202,6 +206,157 @@ static PPUINT_8 appucFwNameTable[] = {
 *
 */
 /*----------------------------------------------------------------------------*/
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0))
+WLAN_STATUS kalFirmwareOpen(IN P_GLUE_INFO_T prGlueInfo)
+{
+	uint8_t ucNameIdx;
+	PPUINT_8 apucNameTable;
+	UINT_8 ucMaxEcoVer = (sizeof(appucFwNameTable) / sizeof(PPUINT_8));
+	UINT_8 ucCurEcoVer = wlanGetEcoVersion(
+				      prGlueInfo->prAdapter);
+#if defined(MT6631)
+	UINT_8 aucFwName[128];
+	UINT_16 u2ChipID = nicGetChipID(prGlueInfo->prAdapter);
+#endif
+	UINT_8 fgResult = FALSE;
+	UINT_32 ret;
+
+	ASSERT(prGlueInfo->prDev);
+
+	/* Get FW name table */
+	if (ucMaxEcoVer < ucCurEcoVer)
+		apucNameTable = apucFwName;
+	else
+		apucNameTable = appucFwNameTable[ucCurEcoVer - 1];
+
+	/* Try to open FW binary */
+	for (ucNameIdx = 0; apucNameTable[ucNameIdx]; ucNameIdx++) {
+		if (kalSnprintf(aucFwName, sizeof(aucFwName), "%s",
+				apucNameTable[ucNameIdx]) < 0)
+			continue;
+
+#if defined(MT6631)
+			switch (u2ChipID) {
+			case 0x6758:
+			case 0x6771:
+			case 0x6775:
+				u2ChipID = 0x6759;
+				break;
+			default:
+				break;
+			}
+			if (kalSnprintf(aucFwName + strlen(aucFwName), sizeof(aucFwName) -
+				strlen(aucFwName), "%x", u2ChipID) < 0)
+				continue;
+#endif
+		/*
+		 * Driver support request_firmware() to get files
+		 * Android path: "/etc/firmware", "/vendor/firmware",
+		 *               "/firmware/image"
+		 * Linux path: "/lib/firmware", "/lib/firmware/update"
+		 */
+		ret = request_firmware(&fw_entry, aucFwName, prGlueInfo->prDev);
+		if (ret) {
+			DBGLOG(INIT, TRACE,
+			       "Request FW image: %s failed, errno[%d]\n",
+			       aucFwName, fgResult);
+			continue;
+		} else {
+			DBGLOG(INIT, INFO, "Request FW image: %s done\n", aucFwName);
+			fgResult = TRUE;
+			break;
+		}
+	}
+
+	/* Check result */
+	if (!fgResult)
+		goto error_open;
+
+	return WLAN_STATUS_SUCCESS;
+
+error_open:
+	DBGLOG(INIT, ERROR,
+		"Request FW image failed! Cur ECO Ver[E%u]\n",
+		ucCurEcoVer);
+
+	return WLAN_STATUS_FAILURE;
+}
+
+/*----------------------------------------------------------------------------*/
+/*!
+* \brief This function is provided by GLUE Layer for internal driver stack to
+*        release firmware image in kernel space
+*
+* \param[in] prGlueInfo     Pointer of GLUE Data Structure
+*
+* \retval WLAN_STATUS_SUCCESS.
+* \retval WLAN_STATUS_FAILURE.
+*
+*/
+/*----------------------------------------------------------------------------*/
+WLAN_STATUS kalFirmwareClose(IN P_GLUE_INFO_T prGlueInfo)
+{
+	release_firmware(fw_entry);
+
+	return WLAN_STATUS_SUCCESS;
+}
+
+
+/*----------------------------------------------------------------------------*/
+/*!
+* \brief This function is provided by GLUE Layer for internal driver stack to
+*        load firmware image in kernel space
+*
+* \param[in] prGlueInfo     Pointer of GLUE Data Structure
+*
+* \retval WLAN_STATUS_SUCCESS.
+* \retval WLAN_STATUS_FAILURE.
+*
+*/
+/*----------------------------------------------------------------------------*/
+WLAN_STATUS kalFirmwareLoad(IN P_GLUE_INFO_T prGlueInfo, OUT PVOID prBuf, IN UINT_32 u4Offset, OUT PUINT_32 pu4Size)
+{
+	ASSERT(prGlueInfo);
+	ASSERT(pu4Size);
+	ASSERT(prBuf);
+
+	if ((fw_entry == NULL) || (fw_entry->size == 0)
+		|| (fw_entry->data == NULL)) {
+		goto error_read;
+	} else {
+		memcpy(prBuf, fw_entry->data, fw_entry->size);
+		*pu4Size = fw_entry->size;
+	}
+
+	return WLAN_STATUS_SUCCESS;
+
+error_read:
+	return WLAN_STATUS_FAILURE;
+}
+
+/*----------------------------------------------------------------------------*/
+/*!
+* \brief This function is provided by GLUE Layer for internal driver stack to
+*        query firmware image size in kernel space
+*
+* \param[in] prGlueInfo     Pointer of GLUE Data Structure
+*
+* \retval WLAN_STATUS_SUCCESS.
+* \retval WLAN_STATUS_FAILURE.
+*
+*/
+/*----------------------------------------------------------------------------*/
+
+WLAN_STATUS kalFirmwareSize(IN P_GLUE_INFO_T prGlueInfo, OUT PUINT_32 pu4Size)
+{
+	ASSERT(prGlueInfo);
+	ASSERT(pu4Size);
+
+	*pu4Size = fw_entry->size;
+
+	return WLAN_STATUS_SUCCESS;
+}
+#else
 WLAN_STATUS kalFirmwareOpen(IN P_GLUE_INFO_T prGlueInfo)
 {
 	UINT_8 ucPathIdx, ucNameIdx;
@@ -404,7 +559,7 @@ WLAN_STATUS kalFirmwareSize(IN P_GLUE_INFO_T prGlueInfo, OUT PUINT_32 pu4Size)
 	vfs_llseek(filp, 0, SEEK_SET);
 	return WLAN_STATUS_SUCCESS;
 }
-
+#endif
 /*----------------------------------------------------------------------------*/
 /*!
 * \brief This routine is used to load firmware image
@@ -670,10 +825,18 @@ VOID kalUpdateMACAddress(IN P_GLUE_INFO_T prGlueInfo, IN PUINT_8 pucMacAddr)
 {
 	ASSERT(prGlueInfo);
 	ASSERT(pucMacAddr);
+#if (KERNEL_VERSION(5, 16, 0) <= LINUX_VERSION_CODE)
+	u8 _addr[PARAM_MAC_ADDR_LEN];
+#endif
 
-	if (UNEQUAL_MAC_ADDR(prGlueInfo->prDevHandler->dev_addr, pucMacAddr))
+	if (UNEQUAL_MAC_ADDR(prGlueInfo->prDevHandler->dev_addr, pucMacAddr)) {
+#if (KERNEL_VERSION(5, 16, 0) <= LINUX_VERSION_CODE)
+		ether_addr_copy(_addr, pucMacAddr);
+		eth_hw_addr_set(prGlueInfo->prDevHandler, _addr);
+#else
 		memcpy(prGlueInfo->prDevHandler->dev_addr, pucMacAddr, PARAM_MAC_ADDR_LEN);
-
+#endif
+	}
 }
 
 #if CFG_TCP_IP_CHKSUM_OFFLOAD
@@ -998,10 +1161,15 @@ WLAN_STATUS kalRxIndicateOnePkt(IN P_GLUE_INFO_T prGlueInfo, IN PVOID pvPkt)
 			prSkb, prSkb->len, prSkb->protocol, (ULONG)prSkb->tail, (ULONG)prSkb->end);
 		DBGLOG_MEM32(RX, ERROR, (PUINT_32) prSkb->data, prSkb->len);
 	}
+
+#if KERNEL_VERSION(5, 18, 0) <= LINUX_VERSION_CODE
+	netif_rx(prSkb);
+#else
 	if (!in_interrupt())
 		netif_rx_ni(prSkb);	/* only in non-interrupt context */
 	else
 		netif_rx(prSkb);
+#endif
 
 	wlanReturnPacket(prGlueInfo->prAdapter, NULL);
 
@@ -1180,7 +1348,9 @@ kalIndicateStatusAndComplete(IN P_GLUE_INFO_T prGlueInfo, IN WLAN_STATUS eStatus
 			/* CFG80211 Indication */
 			if (eStatus == WLAN_STATUS_ROAM_OUT_FIND_BEST) {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 12, 0))
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0))
 				rRoamInfo.bss = bss;
+#endif
 				rRoamInfo.req_ie = prGlueInfo->aucReqIe;
 				rRoamInfo.req_ie_len = prGlueInfo->u4ReqIeLength;
 				rRoamInfo.resp_ie = prGlueInfo->aucRspIe;
@@ -1459,8 +1629,13 @@ kalIndicateStatusAndComplete(IN P_GLUE_INFO_T prGlueInfo, IN WLAN_STATUS eStatus
 			cfg80211_chandef_create(&chan, prChannel, NL80211_CHAN_HT20);
 
 			/* CFG80211 indication */
+#if KERNEL_VERSION(5, 15, 0) <= LINUX_VERSION_CODE
+			cfg80211_ch_switch_notify(prGlueInfo->prDevHandler, &chan, 0, 0);
+#else
 			cfg80211_ch_switch_notify(prGlueInfo->prDevHandler, &chan);
+#endif
 		}
+		kal_fallthrough;
 	default:
 		break;
 	}
@@ -3602,9 +3777,13 @@ VOID kalOsTimerInitialize(IN P_GLUE_INFO_T prGlueInfo, IN PVOID prTimerHandler)
 
 	ASSERT(prGlueInfo);
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 15, 0))
+	timer_setup(&(prGlueInfo->tickfn), prTimerHandler, 0);
+#else
 	init_timer(&(prGlueInfo->tickfn));
 	prGlueInfo->tickfn.function = prTimerHandler;
 	prGlueInfo->tickfn.data = (unsigned long)prGlueInfo;
+#endif
 }
 
 /* Todo */
@@ -3703,10 +3882,19 @@ UINT_32 kalRandomNumber(VOID)
  * \retval (none)
  */
 /*----------------------------------------------------------------------------*/
+#if KERNEL_VERSION(4, 15, 0) <= LINUX_VERSION_CODE
+VOID kalTimeoutHandler(struct timer_list *timer)
+#else
 VOID kalTimeoutHandler(unsigned long arg)
+#endif
 {
 
-	P_GLUE_INFO_T prGlueInfo = (P_GLUE_INFO_T) arg;
+#if KERNEL_VERSION(4, 15, 0) <= LINUX_VERSION_CODE
+	P_GLUE_INFO_T prGlueInfo =
+		from_timer(prGlueInfo, timer, tickfn);
+#else
+	P_GLUE_INFO_T prGlueInfo = (P_GLUE_INFO_T)arg;
+#endif
 
 	ASSERT(prGlueInfo);
 
@@ -4181,6 +4369,7 @@ UINT_8 kalGetRsnIeMfpCap(IN P_GLUE_INFO_T prGlueInfo)
 
 #endif
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0))
 struct file *kalFileOpen(const char *path, int flags, int rights)
 {
 	struct file *filp = NULL;
@@ -4294,6 +4483,7 @@ UINT_32 kalTrunkPath(const PUINT_8 pucPath)
 	kalFileClose(file);
 	return 1;
 }
+#endif
 
 /*----------------------------------------------------------------------------*/
 /*!
@@ -4327,6 +4517,10 @@ INT_32 kalRequestFirmware(const PUINT_8 pucPath, PUINT_8 pucData, UINT_32 u4Size
 		DBGLOG(INIT, INFO, "kalRequestFirmware %s Fail, errno[%d]!!\n", pucPath, ret);
 		pucData = NULL;
 		*pu4ReadSize = 0;
+		if (fw) {
+			release_firmware(fw);
+			fw = NULL;
+		}
 		return ret;
 	}
 
@@ -4852,19 +5046,20 @@ kalSetNetAddress(IN P_GLUE_INFO_T prGlueInfo,
 {
 	WLAN_STATUS rStatus = WLAN_STATUS_FAILURE;
 	UINT_32 u4SetInfoLen = 0;
-	UINT_32 u4Len = OFFSET_OF(PARAM_NETWORK_ADDRESS_LIST, arAddress);
+	UINT_32 u4Len = 0;
 	P_PARAM_NETWORK_ADDRESS_LIST prParamNetAddrList;
 	P_PARAM_NETWORK_ADDRESS prParamNetAddr;
-	UINT_32 i, u4AddrLen;
+	UINT_32 i;
 
 	/* 4 <1> Calculate buffer size */
+	u4Len += sizeof(PARAM_NETWORK_ADDRESS_LIST);
 	/* IPv4 */
-	u4Len += (((sizeof(PARAM_NETWORK_ADDRESS) - 1) + IPV4_ADDR_LEN) * u4NumIPv4Addr);
+	u4Len += (OFFSET_OF(PARAM_NETWORK_ADDRESS, aucAddress) + IPV4_ADDR_LEN) * u4NumIPv4Addr;
 	/* IPv6 */
-	u4Len += (((sizeof(PARAM_NETWORK_ADDRESS) - 1) + IPV6_ADDR_LEN) * u4NumIPv6Addr);
+	u4Len += (OFFSET_OF(PARAM_NETWORK_ADDRESS, aucAddress) + IPV6_ADDR_LEN) * u4NumIPv6Addr;
 
 	/* 4 <2> Allocate buffer */
-	prParamNetAddrList = (P_PARAM_NETWORK_ADDRESS_LIST) kalMemAlloc(u4Len, VIR_MEM_TYPE);
+	prParamNetAddrList = kalMemAlloc(u4Len, VIR_MEM_TYPE);
 
 	if (!prParamNetAddrList) {
 		DBGLOG(INIT, WARN, "Fail to alloc buffer for setting BSS[%u] network address!\n", ucBssIdx);
@@ -4876,28 +5071,26 @@ kalSetNetAddress(IN P_GLUE_INFO_T prGlueInfo,
 	prParamNetAddrList->ucBssIdx = ucBssIdx;
 
 	/* 4 <3.1> Fill up IPv4 address */
-	u4AddrLen = IPV4_ADDR_LEN;
-	prParamNetAddr = prParamNetAddrList->arAddress;
+	prParamNetAddr = (P_PARAM_NETWORK_ADDRESS)(prParamNetAddrList + 1);
 	for (i = 0; i < u4NumIPv4Addr; i++) {
 		prParamNetAddr->u2AddressType = PARAM_PROTOCOL_ID_TCP_IP;
-		prParamNetAddr->u2AddressLength = u4AddrLen;
-		kalMemCopy(prParamNetAddr->aucAddress, &pucIPv4Addr[i * u4AddrLen], u4AddrLen);
+		prParamNetAddr->u2AddressLength = IPV4_ADDR_LEN;
+		kalMemCopy(prParamNetAddr->aucAddress, &pucIPv4Addr[i * IPV4_ADDR_LEN], IPV4_ADDR_LEN);
 
 		prParamNetAddr = (P_PARAM_NETWORK_ADDRESS) ((ULONG) prParamNetAddr +
-							    (ULONG) (u4AddrLen +
+							    (ULONG) (IPV4_ADDR_LEN +
 								     OFFSET_OF(PARAM_NETWORK_ADDRESS, aucAddress)));
 	}
 	prParamNetAddrList->u4AddressCount += u4NumIPv4Addr;
 
 	/* 4 <3.2> Fill up IPv6 address */
-	u4AddrLen = IPV6_ADDR_LEN;
 	for (i = 0; i < u4NumIPv6Addr; i++) {
 		prParamNetAddr->u2AddressType = PARAM_PROTOCOL_ID_TCP_IP;
-		prParamNetAddr->u2AddressLength = u4AddrLen;
-		kalMemCopy(prParamNetAddr->aucAddress, &pucIPv6Addr[i * u4AddrLen], u4AddrLen);
+		prParamNetAddr->u2AddressLength = IPV6_ADDR_LEN;
+		kalMemCopy(prParamNetAddr->aucAddress, &pucIPv6Addr[i * IPV6_ADDR_LEN], IPV6_ADDR_LEN);
 
 		prParamNetAddr = (P_PARAM_NETWORK_ADDRESS) ((ULONG) prParamNetAddr +
-							    (ULONG) (u4AddrLen +
+							    (ULONG) (IPV6_ADDR_LEN +
 								     OFFSET_OF(PARAM_NETWORK_ADDRESS, aucAddress)));
 	}
 	prParamNetAddrList->u4AddressCount += u4NumIPv6Addr;
@@ -4917,7 +5110,8 @@ kalSetNetAddress(IN P_GLUE_INFO_T prGlueInfo,
 VOID kalSetNetAddressFromInterface(IN P_GLUE_INFO_T prGlueInfo, IN struct net_device *prDev, IN BOOLEAN fgSet)
 {
 	UINT_32 u4NumIPv4, u4NumIPv6;
-	UINT_8 pucIPv4Addr[IPV4_ADDR_LEN * CFG_PF_ARP_NS_MAX_NUM], pucIPv6Addr[IPV6_ADDR_LEN * CFG_PF_ARP_NS_MAX_NUM];
+	UINT_8 pucIPv4Addr[IPV4_ADDR_LEN * CFG_PF_ARP_NS_MAX_NUM] = {0};
+	UINT_8 pucIPv6Addr[IPV6_ADDR_LEN * CFG_PF_ARP_NS_MAX_NUM] = {0};
 	P_NETDEV_PRIVATE_GLUE_INFO prNetDevPrivate = (P_NETDEV_PRIVATE_GLUE_INFO) NULL;
 
 	prNetDevPrivate = (P_NETDEV_PRIVATE_GLUE_INFO) netdev_priv(prDev);
@@ -5037,11 +5231,15 @@ BOOLEAN kalMetCheckProfilingPacket(IN P_GLUE_INFO_T prGlueInfo, IN P_NATIVE_PACK
 	return FALSE;
 }
 
+#if 0
 static unsigned long __read_mostly tracing_mark_write_addr;
+#endif
 static inline void __mt_update_tracing_mark_write_addr(void)
 {
+#if 0
 	if (unlikely(tracing_mark_write_addr == 0))
 		tracing_mark_write_addr = kallsyms_lookup_name("tracing_mark_write");
+#endif
 }
 
 VOID kalMetTagPacket(IN P_GLUE_INFO_T prGlueInfo, IN P_NATIVE_PACKET prPacket, IN ENUM_TX_PROFILING_TAG_T eTag)
@@ -5052,6 +5250,7 @@ VOID kalMetTagPacket(IN P_GLUE_INFO_T prGlueInfo, IN P_NATIVE_PACKET prPacket, I
 	switch (eTag) {
 	case TX_PROF_TAG_OS_TO_DRV:
 		if (kalMetCheckProfilingPacket(prGlueInfo, prPacket)) {
+#if 0
 			__mt_update_tracing_mark_write_addr();
 #ifdef CONFIG_TRACING		/* #if CFG_MET_PACKET_TRACE_SUPPORT */
 #ifndef MTK_WCN_BUILT_IN_DRIVER
@@ -5062,11 +5261,13 @@ VOID kalMetTagPacket(IN P_GLUE_INFO_T prGlueInfo, IN P_NATIVE_PACKET prPacket, I
 					   GLUE_GET_PKT_IP_ID(prPacket));
 #endif
 #endif
+#endif
 			GLUE_SET_PKT_FLAG_PROF_MET(prPacket);
 		}
 		break;
 
 	case TX_PROF_TAG_DRV_TX_DONE:
+#if 0
 		if (GLUE_GET_PKT_IS_PROF_MET(prPacket)) {
 			__mt_update_tracing_mark_write_addr();
 #ifdef CONFIG_TRACING		/* #if CFG_MET_PACKET_TRACE_SUPPORT */
@@ -5079,6 +5280,7 @@ VOID kalMetTagPacket(IN P_GLUE_INFO_T prGlueInfo, IN P_NATIVE_PACKET prPacket, I
 #endif
 #endif
 		}
+#endif
 		break;
 
 	case TX_PROF_TAG_MAC_TX_DONE:
@@ -5187,13 +5389,23 @@ const struct file_operations rMetProcFops = {
 .write = kalMetWriteProcfs
 };
 #endif
+#if KERNEL_VERSION(5, 6, 0) <= CFG80211_VERSION_CODE
+const struct proc_ops rMetProcCtrlFops = {
+	.proc_write = kalMetCtrlWriteProcfs
+};
+
+const struct proc_ops rMetProcPortFops = {
+	.proc_write = kalMetPortWriteProcfs
+};
+#else
 const struct file_operations rMetProcCtrlFops = {
-.write = kalMetCtrlWriteProcfs
+	.write = kalMetCtrlWriteProcfs
 };
 
 const struct file_operations rMetProcPortFops = {
-.write = kalMetPortWriteProcfs
+	.write = kalMetPortWriteProcfs
 };
+#endif
 
 int kalMetInitProcfs(IN P_GLUE_INFO_T prGlueInfo)
 {
@@ -5213,8 +5425,8 @@ int kalMetInitProcfs(IN P_GLUE_INFO_T prGlueInfo)
 	 * |-- met_ctrl         (PROC_MET_PROF_CTRL)
 	 */
 	/* proc_create(PROC_MET_PROF_CTRL, 0x0644, pMetProcDir, &rMetProcFops); */
-	proc_create(PROC_MET_PROF_CTRL, 0, pMetProcDir, &rMetProcCtrlFops);
-	proc_create(PROC_MET_PROF_PORT, 0, pMetProcDir, &rMetProcPortFops);
+	proc_create(PROC_MET_PROF_CTRL, 0, pMetProcDir, (const struct proc_ops *)&rMetProcCtrlFops);
+	proc_create(PROC_MET_PROF_PORT, 0, pMetProcDir, (const struct proc_ops *)&rMetProcPortFops);
 
 	pMetGlobalData = (void *)prGlueInfo;
 
@@ -5273,10 +5485,22 @@ nla_put_failure:
 
 UINT_64 kalGetBootTime(void)
 {
+#if KERNEL_VERSION(4, 20, 0) <= LINUX_VERSION_CODE
+	struct timespec64 ts;
+#else
 	struct timespec ts;
+#endif
+
 	UINT_64 bootTime = 0;
 
+#if KERNEL_VERSION(4, 20, 0) <= LINUX_VERSION_CODE
+	ktime_get_boottime_ts64(&ts);
+#elif KERNEL_VERSION(2, 6, 39) <= LINUX_VERSION_CODE
 	get_monotonic_boottime(&ts);
+#else
+	ts = ktime_to_timespec(ktime_get());
+#endif
+
 	bootTime = ts.tv_sec;
 	bootTime *= USEC_PER_SEC;
 	bootTime += ts.tv_nsec / NSEC_PER_USEC;

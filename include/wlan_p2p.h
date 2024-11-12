@@ -52,13 +52,13 @@ typedef struct _PARAM_P2P_SEND_SD_RESPONSE {
 	UINT_8 fgNeedTxDoneIndication;
 	UINT_8 ucChannelNum;
 	UINT_16 u2PacketLength;
-	UINT_8 aucPacketContent[0];	/*native 802.11 */
+	UINT_8 aucPacketContent[];	/*native 802.11 */
 } PARAM_P2P_SEND_SD_RESPONSE, *P_PARAM_P2P_SEND_SD_RESPONSE;
 
 typedef struct _PARAM_P2P_GET_SD_REQUEST {
 	PARAM_MAC_ADDRESS rTransmitterAddr;
 	UINT_16 u2PacketLength;
-	UINT_8 aucPacketContent[0];	/*native 802.11 */
+	UINT_8 aucPacketContent[];	/*native 802.11 */
 } PARAM_P2P_GET_SD_REQUEST, *P_PARAM_P2P_GET_SD_REQUEST;
 
 typedef struct _PARAM_P2P_GET_SD_REQUEST_EX {
@@ -66,7 +66,7 @@ typedef struct _PARAM_P2P_GET_SD_REQUEST_EX {
 	UINT_16 u2PacketLength;
 	UINT_8 ucChannelNum;	/* Channel Number Where SD Request is received. */
 	UINT_8 ucSeqNum;	/* Get SD Request by sequence number. */
-	UINT_8 aucPacketContent[0];	/*native 802.11 */
+	UINT_8 aucPacketContent[];	/*native 802.11 */
 } PARAM_P2P_GET_SD_REQUEST_EX, *P_PARAM_P2P_GET_SD_REQUEST_EX;
 
 typedef struct _PARAM_P2P_SEND_SD_REQUEST {
@@ -74,14 +74,14 @@ typedef struct _PARAM_P2P_SEND_SD_REQUEST {
 	UINT_8 fgNeedTxDoneIndication;
 	UINT_8 ucVersionNum;	/* Indicate the Service Discovery Supplicant Version. */
 	UINT_16 u2PacketLength;
-	UINT_8 aucPacketContent[0];	/*native 802.11 */
+	UINT_8 aucPacketContent[];	/*native 802.11 */
 } PARAM_P2P_SEND_SD_REQUEST, *P_PARAM_P2P_SEND_SD_REQUEST;
 
 /* Service Discovery 1.0. */
 typedef struct _PARAM_P2P_GET_SD_RESPONSE {
 	PARAM_MAC_ADDRESS rTransmitterAddr;
 	UINT_16 u2PacketLength;
-	UINT_8 aucPacketContent[0];	/*native 802.11 */
+	UINT_8 aucPacketContent[];	/*native 802.11 */
 } PARAM_P2P_GET_SD_RESPONSE, *P_PARAM_P2P_GET_SD_RESPONSE;
 
 /* Service Discovery 2.0. */
@@ -89,7 +89,7 @@ typedef struct _PARAM_P2P_GET_SD_RESPONSE_EX {
 	PARAM_MAC_ADDRESS rTransmitterAddr;
 	UINT_16 u2PacketLength;
 	UINT_8 ucSeqNum;	/* Get SD Response by sequence number. */
-	UINT_8 aucPacketContent[0];	/*native 802.11 */
+	UINT_8 aucPacketContent[];	/*native 802.11 */
 } PARAM_P2P_GET_SD_RESPONSE_EX, *P_PARAM_P2P_GET_SD_RESPONSE_EX;
 
 typedef struct _PARAM_P2P_TERMINATE_SD_PHASE {

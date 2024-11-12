@@ -66,7 +66,11 @@
 *                    E X T E R N A L   R E F E R E N C E S
 ********************************************************************************
 */
+#if KERNEL_VERSION(5, 0, 0) <= LINUX_VERSION_CODE
+extern netdev_tx_t wlanHardStartXmit(struct sk_buff *prSkb, struct net_device *prDev);
+#else
 extern int wlanHardStartXmit(struct sk_buff *prSkb, struct net_device *prDev);
+#endif
 
 /*******************************************************************************
 *                              C O N S T A N T S

@@ -56,7 +56,7 @@
  */
 typedef struct _GL_HIF_INFO_T {
 #if MTK_WCN_HIF_SDIO
-	MTK_WCN_HIF_SDIO_CLTCTX cltCtx;
+	UINT32 cltCtx;
 
 	const MTK_WCN_HIF_SDIO_FUNCINFO *prFuncInfo;
 #else

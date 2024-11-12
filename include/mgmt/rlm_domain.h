@@ -403,7 +403,7 @@ typedef struct _CHANNEL_POWER_LIMIT {
 	INT_8 cPwrLimit80;
 	INT_8 cPwrLimit160;
 	UINT_8 ucFlag;
-	UINT_8 aucReserved[1];
+	UINT_8 aucReserved[];
 } CHANNEL_POWER_LIMIT, *P_CHANNEL_POWER_LIMIT;
 
 typedef struct _COUNTRY_CHANNEL_POWER_LIMIT {

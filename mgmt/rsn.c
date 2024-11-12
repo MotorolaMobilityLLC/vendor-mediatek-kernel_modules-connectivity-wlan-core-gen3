@@ -720,7 +720,7 @@ BOOLEAN rsnPerformPolicySelection(IN P_ADAPTER_T prAdapter, IN P_BSS_DESC_T prBs
 	UINT_32 u4PairwiseCipher = 0;
 	UINT_32 u4GroupCipher = 0;
 	UINT_32 u4AkmSuite = 0;
-	P_RSN_INFO_T prBssRsnInfo;
+	P_RSN_INFO_T prBssRsnInfo = NULL;
 	UINT_8 ucBssIndex;
 	BOOLEAN fgIsWpsActive = (BOOLEAN) FALSE;
 	P_CONNECTION_SETTINGS_T prConnSettings;
@@ -2793,15 +2793,18 @@ uint8_t rsnApCheckSaQueryTimeout(IN P_ADAPTER_T
  */
 /*----------------------------------------------------------------------------*/
 void rsnApStartSaQueryTimer(IN P_ADAPTER_T prAdapter,
-			    IN P_STA_RECORD_T prStaRec,
 			    IN unsigned long ulParamPtr)
 {
+	P_STA_RECORD_T prStaRec = (P_STA_RECORD_T) ulParamPtr;
 	P_BSS_INFO_T prBssInfo;
 	P_MSDU_INFO_T prMsduInfo;
 	P_ACTION_SA_QUERY_FRAME prTxFrame;
 	uint16_t u2PayloadLen;
 
 	DBGLOG(RSN, INFO, "MFP: AP Start Sa Query timer\n");
+
+	if (!prStaRec)
+		return;
 
 	prBssInfo = GET_BSS_INFO_BY_INDEX(prAdapter, prStaRec->ucBssIndex);
 
@@ -2901,8 +2904,8 @@ void rsnApStartSaQuery(IN P_ADAPTER_T prAdapter,
 			  (PFN_MGMT_TIMEOUT_FUNC)rsnApStartSaQueryTimer,
 			  (unsigned long) prStaRec);
 		if (prStaRec->rPmfCfg.u4SAQueryCount == 0)
-			rsnApStartSaQueryTimer(prAdapter, prStaRec,
-						(unsigned long)NULL);
+			rsnApStartSaQueryTimer(prAdapter,
+				(unsigned long)prStaRec);
 	}
 
 }

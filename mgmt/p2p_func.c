@@ -141,7 +141,7 @@ VOID p2pFuncRequestScan(IN P_ADAPTER_T prAdapter, IN UINT_8 ucBssIndex, IN P_P2P
 
 				prScanReqV2->ucChannelListNum = prScanReqInfo->ucNumChannelList;
 			}
-		/*fallthrough*/
+			kal_fallthrough;
 		case SCAN_CHANNEL_FULL:
 		case SCAN_CHANNEL_2G4:
 		case SCAN_CHANNEL_P2P_SOCIAL:
@@ -1087,6 +1087,7 @@ p2pFuncSwitchOPMode(IN P_ADAPTER_T prAdapter,
 		    IN BOOLEAN fgSyncToFW)
 {
 	P2P_DISCONNECT_INFO rP2PDisInfo;
+	kalMemZero(&rP2PDisInfo, sizeof(rP2PDisInfo));
 
 	do {
 		ASSERT_BREAK((prAdapter != NULL) && (prP2pBssInfo != NULL) && (eOpMode < OP_MODE_NUM));
@@ -1998,6 +1999,7 @@ VOID p2pFuncValidateRxActionFrame(IN P_ADAPTER_T prAdapter, IN P_SW_RFB_T prSwRf
 					p2pDevFsmRunEventAbort(prAdapter, prAdapter->rWifiVar.prP2pDevFsmInfo);
 			}
 			p2pProcessActionResponse(prAdapter, prActPubVenFrame->ucPubSubType);
+			kal_fallthrough;
 		default:
 			break;
 		}

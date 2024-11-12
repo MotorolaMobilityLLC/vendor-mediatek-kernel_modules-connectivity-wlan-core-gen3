@@ -1582,7 +1582,7 @@ wext_get_scan(IN struct net_device *prNetDev,
 		pcCur += iwEvent.len;
 #endif /* WIRELESS_EXT >= 15 */
 
-		if (wextSrchDesiredWPAIE(&prBss->aucIEs[sizeof(PARAM_FIXED_IEs)],
+		if (wextSrchDesiredWPAIE(&prBss->pucIE[sizeof(PARAM_FIXED_IEs)],
 					 prBss->u4IELength - sizeof(PARAM_FIXED_IEs),
 					 0xDD, (PUINT_8 *) &prDesiredIE)) {
 			iwEvent.cmd = IWEVGENIE;
@@ -1602,7 +1602,7 @@ wext_get_scan(IN struct net_device *prNetDev,
 			pcCur += iwEvent.len;
 		}
 #if CFG_SUPPORT_WPS		/* search WPS IE (0xDD, 221, OUI: 0x0050f204 ) */
-		if (wextSrchDesiredWPSIE(&prBss->aucIEs[sizeof(PARAM_FIXED_IEs)],
+		if (wextSrchDesiredWPSIE(&prBss->pucIE[sizeof(PARAM_FIXED_IEs)],
 					 prBss->u4IELength - sizeof(PARAM_FIXED_IEs),
 					 0xDD, (PUINT_8 *) &prDesiredIE)) {
 			iwEvent.cmd = IWEVGENIE;
@@ -1625,7 +1625,7 @@ wext_get_scan(IN struct net_device *prNetDev,
 
 		/* Search RSN IE (0x30, 48). pBss->IEs starts from timestamp. */
 		/* pBss->IEs starts from timestamp */
-		if (wextSrchDesiredWPAIE(&prBss->aucIEs[sizeof(PARAM_FIXED_IEs)],
+		if (wextSrchDesiredWPAIE(&prBss->pucIE[sizeof(PARAM_FIXED_IEs)],
 					 prBss->u4IELength - sizeof(PARAM_FIXED_IEs),
 					 0x30, (PUINT_8 *) &prDesiredIE)) {
 
@@ -1646,7 +1646,7 @@ wext_get_scan(IN struct net_device *prNetDev,
 			pcCur += iwEvent.len;
 		}
 #if CFG_SUPPORT_WAPI		/* Android+ */
-		if (wextSrchDesiredWAPIIE(&prBss->aucIEs[sizeof(PARAM_FIXED_IEs)],
+		if (wextSrchDesiredWAPIIE(&prBss->pucIE[sizeof(PARAM_FIXED_IEs)],
 					  prBss->u4IELength - sizeof(PARAM_FIXED_IEs), (PUINT_8 *) &prDesiredIE)) {
 
 #if 0
@@ -2066,7 +2066,7 @@ wext_set_rts(IN struct net_device *prNetDev,
 
 	if (prRts->disabled == 1)
 		u4RtsThresh = 2347;
-	else if (prRts->value >= 0 || prRts->value <= 2347)
+	else if (prRts->value >= 0 && prRts->value <= 2347)
 		u4RtsThresh = (PARAM_RTS_THRESHOLD) prRts->value;
 	else
 		return -EINVAL;
@@ -2192,12 +2192,12 @@ wext_set_txpow(IN struct net_device *prNetDev,
 			DBGLOG(INIT, INFO, "######set assoc ok\n");
 		}
 		/* <2> mark to power state flag */
-		ePowerState = ACPI_STATE_D0;
+		ePowerState = WLAN_ACPI_STATE_D0;
 		DBGLOG(INIT, INFO, "set to acpi d3(0)\n");
 		wlanSetAcpiState(prGlueInfo->prAdapter, ePowerState);
 
 	} else {
-		ePowerState = ACPI_STATE_D0;
+		ePowerState = WLAN_ACPI_STATE_D0;
 		DBGLOG(INIT, INFO, "set to acpi d0\n");
 		wlanSetAcpiState(prGlueInfo->prAdapter, ePowerState);
 	}

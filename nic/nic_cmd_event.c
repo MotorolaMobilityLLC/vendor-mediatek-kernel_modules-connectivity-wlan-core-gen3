@@ -526,7 +526,7 @@ VOID nicCmdEventSetIpAddress(IN P_ADAPTER_T prAdapter, IN P_CMD_INFO_T prCmdInfo
 		/* Update Set Information Length */
 		kalOidComplete(prAdapter->prGlueInfo,
 			       prCmdInfo->fgSetQuery,
-			       OFFSET_OF(PARAM_NETWORK_ADDRESS_LIST, arAddress) + u4Count *
+			       sizeof(PARAM_NETWORK_ADDRESS_LIST) + u4Count *
 			       (OFFSET_OF(PARAM_NETWORK_ADDRESS, aucAddress) +
 				sizeof(PARAM_NETWORK_ADDRESS_IP)), WLAN_STATUS_SUCCESS);
 	}
@@ -1437,6 +1437,7 @@ INT_32 GetIQData(INT_32 **prIQAry, UINT_32 *prDataLen, UINT_32 u4IQ, UINT_32 u4G
 #endif
 }
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0))
 /*----------------------------------------------------------------------------*/
 /*!
 * @brief This function is called when received dump memory event packet.
@@ -1585,9 +1586,11 @@ UINT_32 TsfRawData2IqFmt(P_EVENT_DUMP_MEM_T prEventDumpMem)
 
 			if (icapBusData.rPackedAdcBusData.u4AdcQ0T0 & (1<<10))
 				g_au4Q0Data[0][u4IQDataIndex] =
-						(UINT_32)icapBusData.rPackedAdcBusData.u4AdcQ0T0 | 0xFFFFFC00;
+					(UINT_32)icapBusData.rPackedAdcBusData.u4AdcQ0T0
+					| 0xFFFFFC00;
 			else
-				g_au4Q0Data[0][u4IQDataIndex] = icapBusData.rPackedAdcBusData.u4AdcQ0T0;
+				g_au4Q0Data[0][u4IQDataIndex] =
+					icapBusData.rPackedAdcBusData.u4AdcQ0T0;
 		} else if (prEventDumpMem->eIcapContent == ICAP_CONTENT_TOAE) {
 			/* actually, this is DCOC. we take TOAE as DCOC */
 			sprintf(pucDataWF0, "%8d,%8d\n", icapBusData.rAdcBusData.u4Dcoc0I,
@@ -1633,8 +1636,10 @@ UINT_32 TsfRawData2IqFmt(P_EVENT_DUMP_MEM_T prEventDumpMem)
 
 	return 0;
 }
+#endif
 #endif /* CFG_SUPPORT_QA_TOOL */
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0))
 /*----------------------------------------------------------------------------*/
 /*!
 * @brief This function is called to handle dump burst event
@@ -1698,7 +1703,9 @@ VOID nicEventQueryMemDump(IN P_ADAPTER_T prAdapter, IN PUINT_8 pucEventBuf)
 		kalWriteToFile(aucPath, TRUE, &prEventDumpMem->aucBuffer[0], prEventDumpMem->u4Length);
 	}
 #if CFG_SUPPORT_QA_TOOL
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0))
 	TsfRawData2IqFmt(prEventDumpMem);
+#endif
 #endif /* CFG_SUPPORT_QA_TOOL */
 	DBGLOG(INIT, INFO,
 	       ": ==> (u4RemainLength = %x, u4Address=%x )\n", prEventDumpMem->u4RemainLength,
@@ -1803,7 +1810,9 @@ VOID nicCmdEventQueryMemDump(IN P_ADAPTER_T prAdapter, IN P_CMD_INFO_T prCmdInfo
 		}
 
 #if CFG_SUPPORT_QA_TOOL
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0))
 		TsfRawData2IqFmt(prEventDumpMem);
+#endif
 #endif /* CFG_SUPPORT_QA_TOOL */
 
 		if (prEventDumpMem->u4RemainLength == 0 || prEventDumpMem->u4Address == 0xFFFFFFFF) {
@@ -1835,8 +1844,10 @@ VOID nicCmdEventQueryMemDump(IN P_ADAPTER_T prAdapter, IN P_CMD_INFO_T prCmdInfo
 
 #else /* 2013/05/26 fw would try to send the buffer successfully */
 			/* The memory dump request is not finished, Send next command */
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0))
 			wlanSendMemDumpCmd(prAdapter,
 					   prCmdInfo->pvInformationBuffer, prCmdInfo->u4InformationBufferLength);
+#endif
 #endif
 		}
 	}
@@ -1844,6 +1855,7 @@ VOID nicCmdEventQueryMemDump(IN P_ADAPTER_T prAdapter, IN P_CMD_INFO_T prCmdInfo
 	return;
 
 }
+#endif
 
 #if CFG_SUPPORT_BATCH_SCAN
 /*----------------------------------------------------------------------------*/
