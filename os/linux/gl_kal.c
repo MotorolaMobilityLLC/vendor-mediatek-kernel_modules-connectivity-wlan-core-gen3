@@ -2959,6 +2959,11 @@ int hif_thread(void *data)
 	int ret = 0;
 	KAL_WAKE_LOCK_T *prHifThreadWakeLock;
 
+	if (!prGlueInfo || !prGlueInfo->prAdapter) {
+		DBGLOG(INIT, WARN, "%s:%u ADAPTER NULL\n", KAL_GET_CURRENT_THREAD_NAME(), KAL_GET_CURRENT_THREAD_ID());
+		return FALSE;
+	}
+
 	prHifThreadWakeLock = kalMemAlloc(sizeof(KAL_WAKE_LOCK_T), VIR_MEM_TYPE);
 	if (!prHifThreadWakeLock) {
 		DBGLOG(INIT, ERROR, "%s MemAlloc Fail\n", KAL_GET_CURRENT_THREAD_NAME());

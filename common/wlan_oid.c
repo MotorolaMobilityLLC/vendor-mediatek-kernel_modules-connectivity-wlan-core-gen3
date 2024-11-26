@@ -10768,7 +10768,7 @@ batchSetCmd(IN P_ADAPTER_T prAdapter, IN PVOID pvSetBuffer, IN UINT_32 u4SetBuff
 		rCmdBatchReq.ucCmd = SCAN_BATCH_REQ_START;
 
 		*pu4WritenLen = kalSnprintf(pvSetBuffer, 3, "%d", rCmdBatchReq.ucMScan);
-		if (*pu4WritenLen < 0 || *pu4WritenLen >= 3) {
+		if (*pu4WritenLen >= 3) {
 			DBGLOG(SCN, TRACE, "kalSnprintf failed\n");
 			return -EINVAL;
 		}
