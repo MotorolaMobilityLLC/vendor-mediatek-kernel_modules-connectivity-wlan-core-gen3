@@ -1884,7 +1884,7 @@ WLAN_STATUS scanAddScanResult(IN P_ADAPTER_T prAdapter, IN P_BSS_DESC_T prBssDes
 	UINT_8 aucRatesEx[PARAM_MAX_LEN_RATES_EX];
 	P_WLAN_BEACON_FRAME_T prWlanBeaconFrame;
 	PARAM_MAC_ADDRESS rMacAddr;
-	PARAM_SSID_T rSsid;
+	PARAM_SSID_T rSsid = {0};
 	ENUM_PARAM_NETWORK_TYPE_T eNetworkType;
 	PARAM_802_11_CONFIG_T rConfiguration;
 	ENUM_PARAM_OP_MODE_T eOpMode;

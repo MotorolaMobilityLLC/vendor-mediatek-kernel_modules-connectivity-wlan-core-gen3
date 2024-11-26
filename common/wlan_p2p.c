@@ -878,7 +878,7 @@ WLAN_STATUS
 wlanoidSetP2PMulticastList(IN P_ADAPTER_T prAdapter,
 			   IN PVOID pvSetBuffer, IN UINT_32 u4SetBufferLen, OUT PUINT_32 pu4SetInfoLen)
 {
-	CMD_MAC_MCAST_ADDR rCmdMacMcastAddr;
+	CMD_MAC_MCAST_ADDR rCmdMacMcastAddr = {0};
 
 	ASSERT(prAdapter);
 	ASSERT(pu4SetInfoLen);

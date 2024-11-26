@@ -714,7 +714,7 @@ wlanoidSetBssidListScanAdv(IN P_ADAPTER_T prAdapter,
 {
 	P_PARAM_SCAN_REQUEST_ADV_T prScanRequest;
 	struct _PARAM_SCAN_RANDOM_MAC_ADDR_T rScanRandMacAddr;
-	PARAM_SSID_T rSsid[CFG_SCAN_SSID_MAX_NUM];
+	PARAM_SSID_T rSsid[CFG_SCAN_SSID_MAX_NUM] = {0};
 	PUINT_8 pucIe;
 	UINT_8 ucSsidNum;
 	UINT_32 i, u4IeLength;
@@ -5507,7 +5507,7 @@ wlanoidQuerySwCtrlRead(IN P_ADAPTER_T prAdapter,
 	UINT_16 u2Id, u2SubId;
 	UINT_32 u4Data;
 
-	CMD_SW_DBG_CTRL_T rCmdSwCtrl;
+	CMD_SW_DBG_CTRL_T rCmdSwCtrl = {0};
 
 	DEBUGFUNC("wlanoidQuerySwCtrlRead");
 	DBGLOG(OID, LOUD, "\n");
@@ -5622,7 +5622,7 @@ wlanoidSetSwCtrlWrite(IN P_ADAPTER_T prAdapter,
 		      IN PVOID pvSetBuffer, IN UINT_32 u4SetBufferLen, OUT PUINT_32 pu4SetInfoLen)
 {
 	P_PARAM_CUSTOM_SW_CTRL_STRUCT_T prSwCtrlInfo;
-	CMD_SW_DBG_CTRL_T rCmdSwCtrl;
+	CMD_SW_DBG_CTRL_T rCmdSwCtrl = {0};
 	WLAN_STATUS rWlanStatus = WLAN_STATUS_SUCCESS;
 	UINT_16 u2Id, u2SubId;
 	UINT_32 u4Data;
@@ -5770,7 +5770,7 @@ wlanoidSetSwCtrlWrite(IN P_ADAPTER_T prAdapter,
 			break;
 		case 0x0002:
 		{
-			CMD_TX_AMPDU_T rTxAmpdu;
+			CMD_TX_AMPDU_T rTxAmpdu = {0};
 			WLAN_STATUS rStatus;
 
 			rTxAmpdu.fgEnable = !!u4Data;
@@ -7991,7 +7991,7 @@ wlanoidRftestSetTestMode(IN P_ADAPTER_T prAdapter,
 			 IN PVOID pvSetBuffer, IN UINT_32 u4SetBufferLen, OUT PUINT_32 pu4SetInfoLen)
 {
 	WLAN_STATUS rStatus;
-	CMD_TEST_CTRL_T rCmdTestCtrl;
+	CMD_TEST_CTRL_T rCmdTestCtrl = {0};
 
 	DEBUGFUNC("wlanoidRftestSetTestMode");
 
@@ -8051,7 +8051,7 @@ wlanoidRftestSetTestIcapMode(IN P_ADAPTER_T prAdapter,
 			     IN PVOID pvSetBuffer, IN UINT_32 u4SetBufferLen, OUT PUINT_32 pu4SetInfoLen)
 {
 	WLAN_STATUS rStatus;
-	CMD_TEST_CTRL_T rCmdTestCtrl;
+	CMD_TEST_CTRL_T rCmdTestCtrl = {0};
 
 	DEBUGFUNC("wlanoidRftestSetTestMode");
 
@@ -8110,7 +8110,7 @@ wlanoidRftestSetAbortTestMode(IN P_ADAPTER_T prAdapter,
 			      IN PVOID pvSetBuffer, IN UINT_32 u4SetBufferLen, OUT PUINT_32 pu4SetInfoLen)
 {
 	WLAN_STATUS rStatus;
-	CMD_TEST_CTRL_T rCmdTestCtrl;
+	CMD_TEST_CTRL_T rCmdTestCtrl = {0};
 
 	DEBUGFUNC("wlanoidRftestSetTestMode");
 
@@ -8396,7 +8396,7 @@ rftestQueryATInfo(IN P_ADAPTER_T prAdapter,
 
 WLAN_STATUS rftestSetFrequency(IN P_ADAPTER_T prAdapter, IN UINT_32 u4FreqInKHz, IN PUINT_32 pu4SetInfoLen)
 {
-	CMD_TEST_CTRL_T rCmdTestCtrl;
+	CMD_TEST_CTRL_T rCmdTestCtrl = {0};
 
 	ASSERT(prAdapter);
 
@@ -10768,6 +10768,10 @@ batchSetCmd(IN P_ADAPTER_T prAdapter, IN PVOID pvSetBuffer, IN UINT_32 u4SetBuff
 		rCmdBatchReq.ucCmd = SCAN_BATCH_REQ_START;
 
 		*pu4WritenLen = kalSnprintf(pvSetBuffer, 3, "%d", rCmdBatchReq.ucMScan);
+		if (*pu4WritenLen < 0 || *pu4WritenLen >= 3) {
+			DBGLOG(SCN, TRACE, "kalSnprintf failed\n");
+			return -EINVAL;
+		}
 
 	} else if (!kalStrnCmp(head, BATCHING_STOP, kalStrLen(BATCHING_STOP))) {
 
@@ -10795,7 +10799,7 @@ WLAN_STATUS
 batchGetCmd(IN P_ADAPTER_T prAdapter,
 	    OUT PVOID pvQueryBuffer, IN UINT_32 u4QueryBufferLen, OUT PUINT_32 pu4QueryInfoLen)
 {
-	CMD_BATCH_REQ_T rCmdBatchReq;
+	CMD_BATCH_REQ_T rCmdBatchReq = {0};
 	WLAN_STATUS rStatus = WLAN_STATUS_SUCCESS;
 	P_EVENT_BATCH_RESULT_T prEventBatchResult;
 	/* UINT_32 i; */
@@ -11321,7 +11325,7 @@ WLAN_STATUS
 wlanoidSetMonitor(IN P_ADAPTER_T prAdapter, IN PVOID pvSetBuffer, IN UINT_32 u4SetBufferLen, OUT PUINT_32 pu4SetInfoLen)
 {
 	P_PARAM_CUSTOM_MONITOR_SET_STRUCT_T prMonitorSetInfo;
-	CMD_MONITOR_SET_INFO_T rCmdMonitorSetInfo;
+	CMD_MONITOR_SET_INFO_T rCmdMonitorSetInfo = {0};
 	WLAN_STATUS rWlanStatus = WLAN_STATUS_SUCCESS;
 
 	DEBUGFUNC("wlanoidSetMonitor");
@@ -11602,7 +11606,7 @@ WLAN_STATUS
 wlanoidDisableTdlsPs(IN P_ADAPTER_T prAdapter,
 			 IN PVOID pvSetBuffer, IN UINT_32 u4SetBufferLen, OUT PUINT_32 pu4SetInfoLen)
 {
-	struct CMD_TDLS_PS_T rTdlsPs;
+	struct CMD_TDLS_PS_T rTdlsPs = {0};
 
 	if (!prAdapter || !pvSetBuffer)
 		return WLAN_STATUS_INVALID_DATA;
@@ -12337,7 +12341,7 @@ wlanoidDumpUapsdSetting(P_ADAPTER_T prAdapter, PVOID pvBuffer, UINT_32 u4BufferL
 WLAN_STATUS wlanoidSetLowLatencyMode(IN P_ADAPTER_T prAdapter, IN PVOID pvSetBuffer,
 				 IN UINT_32 u4SetBufferLen, OUT PUINT_32 pu4SetInfoLen)
 {
-	struct CMD_LOWLATENCY_MODE_HEADER rLowLatencyModeHeader;
+	struct CMD_LOWLATENCY_MODE_HEADER rLowLatencyModeHeader = {0};
 	BOOLEAN fgEnable, fgEnScan, fgLatencyStat;
 	WLAN_STATUS rStatus = WLAN_STATUS_FAILURE;
 	UINT_32 u4Events;

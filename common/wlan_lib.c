@@ -3045,8 +3045,8 @@ WLAN_STATUS wlanImageSectionDownloadStatus(IN P_ADAPTER_T prAdapter, IN UINT_8 u
 					     aucBuffer,
 					     sizeof(INIT_HIF_RX_HEADER_T) +
 					     sizeof(INIT_EVENT_CMD_RESULT), &u4RxPktLength) != WLAN_STATUS_SUCCESS) {
-			UINT_32 u4MailBox0;
-			UINT_32 u4MailBox1;
+			UINT_32 u4MailBox0 = 0;
+			UINT_32 u4MailBox1 = 0;
 
 			nicGetMailbox(prAdapter, 0, &u4MailBox0);
 			nicGetMailbox(prAdapter, 1, &u4MailBox1);
@@ -4467,7 +4467,7 @@ WLAN_STATUS wlanLoadManufactureData(IN P_ADAPTER_T prAdapter, IN P_REG_INFO_T pr
 
 	/* 7. set band edge tx power if available */
 	if (prRegInfo->fg2G4BandEdgePwrUsed) {
-		CMD_EDGE_TXPWR_LIMIT_T rCmdEdgeTxPwrLimit;
+		CMD_EDGE_TXPWR_LIMIT_T rCmdEdgeTxPwrLimit = {0};
 
 		rCmdEdgeTxPwrLimit.cBandEdgeMaxPwrCCK = prRegInfo->cBandEdgeMaxPwrCCK;
 		rCmdEdgeTxPwrLimit.cBandEdgeMaxPwrOFDM20 = prRegInfo->cBandEdgeMaxPwrOFDM20;
@@ -4971,7 +4971,7 @@ WLAN_STATUS wlanCheckSystemConfiguration(IN P_ADAPTER_T prAdapter)
 	UINT_32 u4ErrCode = 0;
 	UINT_8 aucErrMsg[32];
 	PARAM_SSID_T rSsid;
-	PARAM_802_11_CONFIG_T rConfiguration;
+	PARAM_802_11_CONFIG_T rConfiguration = {0};
 	PARAM_RATES_EX rSupportedRates;
 #endif
 
@@ -5291,7 +5291,7 @@ WLAN_STATUS wlanQueryStaStatistics(IN P_ADAPTER_T prAdapter, IN PVOID pvQueryBuf
 	P_PARAM_GET_STA_STATISTICS prQueryStaStatistics;
 	UINT_8 ucStaRecIdx;
 	P_QUE_MGT_T prQM = &prAdapter->rQM;
-	CMD_GET_STA_STATISTICS_T rQueryCmdStaStatistics;
+	CMD_GET_STA_STATISTICS_T rQueryCmdStaStatistics = {0};
 	UINT_8 ucIdx;
 	ENUM_WMM_ACI_T eAci;
 

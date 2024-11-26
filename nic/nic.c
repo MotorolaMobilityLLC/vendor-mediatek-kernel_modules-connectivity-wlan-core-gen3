@@ -1752,7 +1752,7 @@ WLAN_STATUS nicUpdateBss(IN P_ADAPTER_T prAdapter, IN UINT_8 ucBssIndex)
 WLAN_STATUS nicPmIndicateBssCreated(IN P_ADAPTER_T prAdapter, IN UINT_8 ucBssIndex)
 {
 	P_BSS_INFO_T prBssInfo;
-	CMD_INDICATE_PM_BSS_CREATED rCmdIndicatePmBssCreated;
+	CMD_INDICATE_PM_BSS_CREATED rCmdIndicatePmBssCreated = {0};
 
 	ASSERT(prAdapter);
 	ASSERT(ucBssIndex <= MAX_BSS_INDEX);
@@ -1788,7 +1788,7 @@ WLAN_STATUS nicPmIndicateBssCreated(IN P_ADAPTER_T prAdapter, IN UINT_8 ucBssInd
 WLAN_STATUS nicPmIndicateBssConnected(IN P_ADAPTER_T prAdapter, IN UINT_8 ucBssIndex)
 {
 	P_BSS_INFO_T prBssInfo;
-	CMD_INDICATE_PM_BSS_CONNECTED rCmdIndicatePmBssConnected;
+	CMD_INDICATE_PM_BSS_CONNECTED rCmdIndicatePmBssConnected = {0};
 
 	ASSERT(prAdapter);
 	ASSERT(ucBssIndex <= MAX_BSS_INDEX);
@@ -1853,7 +1853,7 @@ WLAN_STATUS nicPmIndicateBssConnected(IN P_ADAPTER_T prAdapter, IN UINT_8 ucBssI
 /*----------------------------------------------------------------------------*/
 WLAN_STATUS nicPmIndicateBssAbort(IN P_ADAPTER_T prAdapter, IN UINT_8 ucBssIndex)
 {
-	CMD_INDICATE_PM_BSS_ABORT rCmdIndicatePmBssAbort;
+	CMD_INDICATE_PM_BSS_ABORT rCmdIndicatePmBssAbort = {0};
 
 	ASSERT(prAdapter);
 	ASSERT(ucBssIndex <= MAX_BSS_INDEX);
@@ -1965,7 +1965,7 @@ nicConfigPowerSaveProfile(IN P_ADAPTER_T prAdapter, IN UINT_8 ucBssIndex, IN PAR
 
 WLAN_STATUS nicEnterCtiaMode(IN P_ADAPTER_T prAdapter, BOOLEAN fgEnterCtia, BOOLEAN fgEnCmdEvent)
 {
-	CMD_SW_DBG_CTRL_T rCmdSwCtrl;
+	CMD_SW_DBG_CTRL_T rCmdSwCtrl = {0};
 	/* CMD_ACCESS_REG rCmdAccessReg; */
 	WLAN_STATUS rWlanStatus;
 
@@ -2076,7 +2076,7 @@ WLAN_STATUS nicEnterCtiaModeOfScan(IN P_ADAPTER_T prAdapter, BOOLEAN fgEnterCtia
 
 WLAN_STATUS nicEnterCtiaModeOfRoaming(IN P_ADAPTER_T prAdapter, BOOLEAN fgEnterCtia, BOOLEAN fgEnCmdEvent)
 {
-	CMD_SW_DBG_CTRL_T rCmdSwCtrl;
+	CMD_SW_DBG_CTRL_T rCmdSwCtrl = {0};
 	WLAN_STATUS rWlanStatus;
 
 	ASSERT(prAdapter);
@@ -2181,7 +2181,7 @@ WLAN_STATUS nicEnterCtiaModeOfBCNTimeout(IN P_ADAPTER_T prAdapter, BOOLEAN fgEnt
 
 WLAN_STATUS nicEnterCtiaModeOfAutoTxPower(IN P_ADAPTER_T prAdapter, BOOLEAN fgEnterCtia, BOOLEAN fgEnCmdEvent)
 {
-	CMD_SW_DBG_CTRL_T rCmdSwCtrl;
+	CMD_SW_DBG_CTRL_T rCmdSwCtrl = {0};
 	WLAN_STATUS rWlanStatus;
 
 	ASSERT(prAdapter);
@@ -2221,7 +2221,7 @@ WLAN_STATUS nicEnterCtiaModeOfAutoTxPower(IN P_ADAPTER_T prAdapter, BOOLEAN fgEn
 
 WLAN_STATUS nicEnterCtiaModeOfFIFOFullNoAck(IN P_ADAPTER_T prAdapter, BOOLEAN fgEnterCtia, BOOLEAN fgEnCmdEvent)
 {
-	CMD_SW_DBG_CTRL_T rCmdSwCtrl;
+	CMD_SW_DBG_CTRL_T rCmdSwCtrl = {0};
 	WLAN_STATUS rWlanStatus;
 
 	ASSERT(prAdapter);
@@ -2404,7 +2404,7 @@ VOID nicSetAvailablePhyTypeSet(IN P_ADAPTER_T prAdapter)
 WLAN_STATUS nicQmUpdateWmmParms(IN P_ADAPTER_T prAdapter, IN UINT_8 ucBssIndex)
 {
 	P_BSS_INFO_T prBssInfo;
-	CMD_UPDATE_WMM_PARMS_T rCmdUpdateWmmParms;
+	CMD_UPDATE_WMM_PARMS_T rCmdUpdateWmmParms = {0};
 
 	ASSERT(prAdapter);
 

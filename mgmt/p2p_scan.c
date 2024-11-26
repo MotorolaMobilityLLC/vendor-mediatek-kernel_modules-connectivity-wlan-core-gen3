@@ -157,7 +157,7 @@ scanP2pProcessBeaconAndProbeResp(IN P_ADAPTER_T prAdapter,
 VOID scnEventReturnChannel(IN P_ADAPTER_T prAdapter, IN UINT_8 ucScnSeqNum)
 {
 
-	CMD_SCAN_CANCEL rCmdScanCancel;
+	CMD_SCAN_CANCEL rCmdScanCancel = {0};
 
 	/* send cancel message to firmware domain */
 	rCmdScanCancel.ucSeqNum = ucScnSeqNum;

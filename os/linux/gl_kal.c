@@ -1604,7 +1604,7 @@ kalIndicateStatusAndComplete(IN P_GLUE_INFO_T prGlueInfo, IN WLAN_STATUS eStatus
 
 	case WLAN_STATUS_BSS_CH_SWITCH:
 		{
-			struct cfg80211_chan_def chan;
+			struct cfg80211_chan_def chan = {0};
 
 			if (!prGlueInfo->prAdapter || !prGlueInfo->prAdapter->prAisBssInfo) {
 				DBGLOG(INIT, ERROR, "No AIS BSS info\n");

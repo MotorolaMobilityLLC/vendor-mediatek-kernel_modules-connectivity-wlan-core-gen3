@@ -963,7 +963,7 @@ VOID kalP2PIndicateScanDone(IN P_GLUE_INFO_T prGlueInfo, IN UINT_8 ucRoleIndex, 
 
 		if (prScanRequest != NULL) {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(4, 9, 0))
-			struct cfg80211_scan_info info;
+			struct cfg80211_scan_info info = {0};
 #endif
 
 			/* report all queued beacon/probe response frames  to upper layer */

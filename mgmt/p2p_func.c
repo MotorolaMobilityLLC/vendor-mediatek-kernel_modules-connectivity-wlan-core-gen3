@@ -2195,7 +2195,7 @@ p2pFuncParseBeaconIEs(IN P_ADAPTER_T prAdapter,
 				break;
 			case ELEM_ID_RSN:	/* 48 *//* V */
 				{
-					RSN_INFO_T rRsnIe;
+					RSN_INFO_T rRsnIe = {0};
 #if CFG_SUPPORT_802_11W
 					UINT_8 i;
 #endif

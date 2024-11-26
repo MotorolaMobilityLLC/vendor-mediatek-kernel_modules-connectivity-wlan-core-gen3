@@ -1162,7 +1162,7 @@ VOID swCrDebugCheck(P_ADAPTER_T prAdapter, P_CMD_SW_DBG_CTRL_T prCmdSwCtrl)
 
 VOID swCrDebugCheckTimeout(IN P_ADAPTER_T prAdapter, ULONG ulParamPtr)
 {
-	CMD_SW_DBG_CTRL_T rCmdSwCtrl;
+	CMD_SW_DBG_CTRL_T rCmdSwCtrl = {0};
 	WLAN_STATUS rStatus;
 
 	rCmdSwCtrl.u4Id = (0xb000 << 16) + g_ucSwcrDebugCheckType;

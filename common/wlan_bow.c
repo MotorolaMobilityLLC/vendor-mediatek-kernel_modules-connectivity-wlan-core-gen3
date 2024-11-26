@@ -545,7 +545,7 @@ WLAN_STATUS bowCmdDestroyConnection(IN P_ADAPTER_T prAdapter, IN P_AMPC_COMMAND 
 {
 #if 1				/* Marked for MT6630 */
 	P_BOW_DESTROY_CONNECTION prBowDestroyConnection;
-	CMD_BT_OVER_WIFI rCmdBtOverWifi;
+	CMD_BT_OVER_WIFI rCmdBtOverWifi = {0};
 	P_BOW_FSM_INFO_T prBowFsmInfo;
 
 	UINT_8 ucIdx;
@@ -630,7 +630,7 @@ WLAN_STATUS bowCmdSetPTK(IN P_ADAPTER_T prAdapter, IN P_AMPC_COMMAND prCmd)
 {
 #if 1				/* Marked for MT6630 */
 	P_BOW_SET_PTK prBowSetPTK;
-	CMD_802_11_KEY rCmdKey;
+	CMD_802_11_KEY rCmdKey = {0};
 	P_BOW_FSM_INFO_T prBowFsmInfo;
 	P_STA_RECORD_T prStaRec = NULL;
 
@@ -816,7 +816,7 @@ WLAN_STATUS bowCmdShortRangeMode(IN P_ADAPTER_T prAdapter, IN P_AMPC_COMMAND prC
 {
 #if 1				/* Marked for MT6630 */
 	P_BOW_SHORT_RANGE_MODE prBowShortRangeMode;
-	CMD_TX_PWR_T rTxPwrParam;
+	CMD_TX_PWR_T rTxPwrParam = {0};
 
 	ASSERT(prAdapter);
 
@@ -1089,7 +1089,7 @@ VOID wlanbowCmdEventLinkDisconnected(IN P_ADAPTER_T prAdapter, IN P_CMD_INFO_T p
 	P_AMPC_EVENT prEvent;
 	P_BOW_LINK_DISCONNECTED prBowLinkDisconnected;
 	P_BOW_FSM_INFO_T prBowFsmInfo;
-	BOW_TABLE_T rBowTable;
+	BOW_TABLE_T rBowTable = {0};
 	ENUM_BOW_DEVICE_STATE eFsmState;
 	UINT_8 ucBowTableIdx = 0;
 	BOOL fgSendDeauth = FALSE;
