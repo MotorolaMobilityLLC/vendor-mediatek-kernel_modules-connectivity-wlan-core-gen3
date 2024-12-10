@@ -582,7 +582,7 @@ VOID scnFsmMsgAbort(IN P_ADAPTER_T prAdapter, IN P_MSG_HDR_T prMsgHdr)
 	P_MSG_SCN_SCAN_CANCEL prScanCancel;
 	P_SCAN_INFO_T prScanInfo;
 	P_SCAN_PARAM_T prScanParam;
-	CMD_SCAN_CANCEL rCmdScanCancel;
+	CMD_SCAN_CANCEL rCmdScanCancel = {0};
 	struct GL_Channel_scan_info *prChannelScanInfo;
 	UINT_32 i;
 
@@ -1552,7 +1552,7 @@ BOOLEAN scnFsmPSCNSetParam(IN P_ADAPTER_T prAdapter, IN P_CMD_SET_PSCAN_PARAM pr
 /*----------------------------------------------------------------------------*/
 BOOLEAN scnFsmPSCNSetHotlist(IN P_ADAPTER_T prAdapter, IN P_CMD_SET_PSCAN_ADD_HOTLIST_BSSID prCmdPscnAddHotlist)
 {
-	CMD_SET_PSCAN_ADD_HOTLIST_BSSID rCmdPscnAddHotlist;
+	CMD_SET_PSCAN_ADD_HOTLIST_BSSID rCmdPscnAddHotlist = {0};
 	P_SCAN_INFO_T prScanInfo;
 
 	ASSERT(prAdapter);
@@ -1589,7 +1589,7 @@ BOOLEAN scnFsmPSCNSetHotlist(IN P_ADAPTER_T prAdapter, IN P_CMD_SET_PSCAN_ADD_HO
 /*----------------------------------------------------------------------------*/
 BOOLEAN scnFsmPSCNAddSWCBssId(IN P_ADAPTER_T prAdapter, IN P_CMD_SET_PSCAN_ADD_SWC_BSSID prCmdPscnAddSWCBssId)
 {
-	CMD_SET_PSCAN_ADD_SWC_BSSID rCmdPscnAddSWCBssId;
+	CMD_SET_PSCAN_ADD_SWC_BSSID rCmdPscnAddSWCBssId = {0};
 	P_SCAN_INFO_T prScanInfo;
 
 	ASSERT(prAdapter);
@@ -1628,7 +1628,7 @@ BOOLEAN scnFsmPSCNAddSWCBssId(IN P_ADAPTER_T prAdapter, IN P_CMD_SET_PSCAN_ADD_S
 /*----------------------------------------------------------------------------*/
 BOOLEAN scnFsmPSCNSetMacAddr(IN P_ADAPTER_T prAdapter, IN P_CMD_SET_PSCAN_MAC_ADDR prCmdPscnSetMacAddr)
 {
-	CMD_SET_PSCAN_MAC_ADDR rCmdPscnSetMacAddr;
+	CMD_SET_PSCAN_MAC_ADDR rCmdPscnSetMacAddr = {0};
 	P_SCAN_INFO_T prScanInfo;
 
 	ASSERT(prAdapter);
