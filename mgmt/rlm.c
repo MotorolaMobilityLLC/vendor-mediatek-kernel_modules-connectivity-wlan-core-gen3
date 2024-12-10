@@ -2937,6 +2937,10 @@ schedule_next:
 					prRmRep->u2ReportFrameLen);
 				break;
 			}
+			if (u2IeSize > sizeof(prReportEntry->aucMeasReport)) {
+				DBGLOG(RLM, WARN, "Insufficient space in prReportEntry->aucMeasReport\n");
+				break;
+			}
 			kalMemCopy(pucReportFrame, prReportEntry->aucMeasReport, u2IeSize);
 			pucReportFrame += u2IeSize;
 			prRmRep->u2ReportFrameLen += u2IeSize;
