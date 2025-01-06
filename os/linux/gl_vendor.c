@@ -2475,6 +2475,10 @@ int mtk_cfg80211_vendor_get_apf_capabilities(struct wiphy *wiphy,
 
 #if (CFG_SUPPORT_APF == 1)
 	prGlueInfo = wlanGetGlueInfo();
+	if (!prGlueInfo) {
+		DBGLOG(REQ, ERROR, "Invalid glue info\n");
+		goto nla_put_failure;
+	}
 	if (prGlueInfo->prAdapter->rWifiVar.ucApfEnable == 0)
 		kalMemZero(&aucCapablilities[0], sizeof(aucCapablilities));
 #endif
@@ -2613,7 +2617,7 @@ int mtk_cfg80211_vendor_read_packet_filter(struct wiphy *wiphy,
 	prGlueInfo = wlanGetGlueInfo();
 	if (!prGlueInfo) {
 		DBGLOG(REQ, ERROR, "Invalid glue info\n");
-		return -EFAULT;
+		goto query_apf_failure;
 	}
 
 	kalMemZero(&rInfo, sizeof(struct PARAM_OFLD_INFO));
@@ -2640,13 +2644,13 @@ int mtk_cfg80211_vendor_read_packet_filter(struct wiphy *wiphy,
 			if (u4ProgLen == 0) {
 				DBGLOG(REQ, ERROR,
 					"Failed to query APF from firmware.\n");
-				return -EFAULT;
+				goto query_apf_failure;
 			}
 			skb = cfg80211_vendor_cmd_alloc_reply_skb(wiphy,
 				u4ProgLen);
 			if (!skb) {
 				DBGLOG(REQ, ERROR, "Allocate skb failed\n");
-				return -ENOMEM;
+				goto query_apf_failure;
 			}
 		} else if (rInfo.ucFragSeq <= ucCurrSeq) {
 			DBGLOG(REQ, ERROR, "Wrong frag seq (%d, %d)\n",
