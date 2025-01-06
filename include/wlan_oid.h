@@ -1714,6 +1714,20 @@ struct PARAM_GET_LINK_QUALITY_INFO {
 	struct WIFI_LINK_QUALITY_INFO *prLinkQualityInfo;
 };
 
+#if (CFG_SUPPORT_PKT_OFLD == 1)
+struct PARAM_OFLD_INFO {
+	/*restrict buffer size to 1500 bytes*/
+	/*because FW WFDMA MAX buf size is 1600 Byte*/
+	uint8_t ucType;
+	uint8_t ucOp;
+	uint8_t ucFragNum;
+	uint8_t ucFragSeq;
+	uint32_t u4TotalLen;
+	uint32_t u4BufLen;
+	uint8_t aucBuf[PKT_OFLD_BUF_SIZE];
+};
+#endif /* CFG_SUPPORT_PKT_OFLD */
+
 /*******************************************************************************
 *                            P U B L I C   D A T A
 ********************************************************************************
@@ -2490,6 +2504,19 @@ UINT_32 wlanoidGetLinkQualityInfo(IN P_ADAPTER_T prAdapter,
 WLAN_STATUS
 wlanoidSendSarEnable(P_ADAPTER_T prAdapter, PVOID pvSetBuffer, UINT_32 u4SetBufferLen,
 		     PUINT_32 pu4SetInfoLen);
+
+#if (CFG_SUPPORT_PKT_OFLD == 1)
+uint32_t
+wlanoidSetOffloadInfo(IN P_ADAPTER_T prAdapter,
+			   IN void *pvSetBuffer, IN UINT_32 u4SetBufferLen,
+			   OUT PUINT_32 pu4SetInfoLen);
+
+uint32_t
+wlanoidQueryOffloadInfo(IN P_ADAPTER_T prAdapter,
+			   IN void *pvSetBuffer, IN UINT_32 u4SetBufferLen,
+			   OUT PUINT_32 pu4SetInfoLen);
+
+#endif /* CFG_SUPPORT_PKT_OFLD */
 
 /*******************************************************************************
 *                              F U N C T I O N S

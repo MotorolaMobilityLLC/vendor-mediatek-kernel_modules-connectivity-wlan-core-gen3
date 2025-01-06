@@ -415,6 +415,11 @@ typedef enum _ENUM_CMD_ID_T {
 	CMD_ID_GET_FW_INFO = 0x90, /* 0x90 (Query) */
 	CMD_ID_WFC_KEEP_ALIVE = 0xA0,	/* 0xa0(Set) */
 	CMD_ID_RSSI_MONITOR = 0xA1,	/* 0xa1(Set) */
+
+#if (CFG_SUPPORT_PKT_OFLD == 1)
+	CMD_ID_PKT_OFLD = 0xA2,	            /* 0xA2 (Set) */
+#endif /* CFG_SUPPORT_PKT_OFLD */
+
 	CMD_ID_ACCESS_REG = 0xC0,	/* 0xc0 (Set / Query) */
 	CMD_ID_MAC_MCAST_ADDR,	/* 0xc1 (Set / Query) */
 	CMD_ID_802_11_PMKID,	/* 0xc2 (Set / Query) */
@@ -534,6 +539,10 @@ typedef enum _ENUM_EVENT_ID_T {
 	EVENT_ID_WIFI_LOG_LEVEL  = 0x8D,
 	EVENT_ID_UPDATE_FW_INFO = 0x90, /* 0x90 (Unsolicited) */
 	EVENT_ID_RSSI_MONITOR = 0xA1,
+
+#if (CFG_SUPPORT_PKT_OFLD == 1)
+	EVENT_ID_PKT_OFLD = 0xA2,
+#endif /* CFG_SUPPORT_PKT_OFLD */
 
 	EVENT_ID_BUILD_DATE_CODE = 0xF8,
 	EVENT_ID_GET_AIS_BSS_INFO = 0xF9,
@@ -2416,6 +2425,21 @@ struct EVENT_REPORT_MISC {
 	INT_8 cRssi;
 };
 #endif
+
+#if (CFG_SUPPORT_PKT_OFLD == 1)
+struct CMD_OFLD_INFO {
+	/* restrict buffer size to 1500 bytes */
+	/* because FW WFDMA MAX buf size is 1600 Byte */
+	uint8_t ucType;
+	uint8_t ucOp;
+	uint8_t ucFragNum;
+	uint8_t ucFragSeq;
+	uint32_t u4TotalLen;
+	uint32_t u4BufLen;
+	uint8_t aucBuf[PKT_OFLD_BUF_SIZE];
+};
+#endif /* CFG_SUPPORT_PKT_OFLD */
+
 /*******************************************************************************
 *                            P U B L I C   D A T A
 ********************************************************************************
@@ -2544,6 +2568,10 @@ VOID nicOidCmdTimeoutSetAddKey(IN P_ADAPTER_T prAdapter, IN P_CMD_INFO_T prCmdIn
 
 #if CFG_SUPPORT_REPORT_MISC
 VOID nicCmdEventReportMisc(IN P_ADAPTER_T prAdapter, IN P_CMD_INFO_T prCmdInfo, IN PUINT_8 pucEventBuf);
+#endif
+
+#if (CFG_SUPPORT_PKT_OFLD == 1)
+void nicCmdEventQueryOfldInfo(IN P_ADAPTER_T prAdapter, IN P_CMD_INFO_T prCmdInfo, IN PUINT_8 pucEventBuf);
 #endif
 /*******************************************************************************
 *                              F U N C T I O N S

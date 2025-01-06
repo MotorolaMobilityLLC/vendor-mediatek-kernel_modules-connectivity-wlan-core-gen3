@@ -12868,3 +12868,48 @@ wlanoidSetP2pRandomMac(P_ADAPTER_T prAdapter, void *pvSetBuffer,
 
 }
 
+#if (CFG_SUPPORT_PKT_OFLD == 1)
+
+uint32_t
+wlanoidSetOffloadInfo(IN P_ADAPTER_T prAdapter,
+			   IN void *pvSetBuffer, IN UINT_32 u4SetBufferLen,
+			   OUT PUINT_32 pu4SetInfoLen)
+{
+	ASSERT(prAdapter);
+	ASSERT(pu4SetInfoLen);
+
+	return wlanSendSetQueryCmd(prAdapter,
+				   CMD_ID_PKT_OFLD,
+				   TRUE,
+				   FALSE,
+				   TRUE,
+				   nicCmdEventSetCommon,
+				   nicOidCmdTimeoutCommon,
+				   sizeof(struct CMD_OFLD_INFO),
+				   (uint8_t *) pvSetBuffer,
+				   pvSetBuffer, u4SetBufferLen);
+
+}	/* wlanoidSetOffloadInfo */
+
+uint32_t
+wlanoidQueryOffloadInfo(IN P_ADAPTER_T prAdapter,
+			   IN void *pvSetBuffer, IN UINT_32 u4SetBufferLen,
+			   OUT PUINT_32 pu4SetInfoLen)
+{
+	ASSERT(prAdapter);
+	ASSERT(pu4SetInfoLen);
+
+	return wlanSendSetQueryCmd(prAdapter,
+				   CMD_ID_PKT_OFLD,
+				   FALSE,
+				   TRUE,
+				   TRUE,
+				   nicCmdEventQueryOfldInfo,
+				   nicOidCmdTimeoutCommon,
+				   sizeof(struct CMD_OFLD_INFO),
+				   (uint8_t *) pvSetBuffer,
+				   pvSetBuffer, u4SetBufferLen);
+
+}	/* wlanoidQueryOffloadInfo */
+
+#endif /* CFG_SUPPORT_PKT_OFLD */
