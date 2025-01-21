@@ -2898,6 +2898,7 @@ enum _ENUM_AIS_STATE_T aisFsmJoinCompleteAction(IN struct _ADAPTER_T *prAdapter,
 						eNextState = prAisFsmInfo->eCurrentState;
 						break;
 					}
+					memset(&rSsid, 0, sizeof(PARAM_SSID_T));
 					COPY_SSID(rSsid.aucSsid, rSsid.u4SsidLen,
 						  prAisBssInfo->aucSSID, prAisBssInfo->ucSSIDLen);
 					prAisFsmInfo->prTargetBssDesc =
@@ -4742,6 +4743,7 @@ VOID aisFsmRoamingDisconnectPrevAP(IN P_ADAPTER_T prAdapter, IN P_STA_RECORD_T p
 		PARAM_SSID_T rSsid = {0};
 		P_BSS_DESC_T prBssDesc = NULL;
 
+		memset(&rSsid, 0, sizeof(PARAM_SSID_T));
 		COPY_SSID(rSsid.aucSsid, rSsid.u4SsidLen, prAisBssInfo->aucSSID, prAisBssInfo->ucSSIDLen);
 		prBssDesc = scanSearchBssDescByBssidAndSsid(prAdapter, prAisBssInfo->aucBSSID, TRUE, &rSsid);
 		if (prBssDesc) {

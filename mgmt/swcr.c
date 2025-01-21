@@ -1165,6 +1165,8 @@ VOID swCrDebugCheckTimeout(IN P_ADAPTER_T prAdapter, ULONG ulParamPtr)
 	CMD_SW_DBG_CTRL_T rCmdSwCtrl = {0};
 	WLAN_STATUS rStatus;
 
+	memset(&rCmdSwCtrl, 0, sizeof(CMD_SW_DBG_CTRL_T));
+
 	rCmdSwCtrl.u4Id = (0xb000 << 16) + g_ucSwcrDebugCheckType;
 	rCmdSwCtrl.u4Data = 0;
 	rStatus = wlanSendSetQueryCmd(prAdapter,	/* prAdapter */
