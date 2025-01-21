@@ -1194,7 +1194,7 @@ static int HifAhbBusCntClr(VOID)
 	return 0;
 }
 
-static int hifAhbSetMpuProtect(BOOLEAN enable)
+static int hifAhbSetMpuProtect(bool enable)
 {
 	kalSetEmiMpuProtection(gConEmiPhyBase, WIFI_EMI_MEM_SIZE, enable);
 	return 0;
