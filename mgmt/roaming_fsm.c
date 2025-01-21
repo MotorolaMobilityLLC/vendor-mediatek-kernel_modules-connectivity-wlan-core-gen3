@@ -204,7 +204,7 @@ static BOOLEAN roamingFsmIsNeedScan(IN P_ADAPTER_T prAdapter)
 	P_ROAM_BSS_DESC_T prRoamBssDesc;
 	P_BSS_INFO_T prAisBssInfo;
 	P_BSS_DESC_T prBssDesc;
-	CMD_SW_DBG_CTRL_T rCmdSwCtrl;
+	CMD_SW_DBG_CTRL_T rCmdSwCtrl = {0};
 	BOOLEAN fgIsNeedScan = FALSE;
 	BOOLEAN fgIsRoamingSSID = FALSE;
 
@@ -484,7 +484,7 @@ VOID roamingFsmRunEventRoam(IN P_ADAPTER_T prAdapter)
 {
 	P_ROAMING_INFO_T prRoamingFsmInfo;
 	ENUM_ROAMING_STATE_T eNextState;
-	CMD_ROAMING_TRANSIT_T rTransit;
+	CMD_ROAMING_TRANSIT_T rTransit = {0};
 
 	prRoamingFsmInfo = (P_ROAMING_INFO_T) &(prAdapter->rWifiVar.rRoamingInfo);
 
@@ -569,7 +569,7 @@ VOID roamingFsmRunEventAbort(IN P_ADAPTER_T prAdapter)
 {
 	P_ROAMING_INFO_T prRoamingFsmInfo;
 	ENUM_ROAMING_STATE_T eNextState;
-	CMD_ROAMING_TRANSIT_T rTransit;
+	CMD_ROAMING_TRANSIT_T rTransit = {0};
 
 	prRoamingFsmInfo = (P_ROAMING_INFO_T) &(prAdapter->rWifiVar.rRoamingInfo);
 
