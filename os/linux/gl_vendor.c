@@ -181,6 +181,7 @@ const struct nla_policy nla_parse_wifi_attribute[WIFI_ATTRIBUTE_MAX + 1] = {
 	[WIFI_ATTRIBUTE_ROAMING_WHITELIST_SSID] = {.type = NLA_BINARY},
 #endif
 	[WIFI_ATTRIBUTE_ROAMING_STATE] = {.type = NLA_U32},
+	[WIFI_ATTRIBUTE_TX_POWER_SCENARIO] = {.type = NLA_U32},
 };
 
 static struct nla_policy nla_parse_gscan_policy[GSCAN_ATTRIBUTE_SIGNIFICANT_CHANGE_FLUSH + 1] = {
