@@ -289,6 +289,7 @@ typedef struct _MT6620_CFG_PARAM_STRUCT {
 	UINT_16 u2FeatureReserved;
 	UINT_8 aucPreTailReserved;
 	UINT_8 aucTailReserved[256 - 15];
+	UINT_8 aucReserved1[48];
 #if CFG_SUPPORT_PCC
 	/* support PCC feature */
 	struct TXRX_STRONG_COMPENSATION_T rTxRxStrComp;	/* Start addr 0x200, offset is 0x43 */
@@ -300,7 +301,7 @@ typedef struct _MT6620_CFG_PARAM_STRUCT {
 	/* support ANTSWAP feature */
 	struct DPD_INFO rDPDInfoAnt1;
 
-	UINT_8 aucTailPCCReserved[512-67-15-67-15];		/* Start addr 0x252, offset is 0x1AE */
+	UINT_8 aucTailPCCReserved[512-67-15-67-15-48];		/* Start addr 0x252, offset is 0x1AE */
 #endif
 } MT6620_CFG_PARAM_STRUCT, *P_MT6620_CFG_PARAM_STRUCT, WIFI_CFG_PARAM_STRUCT, *P_WIFI_CFG_PARAM_STRUCT;
 
