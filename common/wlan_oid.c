@@ -12360,6 +12360,7 @@ WLAN_STATUS wlanoidSetLowLatencyMode(IN P_ADAPTER_T prAdapter, IN PVOID pvSetBuf
 				 IN UINT_32 u4SetBufferLen, OUT PUINT_32 pu4SetInfoLen)
 {
 	struct CMD_LOWLATENCY_MODE_HEADER rLowLatencyModeHeader = {0};
+	struct PARAM_LOWLATENCY_DATA rParams;
 	BOOLEAN fgEnable, fgEnScan, fgLatencyStat;
 	WLAN_STATUS rStatus = WLAN_STATUS_FAILURE;
 	UINT_32 u4Events;
@@ -12371,12 +12372,17 @@ WLAN_STATUS wlanoidSetLowLatencyMode(IN P_ADAPTER_T prAdapter, IN PVOID pvSetBuf
 	ASSERT(prAdapter);
 	ASSERT(pu4SetInfoLen);
 
-	if (u4SetBufferLen < sizeof(UINT_32))
+	if (u4SetBufferLen != (sizeof(uint32_t) * 7)) {
+		*pu4SetInfoLen = (sizeof(uint32_t) * 7);
 		return WLAN_STATUS_INVALID_LENGTH;
+	}
 
 	ASSERT(pvSetBuffer);
 
-	kalMemCopy(&u4Events, pvSetBuffer, u4SetBufferLen);
+		/* Initialize */
+	kalMemCopy(&rParams, pvSetBuffer, u4SetBufferLen);
+
+	u4Events = rParams.u4Events;
 
 	DBGLOG(OID, TRACE, "Event change gaming=%d, network:%d whitelist:%d\n",
 	       (u4Events & GED_EVENT_GAS),
