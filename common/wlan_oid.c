@@ -451,10 +451,12 @@ wlanoidQueryBssidList(IN P_ADAPTER_T prAdapter,
 		      OUT PVOID pvQueryBuffer, IN UINT_32 u4QueryBufferLen, OUT PUINT_32 pu4QueryInfoLen)
 {
 	P_GLUE_INFO_T prGlueInfo;
-	UINT_32 i, u4BssidListExLen;
+	UINT_32 i, u4BssidListExLen, u4SavedApCount = 0;
 	P_PARAM_BSSID_LIST_EX_T prList;
 	P_PARAM_BSSID_EX_T prBssidEx;
 	PUINT_8 cp;
+	WLAN_INFO_T *prWlanInfo;
+	PARAM_BSSID_EX_T *prScanResult;
 
 	DEBUGFUNC("wlanoidQueryBssidList");
 
@@ -477,11 +479,24 @@ wlanoidQueryBssidList(IN P_ADAPTER_T prAdapter,
 		return WLAN_STATUS_ADAPTER_NOT_READY;
 	}
 
+	prWlanInfo = &prAdapter->rWlanInfo;
+	prScanResult = prWlanInfo->arScanResult;
+
 	u4BssidListExLen = 0;
 
 	if (prAdapter->fgIsRadioOff == FALSE) {
-		for (i = 0; i < prAdapter->rWlanInfo.u4ScanResultNum; i++)
+		for (i = 0; i < prWlanInfo->u4ScanResultNum; i++) {
+			/* If scan results size bigger than buffer size,
+			 * not to add further.
+			 */
+			if ((u4BssidListExLen +
+				ALIGN_4(prScanResult[i].u4Length) + 4)
+				> u4QueryBufferLen)
+				break;
+
 			u4BssidListExLen += ALIGN_4(prAdapter->rWlanInfo.arScanResult[i].u4Length);
+		}
+		u4SavedApCount = i;
 	}
 
 	if (u4BssidListExLen)
@@ -500,24 +515,27 @@ wlanoidQueryBssidList(IN P_ADAPTER_T prAdapter,
 	prList = (P_PARAM_BSSID_LIST_EX_T) pvQueryBuffer;
 	cp = (PUINT_8) &prList->arBssid[0];
 
-	if (prAdapter->fgIsRadioOff == FALSE && prAdapter->rWlanInfo.u4ScanResultNum > 0) {
+	if (prAdapter->fgIsRadioOff == FALSE && prWlanInfo->u4ScanResultNum > 0) {
 		/* fill up for each entry */
-		for (i = 0; i < prAdapter->rWlanInfo.u4ScanResultNum; i++) {
+		for (i = 0; i < u4SavedApCount; i++) {
 			prBssidEx = (P_PARAM_BSSID_EX_T) cp;
 
 			/* copy structure */
 			kalMemCopy(prBssidEx,
-				   &(prAdapter->rWlanInfo.arScanResult[i]), OFFSET_OF(PARAM_BSSID_EX_T, pucIE));
+				   &(prScanResult[i]), OFFSET_OF(PARAM_BSSID_EX_T, pucIE));
+
+			/* assign ie buffer head*/
+			prBssidEx->pucIE = (uint8_t *)(prBssidEx + 1);
 
 			/*For WHQL test, Rssi should be in range -10 ~ -200 dBm */
 			if (prBssidEx->rRssi > PARAM_WHQL_RSSI_MAX_DBM)
 				prBssidEx->rRssi = PARAM_WHQL_RSSI_MAX_DBM;
 
-			if (prAdapter->rWlanInfo.arScanResult[i].u4IELength > 0) {
+			if (prScanResult[i].u4IELength > 0) {
 				/* copy IEs */
 				kalMemCopy(prBssidEx->pucIE,
-					   prAdapter->rWlanInfo.apucScanResultIEs[i],
-					   prAdapter->rWlanInfo.arScanResult[i].u4IELength);
+					   prWlanInfo->apucScanResultIEs[i],
+					   prScanResult[i].u4IELength);
 			}
 			/* 4-bytes alignement */
 			prBssidEx->u4Length = ALIGN_4(prBssidEx->u4Length);

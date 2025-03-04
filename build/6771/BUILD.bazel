@@ -16,6 +16,6 @@ define_mgk_ko(
     ],
     deps = [
         "//vendor/mediatek/kernel_modules/connectivity/common:wmt_drv",
-        "//vendor/mediatek/kernel_modules/connectivity/wlan/adaptor/build/gen3:wmt_chrdev_wifi_gen3",
+        "//vendor/mediatek/kernel_modules/connectivity/wlan/adaptor/build/connac1x:wmt_chrdev_wifi",
     ],
 )

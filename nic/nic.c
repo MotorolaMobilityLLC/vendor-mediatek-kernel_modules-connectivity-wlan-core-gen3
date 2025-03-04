@@ -2758,7 +2758,7 @@ nicAddScanResult(IN P_ADAPTER_T prAdapter,
 
 			/* then fill buffer */
 			prAdapter->rWlanInfo.arScanResult[i].u4Length =
-			    OFFSET_OF(PARAM_BSSID_EX_T, pucIE) + u2IELength;
+			    sizeof(PARAM_BSSID_EX_T) + u2IELength;
 			COPY_MAC_ADDR(prAdapter->rWlanInfo.arScanResult[i].arMacAddress, rMacAddr);
 			COPY_SSID(prAdapter->rWlanInfo.arScanResult[i].rSsid.aucSsid,
 				  prAdapter->rWlanInfo.arScanResult[i].rSsid.u4SsidLen,
@@ -2810,7 +2810,7 @@ nicAddScanResult(IN P_ADAPTER_T prAdapter,
 
 			/* then fill buffer */
 			prAdapter->rWlanInfo.arScanResult[i].u4Length =
-			    OFFSET_OF(PARAM_BSSID_EX_T, pucIE) + u2IELength;
+			    sizeof(PARAM_BSSID_EX_T) + u2IELength;
 			COPY_MAC_ADDR(prAdapter->rWlanInfo.arScanResult[i].arMacAddress, rMacAddr);
 			COPY_SSID(prAdapter->rWlanInfo.arScanResult[i].rSsid.aucSsid,
 				  prAdapter->rWlanInfo.arScanResult[i].rSsid.u4SsidLen,
@@ -2860,7 +2860,7 @@ nicAddScanResult(IN P_ADAPTER_T prAdapter,
 
 			/* then fill buffer */
 			prAdapter->rWlanInfo.arScanResult[i].u4Length =
-			    OFFSET_OF(PARAM_BSSID_EX_T, pucIE) + u2IELength;
+			    sizeof(PARAM_BSSID_EX_T) + u2IELength;
 			COPY_MAC_ADDR(prAdapter->rWlanInfo.arScanResult[i].arMacAddress, rMacAddr);
 			COPY_SSID(prAdapter->rWlanInfo.arScanResult[i].rSsid.aucSsid,
 				  prAdapter->rWlanInfo.arScanResult[i].rSsid.u4SsidLen,
