@@ -1293,7 +1293,7 @@ VOID rsnGenerateRSNIE(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInfo)
 	/* UINT_8                ucExpendedLen = 0; */
 	PUINT_8 pucBuffer;
 	UINT_8 ucBssIndex;
-	P_STA_RECORD_T prStaRec;
+	P_STA_RECORD_T prStaRec = NULL;
 	UINT_8 i = 0;
 
 	DEBUGFUNC("rsnGenerateRSNIE");
@@ -1307,12 +1307,6 @@ VOID rsnGenerateRSNIE(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInfo)
 	/* Todo:: network id */
 	ucBssIndex = prMsduInfo->ucBssIndex;
 
-	if (prAdapter->rWifiVar.rConnSettings.assocIeLen != 0 &&
-		GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->eNetworkType ==
-		NETWORK_TYPE_AIS) {
-		DBGLOG(RSN, INFO, "Use RSN IE from supplicant\n");
-		return;
-	}
 	/* for Fast Bss Transition,  we reuse the RSN Element composed in userspace */
 	if ((prAdapter->rWifiVar.rConnSettings.eAuthMode == AUTH_MODE_WPA2_FT ||
 		prAdapter->rWifiVar.rConnSettings.eAuthMode == AUTH_MODE_WPA2_FT_PSK) &&
@@ -1403,11 +1397,16 @@ VOID rsnGenerateRSNIE(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInfo)
 #endif
 		cp += 2;
 
+		/* Pmk Id field */
 		if (GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->eNetworkType == NETWORK_TYPE_AIS)
 			prStaRec = cnmGetStaRecByIndex(prAdapter, prMsduInfo->ucStaRecIndex);
 
-		/* Pmk Id field */
-		if (GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->eNetworkType == NETWORK_TYPE_AIS
+		if (!prStaRec) {
+			DBGLOG(RSN, ERROR, "prStaRec is NULL!\n");
+		} else if (prStaRec->ucAuthAlgNum == AUTH_ALGORITHM_NUM_SAE) {
+			u4Entry = 0;
+			DBGLOG(RSN, INFO, "Do not apply PMKID in RSNIE if auth type is SAE");
+		} else if (GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->eNetworkType == NETWORK_TYPE_AIS
 		    && rsnSearchPmkidEntry(prAdapter, prStaRec->aucMacAddr, &u4Entry) &&
 		    prAdapter->rWifiVar.rAisSpecificBssInfo.arPmkidCache[u4Entry].fgPmkidExist) {
 			RSN_IE(pucBuffer)->ucLength = 38;
@@ -1417,14 +1416,14 @@ VOID rsnGenerateRSNIE(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInfo)
 				"BSSID " MACSTR " ind=%u\n", MAC2STR(prStaRec->aucMacAddr), u4Entry);
 
 			/*
-			 * DBGLOG(RSN, TRACE,
-			 *   "use PMKID " MACSTR "\n",
-			 *    MAC2STR(prAdapter->rWifiVar.rAisSpecificBssInfo.
-			 *    arPmkidCache[u4Entry].rBssidInfo.arPMKID));
-			 */
+			* DBGLOG(RSN, TRACE,
+			*   "use PMKID " MACSTR "\n",
+			*    MAC2STR(prAdapter->rWifiVar.rAisSpecificBssInfo.
+			*    arPmkidCache[u4Entry].rBssidInfo.arPMKID));
+			*/
 			kalMemCopy(cp,
-				   (PVOID) prAdapter->rWifiVar.rAisSpecificBssInfo.
-				   arPmkidCache[u4Entry].rBssidInfo.arPMKID, sizeof(PARAM_PMKID_VALUE));
+				(PVOID) prAdapter->rWifiVar.rAisSpecificBssInfo.
+				arPmkidCache[u4Entry].rBssidInfo.arPMKID, sizeof(PARAM_PMKID_VALUE));
 			/* ucExpendedLen = 40; */
 			cp += sizeof(PARAM_PMKID_VALUE);
 			u4Entry = 1;
