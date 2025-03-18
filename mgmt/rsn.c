@@ -1288,7 +1288,7 @@ VOID rsnGenerateWPAIE(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInfo)
 /*----------------------------------------------------------------------------*/
 VOID rsnGenerateRSNIE(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInfo)
 {
-	UINT_32 u4Entry;
+	UINT_32 u4Entry = 0;
 	PUCHAR cp;
 	/* UINT_8                ucExpendedLen = 0; */
 	PUINT_8 pucBuffer;
@@ -1404,7 +1404,6 @@ VOID rsnGenerateRSNIE(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInfo)
 		if (!prStaRec) {
 			DBGLOG(RSN, ERROR, "prStaRec is NULL!\n");
 		} else if (prStaRec->ucAuthAlgNum == AUTH_ALGORITHM_NUM_SAE) {
-			u4Entry = 0;
 			DBGLOG(RSN, INFO, "Do not apply PMKID in RSNIE if auth type is SAE");
 		} else if (GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->eNetworkType == NETWORK_TYPE_AIS
 		    && rsnSearchPmkidEntry(prAdapter, prStaRec->aucMacAddr, &u4Entry) &&
@@ -1427,8 +1426,7 @@ VOID rsnGenerateRSNIE(IN P_ADAPTER_T prAdapter, IN P_MSDU_INFO_T prMsduInfo)
 			/* ucExpendedLen = 40; */
 			cp += sizeof(PARAM_PMKID_VALUE);
 			u4Entry = 1;
-		} else
-			u4Entry = 0;
+		}
 #if CFG_SUPPORT_802_11W
 		DBGLOG(RSN, TRACE, "networkType(%u) - mgmtProtection(%u)\n",
 			GET_BSS_INFO_BY_INDEX(prAdapter, ucBssIndex)->eNetworkType,
