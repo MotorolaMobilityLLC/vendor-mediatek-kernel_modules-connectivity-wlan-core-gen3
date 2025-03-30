@@ -772,7 +772,8 @@ BOOL secPrivacySeekForEntry(IN P_ADAPTER_T prAdapter, IN P_STA_RECORD_T prSta)
 	prWtbl = prAdapter->rWifiVar.arWtbl;
 
 #if 1 /* Currently only using fix start index and max index */
-	ucStartIDX = 0;
+	/* reserve wtbl IDX 0~3 for BIP*/
+	ucStartIDX = 4;
 	ucMaxIDX = NIC_TX_DEFAULT_WLAN_INDEX - 1;
 #else
 	if (prSta->eStaType == STA_TYPE_DLS_PEER) {
@@ -988,7 +989,8 @@ secPrivacySeekForBcEntry(IN P_ADAPTER_T prAdapter,
 	ASSERT(pucAddr);
 
 #if 1
-	ucStartIDX = 0;
+	/* reserve wtbl IDX 0~3 for BIP*/
+	ucStartIDX = 4;
 	ucMaxIDX = NIC_TX_DEFAULT_WLAN_INDEX - 1;
 #else
 	if (ucAlg == CIPHER_SUITE_BIP) {
@@ -1015,35 +1017,39 @@ secPrivacySeekForBcEntry(IN P_ADAPTER_T prAdapter,
 	}
 #endif
 
-	for (i = ucStartIDX; i <= ucMaxIDX; i++) {
+	if (ucAlg == CIPHER_SUITE_BIP) {
+		ucEntry = 0;
+	} else {
+		for (i = ucStartIDX; i <= ucMaxIDX; i++) {
 #if DBG
-		if (i < 10) {
-			DBGLOG(RSN, TRACE,
-			       "idx=%d use=%d P=%d BSSIdx=%d Addr=" MACSTR " keyid=%d\n", i,
-				prWtbl[i].ucUsed, prWtbl[i].ucPairwise, prWtbl[i].ucBssIndex,
-				MAC2STR(prWtbl[i].aucMacAddr),
-				prWtbl[i].ucKeyId);
-		}
+			if (i < 10) {
+				DBGLOG(RSN, TRACE,
+					"idx=%d use=%d P=%d BSSIdx=%d Addr=" MACSTR " keyid=%d\n", i,
+					prWtbl[i].ucUsed, prWtbl[i].ucPairwise, prWtbl[i].ucBssIndex,
+					MAC2STR(prWtbl[i].aucMacAddr),
+					prWtbl[i].ucKeyId);
+			}
 #endif
-		if (prWtbl[i].ucUsed && !prWtbl[i].ucPairwise && prWtbl[i].ucBssIndex == ucBssIndex &&
-			(EQUAL_MAC_ADDR(prWtbl[i].aucMacAddr, pucAddr) ||
-			(prBSSInfo && (prBSSInfo->eCurrentOPMode == OP_MODE_ACCESS_POINT)))
-		    ) {
-			if (!fgCheckKeyId || prWtbl[i].ucKeyId == 0xff
-			    || (fgCheckKeyId && prWtbl[i].ucKeyId == ucKeyId)) {
-				ucEntry = i;
-				DBGLOG(RSN, TRACE, "[Wlan index]: Reuse entry #%d\n", i);
-				break;
+			if (prWtbl[i].ucUsed && !prWtbl[i].ucPairwise && prWtbl[i].ucBssIndex == ucBssIndex &&
+				(EQUAL_MAC_ADDR(prWtbl[i].aucMacAddr, pucAddr) ||
+				(prBSSInfo && (prBSSInfo->eCurrentOPMode == OP_MODE_ACCESS_POINT)))
+				) {
+				if (!fgCheckKeyId || prWtbl[i].ucKeyId == 0xff
+					|| (fgCheckKeyId && prWtbl[i].ucKeyId == ucKeyId)) {
+					ucEntry = i;
+					DBGLOG(RSN, TRACE, "[Wlan index]: Reuse entry #%d\n", i);
+					break;
+				}
 			}
 		}
-	}
 
-	if (i == (ucMaxIDX + 1)) {
-		for (i = ucStartIDX; i <= ucMaxIDX; i++) {
-			if (prWtbl[i].ucUsed == FALSE) {
-				ucEntry = i;
-				DBGLOG(RSN, TRACE, "[Wlan index]: Assign entry #%d\n", i);
-				break;
+		if (i == (ucMaxIDX + 1)) {
+			for (i = ucStartIDX; i <= ucMaxIDX; i++) {
+				if (prWtbl[i].ucUsed == FALSE) {
+					ucEntry = i;
+					DBGLOG(RSN, TRACE, "[Wlan index]: Assign entry #%d\n", i);
+					break;
+				}
 			}
 		}
 	}

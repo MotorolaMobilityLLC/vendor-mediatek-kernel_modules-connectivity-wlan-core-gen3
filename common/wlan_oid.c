@@ -2404,6 +2404,12 @@ wlanoidSetAddKey(IN P_ADAPTER_T prAdapter, IN PVOID pvSetBuffer, IN UINT_32 u4Se
 
 				prAisSpecBssInfo = &prAdapter->rWifiVar.rAisSpecificBssInfo;
 				prAisSpecBssInfo->fgBipKeyInstalled = TRUE;
+
+				DBGLOG(RSN, TRACE,
+					"Change BIP BC keyId from %d to 3\n",
+					prCmdKey->ucKeyId);
+					/* Reserve keyid 3 for IGTK */
+				prCmdKey->ucKeyId = 3;
 			} else
 #endif
 			{
@@ -2479,9 +2485,38 @@ wlanoidSetAddKey(IN P_ADAPTER_T prAdapter, IN PVOID pvSetBuffer, IN UINT_32 u4Se
 
 #if CFG_SUPPORT_802_11W
 		if (prCmdKey->ucAlgorithmId == CIPHER_SUITE_BIP) {
-			ASSERT(prStaRec);
-			prCmdKey->ucWlanIndex = prStaRec->ucBMCWlanIndex;
 			/* prCmdKey->ucKeyId; */
+			if (prCmdKey->ucIsAuthenticator) {
+				DBGLOG_LIMITED(RSN, TRACE,
+				"Authenticator BIP bssid:%d\n",
+				prBssInfo->ucBssIndex);
+
+				prCmdKey->ucWlanIndex =
+					secPrivacySeekForBcEntry(prAdapter,
+						prStaRec->ucBssIndex,
+						prStaRec->aucMacAddr,
+						prStaRec->ucIndex,
+						prCmdKey->ucAlgorithmId,
+						prCmdKey->ucKeyId,
+						prStaRec->ucCurrentGtkId, BIT(0));
+			} else {
+				if (prBssInfo->prStaRecOfAP) {
+					prCmdKey->ucWlanIndex =
+						secPrivacySeekForBcEntry(prAdapter,
+							prStaRec->ucBssIndex,
+							prStaRec->aucMacAddr,
+							prStaRec->ucIndex,
+							prCmdKey->ucAlgorithmId,
+							prCmdKey->ucKeyId,
+							prStaRec->ucCurrentGtkId, BIT(0));
+					kalMemCopy(prCmdKey->aucPeerAddr,
+						prBssInfo->prStaRecOfAP
+						->aucMacAddr, MAC_ADDR_LEN);
+				}
+			}
+
+			DBGLOG_LIMITED(RSN, TRACE, "BIP BC wtbl index:%d\n",
+				prCmdKey->ucWlanIndex);
 		} else
 #endif
 		if (prCmdKey->ucTxKey) {
@@ -2673,6 +2708,14 @@ wlanoidSetAddKey(IN P_ADAPTER_T prAdapter, IN PVOID pvSetBuffer, IN UINT_32 u4Se
 
 	/* insert into prCmdQueue */
 	kalEnqueueCommand(prGlueInfo, (P_QUE_ENTRY_T) prCmdInfo);
+
+	DBGLOG(RSN, TRACE, "Add key to wlanIdx %d,BSS=%d," MACSTR
+		"Tx=%d,type=%d,Auth=%d,cipher=%d,keyid=%d,keylen=%d\n",
+		prCmdKey->ucWlanIndex, prCmdKey->ucBssIdx,
+		MAC2STR(prCmdKey->aucPeerAddr), prCmdKey->ucTxKey,
+		prCmdKey->ucKeyType, prCmdKey->ucIsAuthenticator,
+		prCmdKey->ucAlgorithmId, prCmdKey->ucKeyId,
+		prCmdKey->ucKeyLen);
 
 	/* wakeup txServiceThread later */
 	GLUE_SET_EVENT(prGlueInfo);
